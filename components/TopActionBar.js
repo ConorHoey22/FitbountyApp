@@ -11,8 +11,11 @@ const FB_LOGO = require('../lib/assets/FBLogo.png');
 // Change LOGO_SIZE to resize the visible target (~14% of this value).
 const LOGO_SIZE = 230;
 const LOGO_SLOT = 64;
+const LOGO_SIZE_COMPACT = 200; // used when `actions` are shown
 
-const TopActionBar = ({ navigation: navigationProp, name, left }) => {
+// `actions` (optional): extra round icon buttons left of settings — [{ key, icon, onPress, label }].
+// With extras, all the round buttons shrink a little so they fit beside the logo.
+const TopActionBar = ({ navigation: navigationProp, name, left, actions = [] }) => {
   const fallbackNavigation = useNavigation();
   const navigation = navigationProp || fallbackNavigation;
   const initial = name ? name.trim().charAt(0).toUpperCase() : '';
@@ -25,17 +28,28 @@ const TopActionBar = ({ navigation: navigationProp, name, left }) => {
 
         {/* Center — Logo */}
         <View style={styles.logoSlot} pointerEvents="none">
-          <Image source={FB_LOGO} style={styles.logo} resizeMode="contain" />
+          <Image source={FB_LOGO} style={[styles.logo, actions.length > 0 && styles.logoCompact]} resizeMode="contain" />
         </View>
 
         {/* Right — Actions */}
         <View style={[styles.side, styles.sideRight]}>
 
+          {actions.map((a) => (
+            <GlassButton
+              key={a.key}
+              style={[styles.iconButton, styles.iconButtonSmall]}
+              onPress={a.onPress}
+              accessibilityLabel={a.label}
+            >
+              <Ionicons name={a.icon} size={16} color={WHITE} />
+            </GlassButton>
+          ))}
+
           <GlassButton
-            style={styles.iconButton}
+            style={[styles.iconButton, actions.length > 0 && styles.iconButtonSmall]}
             onPress={() => navigation.navigate('SettingsScreen')}
           >
-            <Ionicons name="settings-outline" size={22} color={WHITE} />
+            <Ionicons name="settings-outline" size={actions.length > 0 ? 16 : 22} color={WHITE} />
           </GlassButton>
         </View>
       </View>
@@ -67,7 +81,7 @@ const styles = StyleSheet.create({
   },
   sideRight: {
     justifyContent: 'flex-end',
-    gap: 10,
+    gap: 5,
   },
   logoSlot: {
     width: LOGO_SLOT,
@@ -81,6 +95,13 @@ const styles = StyleSheet.create({
     // centre the target itself (it sits slightly right of and above the PNG's centre)
     left: (LOGO_SLOT - LOGO_SIZE) / 2 - LOGO_SIZE * 0.02,
     top: (LOGO_SLOT - LOGO_SIZE) / 2 + LOGO_SIZE * 0.028,
+  },
+  // Slightly smaller logo when extra header buttons are shown, so they don't overlap the wordmark
+  logoCompact: {
+    width: LOGO_SIZE_COMPACT,
+    height: LOGO_SIZE_COMPACT,
+    left: (LOGO_SLOT - LOGO_SIZE_COMPACT) / 2 - LOGO_SIZE_COMPACT * 0.02,
+    top: (LOGO_SLOT - LOGO_SIZE_COMPACT) / 2 + LOGO_SIZE_COMPACT * 0.028,
   },
   avatar: {
     width: 54,
@@ -109,6 +130,11 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '800',
     letterSpacing: -0.4,
+  },
+  iconButtonSmall: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
   },
   iconButton: {
     width: 48,

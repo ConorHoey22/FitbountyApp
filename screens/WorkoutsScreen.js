@@ -2,7 +2,7 @@
 import ScreenBackground from '../components/ScreenBackground';
 
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -19,6 +19,8 @@ import { supabase } from '../lib/supabase';
 import useTabBarSpace from '../utils/useTabBarSpace';
 import { getActiveWorkout, clearActiveWorkout } from '../utils/activeWorkout';
 import { getCustomWorkouts, deleteCustomWorkout, MAX_CUSTOM_WORKOUTS } from '../utils/customWorkouts';
+import { withCache } from '../utils/offlineCache';
+import { CardFill } from '../components/GlassCard';
 
 // ── Icon / colour helpers ─────────────────────────────────────────────────────
 const WORKOUT_STYLES = [
@@ -40,17 +42,25 @@ export default function WorkoutsScreen() {
   const [workoutNames, setWorkoutNames]     = useState([]);
   const [selectedWorkout, setSelectedWorkout] = useState(null);
   const [exercises, setExercises]           = useState([]);
+  const [selectedCustomId, setSelectedCustomId] = useState(null); // set when a custom workout is open
+  const selectedCustomIdRef = useRef(null);
+  useEffect(() => { selectedCustomIdRef.current = selectedCustomId; }, [selectedCustomId]);
   const [loading, setLoading]               = useState(false);
   const [error, setError]                   = useState(null);
 
   const [customWorkouts, setCustomWorkouts] = useState([]); // user's own workouts (utils/customWorkouts)
+  const [templateRows, setTemplateRows]     = useState([]); // every tempWorkouts row (cached on the phone)
 
   useEffect(() => { fetchWorkoutNames(); }, []);
 
   // Custom workouts — reloaded on focus (one may have just been created)
   const loadCustomWorkouts = async () => {
     try {
-      setCustomWorkouts(await getCustomWorkouts());
+      const list = await getCustomWorkouts();
+      setCustomWorkouts(list);
+      // A custom workout is open? Show its latest exercises (it may have been edited in Workout Mode)
+      const open = list.find((w) => w.id === selectedCustomIdRef.current);
+      if (open) setExercises(open.exercises);
     } catch (e) {
       console.error('Custom workouts load error:', e.message);
     }
@@ -74,6 +84,7 @@ export default function WorkoutsScreen() {
   const selectCustomWorkout = (workout) => {
     setError(null);
     setSelectedWorkout(workout.workout_name);
+    setSelectedCustomId(workout.id);
     setExercises(workout.exercises);
   };
 
@@ -111,6 +122,7 @@ export default function WorkoutsScreen() {
             navigation.navigate('WorkoutModeScreen', {
               workoutName: session.workoutName,
               exercises: session.exercises ?? [],
+              customWorkoutId: session.customWorkoutId ?? null,
             });
           }
         })
@@ -118,43 +130,39 @@ export default function WorkoutsScreen() {
     }, [])
   );
 
+  // All template workouts + their exercises, loaded once and kept on the phone
+  // (utils/offlineCache) so the list and every workout open with no data / Wi-Fi.
   async function fetchWorkoutNames() {
     setLoading(true);
     setError(null);
     try {
-      const { data, error: sbError } = await supabase
-        .from('tempWorkouts')
-        .select('workout_name')
-        .not('workout_name', 'is', null);
-      if (sbError) throw sbError;
-      setWorkoutNames([...new Set(data.map((r) => r.workout_name))]);
+      const rows = await withCache('templateWorkouts', async () => {
+        const { data, error: sbError } = await supabase
+          .from('tempWorkouts')
+          .select('id, workout_name, exercise_name, sets, reps, rest_timer')
+          .not('workout_name', 'is', null);
+        if (sbError) throw sbError;
+        return data;
+      });
+      setTemplateRows(rows);
+      setWorkoutNames([...new Set(rows.map((r) => r.workout_name))]);
     } catch (e) {
-      setError('Failed to load workouts.');
+      setError('Failed to load workouts. Connect to the internet once to download them.');
       console.error(e);
     } finally {
       setLoading(false);
     }
   }
 
-  async function selectWorkout(name) {
-    setSelectedWorkout(name);
-    setExercises([]);
-    setLoading(true);
+  function selectWorkout(name) {
     setError(null);
-    try {
-      const { data, error: sbError } = await supabase
-        .from('tempWorkouts')
-        .select('id, exercise_name, sets, reps, rest_timer')
-        .eq('workout_name', name)
-        .not('exercise_name', 'is', null);
-      if (sbError) throw sbError;
-      setExercises(data);
-    } catch (e) {
-      setError('Failed to load exercises.');
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
+    setSelectedWorkout(name);
+    setSelectedCustomId(null);
+    setExercises(
+      templateRows
+        .filter((r) => r.workout_name === name && r.exercise_name != null)
+        .map(({ workout_name, ...ex }) => ex)
+    );
   }
 
   function goBack() {
@@ -195,9 +203,17 @@ export default function WorkoutsScreen() {
           </View>
 
           {!selectedWorkout && (
-            <TouchableOpacity style={styles.addButton} activeOpacity={0.8} onPress={handleAddPress}>
-              <Ionicons name="add-outline" size={22} color="#0E0E12" />
-            </TouchableOpacity>
+            <View style={styles.headerActions}>
+              {/* My PRs */}
+              <TouchableOpacity style={styles.prsButton} activeOpacity={0.8} onPress={() => navigation.navigate('PRScreen')}>
+                <Ionicons name="trophy" size={15} color="#0E0E12" />
+                <Text style={styles.prsButtonText}>My PRs</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity style={styles.addButton} activeOpacity={0.8} onPress={handleAddPress}>
+                <Ionicons name="add-outline" size={22} color="#0E0E12" />
+              </TouchableOpacity>
+            </View>
           )}
         </View>
 
@@ -234,6 +250,7 @@ export default function WorkoutsScreen() {
                   activeOpacity={0.75}
                 >
                   <View style={styles.card}>
+                    <CardFill />
                     <View style={[styles.iconContainer, { borderColor: color + '44', backgroundColor: color + '14' }]}>
                       <Ionicons name={icon} size={24} color={color} />
                     </View>
@@ -270,6 +287,7 @@ export default function WorkoutsScreen() {
                   activeOpacity={0.75}
                 >
                   <View style={styles.card}>
+                    <CardFill />
                     <View style={[styles.iconContainer, { borderColor: color + '44', backgroundColor: color + '14' }]}>
                       <Ionicons name={icon} size={24} color={color} />
                     </View>
@@ -302,6 +320,7 @@ export default function WorkoutsScreen() {
           >
             {exercises.map((ex, index) => (
               <View key={ex.id} style={styles.card}>
+                <CardFill />
                 {/* Number badge */}
                 <View style={styles.numberBadge}>
                   <Text style={styles.numberText}>{index + 1}</Text>
@@ -342,6 +361,7 @@ export default function WorkoutsScreen() {
                   navigation.navigate('WorkoutModeScreen', {
                     workoutName: selectedWorkout,
                     exercises,
+                    customWorkoutId: selectedCustomId, // custom workouts can be edited mid-session
                   })
                 }
               >
@@ -457,6 +477,25 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
   },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  prsButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 44,
+    paddingHorizontal: 14,
+    borderRadius: 13,
+    backgroundColor: ACCENT,
+  },
+  prsButtonText: {
+    color: '#0E0E12',
+    fontSize: 14,
+    fontWeight: '800',
+  },
   addButton: {
     width: 44,
     height: 44,
@@ -502,6 +541,7 @@ const styles = StyleSheet.create({
   // ── Cards (shared by both workout list + exercise list) ──
   card: {
     backgroundColor: CARD,
+    overflow: 'hidden', // purple → black gradient (CardFill) inside
     borderRadius: 16,
     borderWidth: 1,
     borderColor: BORDER,

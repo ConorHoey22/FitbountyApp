@@ -16,6 +16,7 @@ import { useNavigation } from '@react-navigation/native';
 import { supabase } from '../lib/supabase';
 import { M, modalStyles as ms } from './modalTheme';
 import { font } from '../utils/fonts';
+import { numpadDoneProps, NumpadDoneBar } from './NumpadDone';
 
 const UpdatePlanIndividualSelectionModal = ({ visible, onClose, onSave }) => {
 
@@ -327,6 +328,7 @@ const UpdatePlanIndividualSelectionModal = ({ visible, onClose, onSave }) => {
           </TouchableOpacity>
         </View>
       )}
+    <NumpadDoneBar />
     </Modal>
   );
 };
@@ -342,7 +344,7 @@ const GoalInput = ({ label, value, onChange }) => {
         style={ms.inputNumber}
         placeholder="0"
         placeholderTextColor={M.PLACEHOLDER}
-        keyboardType="number-pad"
+        keyboardType="number-pad" {...numpadDoneProps}
         value={value}
         onChangeText={onChange}
         onFocus={() => setFocused(true)}

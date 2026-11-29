@@ -19,7 +19,8 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import GlassCard from '../components/GlassCard';
 import GlassButton, { GLASS_BUTTON_TEXT } from '../components/GlassButton';
 import { font } from '../utils/fonts';
-import { createCustomWorkout, getExerciseNames } from '../utils/customWorkouts';
+import { createCustomWorkout, getExerciseNames, formatReps } from '../utils/customWorkouts';
+import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
 
 // Create Workout — the user builds their own workout (name + exercises) and
 // saves it to Supabase (utils/customWorkouts.js). Opened from the + button on
@@ -39,7 +40,8 @@ export default function CreateWorkoutScreen() {
   // Exercise being entered
   const [exerciseName, setExerciseName] = useState('');
   const [sets, setSets] = useState('');
-  const [reps, setReps] = useState('');
+  const [repsMin, setRepsMin] = useState('');
+  const [repsMax, setRepsMax] = useState('');
   const [rest, setRest] = useState('');
 
   const [focusedInput, setFocusedInput] = useState(null);
@@ -65,18 +67,23 @@ export default function CreateWorkoutScreen() {
     const typed = exerciseName.trim();
     const name = knownExercises.find((n) => n.toLowerCase() === typed.toLowerCase()) ?? typed;
     const setsNum = parseInt(sets, 10);
-    const repsText = reps.trim();
     const restNum = rest.trim() === '' ? DEFAULT_REST : parseInt(rest, 10);
 
     if (!name) return Alert.alert('Missing exercise', 'Enter an exercise name.');
     if (!setsNum || setsNum < 1 || setsNum > 20) return Alert.alert('Sets', 'Enter between 1 and 20 sets.');
-    if (!repsText) return Alert.alert('Reps', 'Enter the reps, e.g. 8 or 8-10.');
+    let repsText;
+    try {
+      repsText = formatReps(repsMin, repsMax);
+    } catch (err) {
+      return Alert.alert('Reps', err.message);
+    }
     if (isNaN(restNum) || restNum < 0 || restNum > 900) return Alert.alert('Rest', 'Enter a rest time between 0 and 900 seconds.');
 
     setExercises((prev) => [...prev, { exercise_name: name, sets: setsNum, reps: repsText, rest_timer: restNum }]);
     setExerciseName('');
     setSets('');
-    setReps('');
+    setRepsMin('');
+    setRepsMax('');
     setRest('');
   };
 
@@ -112,6 +119,7 @@ export default function CreateWorkoutScreen() {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
+      <NumpadDoneBar />
       <ScreenBackground />
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -177,21 +185,32 @@ export default function CreateWorkoutScreen() {
                 <TextInput
                   {...inputProps('sets')}
                   placeholder="3"
-                  keyboardType="number-pad"
+                  keyboardType="number-pad" {...numpadDoneProps}
                   value={sets}
                   onChangeText={setSets}
                   maxLength={2}
                 />
               </View>
               <View style={styles.rowItem}>
-                <Text style={styles.label}>REPS</Text>
+                <Text style={styles.label}>MIN REPS</Text>
                 <TextInput
-                  {...inputProps('reps')}
-                  placeholder="8-10"
-                  keyboardType="numbers-and-punctuation"
-                  value={reps}
-                  onChangeText={setReps}
-                  maxLength={7}
+                  {...inputProps('repsMin')}
+                  placeholder="8"
+                  keyboardType="number-pad" {...numpadDoneProps}
+                  value={repsMin}
+                  onChangeText={setRepsMin}
+                  maxLength={3}
+                />
+              </View>
+              <View style={styles.rowItem}>
+                <Text style={styles.label}>MAX REPS</Text>
+                <TextInput
+                  {...inputProps('repsMax')}
+                  placeholder="10"
+                  keyboardType="number-pad" {...numpadDoneProps}
+                  value={repsMax}
+                  onChangeText={setRepsMax}
+                  maxLength={3}
                 />
               </View>
               <View style={styles.rowItem}>
@@ -199,7 +218,7 @@ export default function CreateWorkoutScreen() {
                 <TextInput
                   {...inputProps('rest')}
                   placeholder={String(DEFAULT_REST)}
-                  keyboardType="number-pad"
+                  keyboardType="number-pad" {...numpadDoneProps}
                   value={rest}
                   onChangeText={setRest}
                   maxLength={3}

@@ -3,6 +3,7 @@ import { Modal, StyleSheet, View, Text, Pressable, TextInput, TouchableOpacity, 
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocalDateKey } from '../utils/dailyMacros';
+import { numpadDoneProps, NumpadDoneBar } from './NumpadDone';
 
 
 // ─── Palette — matches Login / Home (navy, white, black) ─────────
@@ -195,6 +196,7 @@ const AddMacrosModal = ({
                         )}
 
             </View>
+        <NumpadDoneBar />
         </Modal>
   );
 
@@ -220,7 +222,7 @@ const MacroInput = ({ label, color, value, onChange, unit, icon }) => {
           style={styles.input}
           placeholder="0"
           placeholderTextColor={PLACEHOLDER}
-          keyboardType="number-pad"
+          keyboardType="number-pad" {...numpadDoneProps}
           value={value}
           onChangeText={onChange}
           onFocus={() => setFocused(true)}

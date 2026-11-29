@@ -3,6 +3,7 @@ import React, {
     useState,
     useEffect
   } from 'react';
+import { numpadDoneProps } from './NumpadDone';
   import {
     Modal,
     StyleSheet,
@@ -34,7 +35,7 @@ import React, {
           style={styles.input}
           placeholder='....'
           placeholderTextColor="#BABABA"
-          keyboardType="number-pad"
+          keyboardType="number-pad" {...numpadDoneProps}
           value={value}
           onChangeText={onChange}
         />

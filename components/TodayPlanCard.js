@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -9,16 +9,16 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import GlassCard from './GlassCard';
 import ProgressRing from './ProgressRing';
 import GlassButton from './GlassButton';
 
-// Home buttons — bright blue with white text (tried: orange)
-const BUTTON_BLUE = ['#2563EB', '#2563EB'];
-const GLASS_BUTTON_TEXT = '#FFFFFF';
+// Home buttons — lime with black text (tried: bright blue '#2563EB' with white text, orange)
+const BUTTON_COLOR = ['#C6F135', '#C6F135']; // lime
+const GLASS_BUTTON_TEXT = '#000000';
 import UpdatePlanIndividualSelectionModal from './UpdatePlanIndividualSelectionModal';
 import AddTodayPlanModal from './AddTodayPlanModal';
 import XPRewardSuccessModal from './XPRewardSuccessModal';
+import MindDumpModal, { getTodayTaskSummary } from './MindDumpModal';
 import { getActivityDay, getWeeklyTotals } from '../utils/activityHistory';
 import { font } from '../utils/fonts';
 
@@ -43,10 +43,10 @@ const STEPS_COLOR = '#06B6D4';   // cyan
 const CARDIO_COLOR = '#F43F5E';  // rose
 const WORKOUT_COLOR = '#F59E0B'; // amber
 const DONE_COLOR = '#16A34A';    // green — goal reached
-const ROW_BG = '#FFFFFF';        // inner rows — white, same as Home's Nutrition rows
-const ROW_TEXT = '#000000';      // text on the white rows
+const ROW_BG = 'rgba(255,255,255,0.06)'; // inner rows — dark, easy on the eyes (was white '#FFFFFF' with black text)
+const ROW_TEXT = '#FFFFFF';      // text on the rows
 const MUTED = '#9A9A9E';         // secondary text
-const TODAY_GRADIENT = ['rgba(25,25,112,0.60)', 'rgba(25,25,112,0.60)']; // flat midnight blue, no gradient (was midnight blue gradient ['rgba(25,25,112,0.60)', 'rgba(15,23,72,0.35)', 'rgba(10,15,50,0.15)']; tried: orange → pink, teal → blue, green → teal, white → grey ['rgba(255,255,255,0.18)', 'rgba(200,200,205,0.07)', 'rgba(200,200,205,0)'])
+const TODAY_GRADIENT = ['#2C2A48', '#222036', '#19182A']; // dark grey with a midnight blue / purple tint. Tried: grey-blue ['#4B5D78', '#2C3A50', '#161D2A'], purple → black ['#3A2470', '#1A0F33', '#000000']
 
 
 export default function TodayPlanCard({ profile, onActivitySaved }) {
@@ -59,6 +59,7 @@ export default function TodayPlanCard({ profile, onActivitySaved }) {
   });
 
   const [todayPlan, setTodayPlan] = useState(null);
+  const [mindDumpVisible, setMindDumpVisible] = useState(false); // Mind Dump notes modal
 
   // This week's totals, summed from daily_activity rows
   const [weeklyTotals, setWeeklyTotals] = useState({ steps: 0, cardio: 0, workouts: 0 });
@@ -66,6 +67,9 @@ export default function TodayPlanCard({ profile, onActivitySaved }) {
   const [updateTodayPlanValuesModalVisible, SetUpdateTodayPlanValuesModalVisible] = useState(false);
 
   const [refreshKey, setRefreshKey] = useState(0);
+  const [taskSummary, setTaskSummary] = useState({ done: 0, total: 0 }); // Today's tasks (Mind Dump)
+  const taskXPChangedRef = useRef(false);
+  useEffect(() => { getTodayTaskSummary().then(setTaskSummary); }, [refreshKey, profile]);
 
   // New level to celebrate with the level-up popup (null = hidden)
   const [levelUp, setLevelUp] = useState(null);
@@ -184,68 +188,59 @@ const [updatePlanVisible, setUpdatePlanVisible] = useState(false);
   }, [todayName, refreshKey, profile]);
 
   return (
-    <GlassCard style={styles.cardContainer} gradient={TODAY_GRADIENT}>
+    <View style={styles.ringsContainer}>
 
-      {/* Header */}
-      <View style={styles.cardHeader}>
-
-        <View style={styles.cardHeaderLeft}>
-          <View style={styles.cardHeaderIcon}>
-            <Ionicons name="today" size={16} color="#FFFFFF" />
-          </View>
-          <Text style={styles.cardHeaderText}>Today's Plan</Text>
+      {/* Heading + Record Activity */}
+      <View style={styles.headingRow}>
+        <View style={styles.headingLeft}>
+          <Text style={styles.ringsHeading}>Today's Plan</Text>
+          {/* Update Plan — icon only, beside the heading */}
+          <GlassButton
+            gradient={BUTTON_COLOR}
+            style={styles.updatePlanIcon}
+            onPress={() => setUpdatePlanVisible(true)}
+            accessibilityLabel="Update Plan"
+          >
+            <Ionicons name="options" size={14} color={GLASS_BUTTON_TEXT} />
+          </GlassButton>
         </View>
-
-        <GlassButton gradient={BUTTON_BLUE}
-          style={styles.recordButton}
-          onPress={() => SetUpdateTodayPlanValuesModalVisible(true)}
-        >
-          <Ionicons name="add" size={14} color={GLASS_BUTTON_TEXT} />
-          <Text style={styles.recordButtonText}>Record Activity</Text>
+        <GlassButton gradient={BUTTON_COLOR} style={styles.mindDumpButton} onPress={() => SetUpdateTodayPlanValuesModalVisible(true)}>
+          <Ionicons name="add" size={13} color={GLASS_BUTTON_TEXT} />
+          <Text style={styles.mindDumpText}>Record Activity</Text>
         </GlassButton>
+      </View>
 
-        </View>
-
-      {/* Goals — one full-width row per metric */}
-      <View style={styles.goalsList}>
-        {goals.map((goal) => {
+      {/* WHOOP-style — Steps · Cardio · Workout as 3 rings */}
+      <View style={styles.ringsRow}>
+        {RING_ORDER.map((title) => goals.find((g) => g.title === title)).map((goal) => {
           const percent = Math.round(Math.min(goal.progress, 1) * 100);
-
           return (
-            <View
-              key={goal.title}
-              style={[styles.goalRow, { borderColor: goal.color + '40' }]}
-            >
-              {/* Coloured icon circle (80% of the goal colour) */}
-              <View style={[styles.goalRowIcon, { backgroundColor: goal.color + 'CC' }]}>
-                <Ionicons name={goal.icon} size={18} color="#FFFFFF" />
-              </View>
-
-              <View style={styles.goalRowInfo}>
-                <Text style={styles.goalRowTitle} numberOfLines={1}>{goal.title}</Text>
-                <Text style={styles.goalRowUnit} numberOfLines={1}>
-                  <Text style={[styles.goalRowValue, { color: ROW_TEXT }]}>{goal.value}</Text>
-                  {'  ·  '}{goal.unitLabel}
-                </Text>
-              </View>
-
-              <ProgressRing progress={percent / 100} color={goal.color} label={`${percent}%`} labelColor={ROW_TEXT} />
+            <View key={goal.title} style={styles.ringItem}>
+              <ProgressRing
+                progress={percent / 100}
+                color={goal.color}
+                size={RING_SIZE}
+                stroke={7}
+                label={`${percent}%`}
+                labelColor={ROW_TEXT}
+              />
+              <Text style={styles.ringTitle} numberOfLines={1}>{goal.title.toUpperCase()}</Text>
+              <Text style={[styles.ringValue, { color: goal.color }]} numberOfLines={1} adjustsFontSizeToFit>
+                {goal.value}
+              </Text>
             </View>
           );
         })}
       </View>
 
-      {/* Buttons */}
-      <View style={styles.buttonRow}>
+      {/* Today's tasks (Mind Dump) — full width, with how many are done */}
+      <GlassButton gradient={BUTTON_COLOR} style={styles.tasksButton} onPress={() => setMindDumpVisible(true)}>
+        <Ionicons name="pencil" size={14} color={GLASS_BUTTON_TEXT} />
+        <Text style={styles.tasksButtonText}>
+          Mind Dump - Tasks{taskSummary.total > 0 ? ` (${taskSummary.done}/${taskSummary.total})` : ''}
+        </Text>
+      </GlassButton>
 
-        <GlassButton gradient={BUTTON_BLUE} style={styles.actionButtonOutline} onPress={() => setUpdatePlanVisible(true)}>
-          <Ionicons name="options" size={16} color={GLASS_BUTTON_TEXT} style={styles.actionIcon} />
-          <Text style={styles.actionTextOutline} numberOfLines={1} adjustsFontSizeToFit>
-            Update Plan
-          </Text>
-        </GlassButton>
-
-      </View>
 
       <AddTodayPlanModal
         visible={updateTodayPlanValuesModalVisible}
@@ -259,6 +254,22 @@ const [updatePlanVisible, setUpdatePlanVisible] = useState(false);
         onLevelUp={(level) => {
           // wait for the activity modal to finish closing — iOS can't present two modals at once
           setTimeout(() => setLevelUp(level), 500);
+        }}
+      />
+
+      <MindDumpModal
+        visible={mindDumpVisible}
+        onClose={() => {
+          setMindDumpVisible(false);
+          getTodayTaskSummary().then(setTaskSummary);
+          if (taskXPChangedRef.current) {
+            taskXPChangedRef.current = false;
+            if (onActivitySaved) onActivitySaved(); // refreshes Home's XP bar
+          }
+        }}
+        onXPChange={(level) => {
+          taskXPChangedRef.current = true;
+          if (level) setTimeout(() => setLevelUp(level), 500); // level-up popup (after the sheet closes)
         }}
       />
 
@@ -277,12 +288,94 @@ const [updatePlanVisible, setUpdatePlanVisible] = useState(false);
         }}
       />
 
-    </GlassCard>
+    </View>
   );
 }
 
 
+// Today's rings — order shown left → right, and ring size
+const RING_ORDER = ['Steps', 'Cardio', 'Workout'];
+const RING_SIZE = 76;
+
 const styles = StyleSheet.create({
+
+  // ── Today's rings (WHOOP-style, top of Home) ──
+  ringsContainer: {
+    paddingVertical: 4,
+  },
+  tasksButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+  },
+  tasksButtonText: {
+    color: GLASS_BUTTON_TEXT,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  smallButtonRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start', // Mind Dump on the left
+  },
+  headingLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  updatePlanIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headingRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  ringsHeading: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+  },
+  mindDumpButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingVertical: 6,
+    paddingHorizontal: 11,
+  },
+  mindDumpText: {
+    color: GLASS_BUTTON_TEXT,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  ringsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  ringItem: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 4,
+  },
+  ringTitle: {
+    marginTop: 6,
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1,
+  },
+  ringValue: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
 
   // ── Main Card ─────────────────────────────
   // Glass look + edge come from GlassCard
@@ -367,7 +460,7 @@ const styles = StyleSheet.create({
     ...font('700'),
   },
   goalRowUnit: {
-    color: ROW_TEXT,
+    color: MUTED,
     fontSize: 12,
     ...font('500'),
   },

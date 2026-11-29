@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { M, modalStyles as ms } from '../components/modalTheme';
 import { font } from '../utils/fonts';
+import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
 
 const STORAGE_KEY = 'fitbounty.weeklyPlanner.v1';
 const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -152,7 +153,7 @@ export default function CreateMyPlan() {
             </View>
 
             <Text style={[ms.fieldLabel, styles.fieldGap]}>XP</Text>
-            <TextInput keyboardType="numeric" value={newTaskXp} onChangeText={setNewTaskXp} style={ms.textInput} />
+            <TextInput keyboardType="numeric" {...numpadDoneProps} value={newTaskXp} onChangeText={setNewTaskXp} style={ms.textInput} />
 
             <View style={styles.modalActions}>
               <TouchableOpacity style={[ms.secondaryButton, styles.modalBtn]} onPress={() => setIsModalVisible(false)}>
@@ -164,6 +165,7 @@ export default function CreateMyPlan() {
             </View>
           </View>
         </View>
+      <NumpadDoneBar />
       </Modal>
     </View>
   );

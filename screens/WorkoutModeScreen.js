@@ -11,22 +11,28 @@ import {
   Modal,
   ActivityIndicator,
   Alert,
+  Keyboard,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import RestTimer from '../components/RestTimer';
 import Timer from '../components/Timer';
 import useTabBarSpace from '../utils/useTabBarSpace';
 import { M, modalStyles as ms } from '../components/modalTheme';
 import { font } from '../utils/fonts';
-import { getActivityDay, saveActivityDay } from '../utils/activityHistory';
+import { getActivityDateKey } from '../utils/activityHistory';
+import { getCachedSetPRs, mergeSetPRs, getCachedPersonalRecords, mergePersonalRecords, saveFinishedWorkout, syncPendingWorkouts } from '../utils/offlineWorkouts';
 import { getActiveWorkout, saveActiveWorkout, clearActiveWorkout } from '../utils/activeWorkout';
-import GlassCard from '../components/GlassCard';
-import GlassButton, { GLASS_BUTTON_TEXT } from '../components/GlassButton';
+import { updateCustomWorkoutExercises } from '../utils/customWorkouts';
+import { scheduleRestNotification, cancelRestNotification } from '../utils/restNotifications';
+import EditWorkoutModal from '../components/EditWorkoutModal';
+import { NumpadDoneBar, numpadDoneProps } from '../components/NumpadDone';
 
 const PR_COLOR = '#F59E0B'; // amber — new personal record
+const CURRENT_SET_COLOR = '#C6F135'; // lime — border on the set the user is on
 const NOTES_MAX_LENGTH = 100;
 const NOTES_MAX_LINES = 3;
 const NOTES_STORAGE_KEY = 'exerciseNotes'; // AsyncStorage: { [exercise id]: note } — kept on this device
@@ -42,7 +48,7 @@ export default function WorkoutModeScreen() {
   const navigation = useNavigation();
   const route = useRoute();
 
-  const { workoutName, exercises: rawExercises = [] } = route.params ?? {};
+  const { workoutName, exercises: rawExercises = [], customWorkoutId = null } = route.params ?? {};
 
   const workouts = rawExercises.map((ex, i) => ({
     id: ex.id ?? i,
@@ -55,7 +61,6 @@ export default function WorkoutModeScreen() {
 
   const totalSets = workouts.reduce((acc, w) => acc + w.sets, 0);
 
-  const restTimerRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [profile, setProfile] = useState(null);
   const [profileUnitMeasurement, setProfileUnitMeasurement] = useState('kg');
@@ -64,9 +69,24 @@ export default function WorkoutModeScreen() {
   const [completedSets, setCompletedSets] = useState({});
   const [focusedInput, setFocusedInput] = useState(null);
   const [startedAt, setStartedAt] = useState(null); // workout timer start (ms) — set by Start or the first completed set
+  const [pausedAt, setPausedAt] = useState(null); // workout timer paused at (ms), null while running
+  const [pausedMs, setPausedMs] = useState(0);    // total time paused before that — taken off the workout time
   const [sessionReady, setSessionReady] = useState(false); // saved session checked — don't save over it before then
   const sessionNameRef = useRef(null); // which workout the entered data belongs to
-  const [isResting, setIsResting] = useState(false); // rest timer replaces the workout timer while counting down
+  const [restEndsAt, setRestEndsAt] = useState(null); // when the current rest finishes (ms) — saved with the session
+  const isResting = !!restEndsAt; // rest timer replaces the workout timer while counting down
+
+  // Start a rest: countdown from the clock + a phone notification when it's over
+  // (arrives even if the app is in the background or the phone is locked)
+  const startRest = (seconds) => {
+    const endsAt = Date.now() + (seconds || 180) * 1000;
+    setRestEndsAt(endsAt);
+    scheduleRestNotification(endsAt);
+  };
+  const stopRest = () => {
+    setRestEndsAt(null);
+    cancelRestNotification();
+  };
   const [currentWorkout, setCurrentWorkout] = useState(null);
   const [currentSetIndex, setCurrentSetIndex] = useState(null);
   const [enteredWeight, setEnteredWeight] = useState({});
@@ -78,6 +98,11 @@ export default function WorkoutModeScreen() {
   const [newPRs, setNewPRs] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
   const [defaultXPRewardAmount, setDefaultXPRewardAmount] = useState();
+  const [showEditModal, setShowEditModal] = useState(false); // Edit Workout (custom workouts only)
+  const [headerWidths, setHeaderWidths] = useState({ timer: 0, rest: 0, exit: 0 }); // measured header sides
+  // Read the width straight away (the layout event is recycled before a state updater runs)
+  const setHeaderWidth = (key, width) =>
+    setHeaderWidths((w) => (w[key] === width ? w : { ...w, [key]: width }));
 
   // Count total completed sets for progress
   const totalCompleted = Object.values(completedSets).reduce((acc, sets) => {
@@ -98,8 +123,12 @@ export default function WorkoutModeScreen() {
         setEnteredWeight(resume?.enteredWeight ?? {});
         setEnteredReps(resume?.enteredReps ?? {});
         setStartedAt(resume?.startedAt ?? null);
-        setIsResting(false);
-        restTimerRef.current?.stop();
+        setPausedAt(resume?.pausedAt ?? null);
+        setPausedMs(resume?.pausedMs ?? 0);
+        // Rest still running from before (app was closed / in the background)? Carry on with it
+        const savedRest = resume?.restEndsAt && resume.restEndsAt > Date.now() ? resume.restEndsAt : null;
+        setRestEndsAt(savedRest);
+        if (!savedRest) cancelRestNotification();
         sessionNameRef.current = workoutName;
       })
       .catch((err) => console.error('Active workout load error:', err.message))
@@ -123,12 +152,13 @@ export default function WorkoutModeScreen() {
             } catch (err) {
               console.error('Active workout clear error:', err.message);
             }
-            restTimerRef.current?.stop();
-            setIsResting(false);
+            stopRest();
             setCompletedSets({});
             setEnteredWeight({});
             setEnteredReps({});
             setStartedAt(null);
+            setPausedAt(null);
+            setPausedMs(0);
             navigation.navigate('Workouts');
           },
         },
@@ -142,9 +172,76 @@ export default function WorkoutModeScreen() {
     const hasData = startedAt || Object.keys(completedSets).length ||
       Object.keys(enteredWeight).length || Object.keys(enteredReps).length;
     if (!hasData) return;
-    saveActiveWorkout({ workoutName, exercises: rawExercises, completedSets, enteredWeight, enteredReps, startedAt })
+    saveActiveWorkout({ workoutName, exercises: rawExercises, customWorkoutId, completedSets, enteredWeight, enteredReps, startedAt, pausedAt, pausedMs, restEndsAt })
       .catch((err) => console.error('Active workout save error:', err.message));
-  }, [sessionReady, completedSets, enteredWeight, enteredReps, startedAt]);
+  }, [sessionReady, completedSets, enteredWeight, enteredReps, startedAt, pausedAt, pausedMs, restEndsAt, rawExercises]);
+
+  // Workout timer — pause / resume (time paused isn't counted)
+  const pauseWorkoutTimer = () => setPausedAt((prev) => prev ?? Date.now());
+  const resumeWorkoutTimer = () => {
+    if (!pausedAt) return;
+    setPausedMs((prev) => prev + (Date.now() - pausedAt));
+    setPausedAt(null);
+  };
+
+  // Tap the rest timer → end the rest now and carry on with the workout
+  // (back to the workout timer, resumed if it was paused)
+  const skipRest = () => {
+    stopRest();
+    resumeWorkoutTimer();
+  };
+
+  // Edit Workout (custom only) — save the new exercise list to Supabase, then update this session.
+  // PRs match on exercise_name, so newly added exercises get PRs like any other.
+  const handleSaveEdit = async (draft) => {
+    const saved = await updateCustomWorkoutExercises(customWorkoutId, draft);
+
+    // Drop entered data for removed exercises and for sets that no longer exist
+    const setsById = {};
+    saved.forEach((ex) => { setsById[ex.id] = parseInt(ex.sets) || 3; });
+    const keepSet = (exId, index) => setsById[exId] != null && Number(index) < setsById[exId];
+
+    setCompletedSets((prev) => {
+      const next = {};
+      Object.entries(prev).forEach(([exId, bySet]) => {
+        if (setsById[exId] == null) return;
+        next[exId] = Object.fromEntries(Object.entries(bySet).filter(([i]) => keepSet(exId, i)));
+      });
+      return next;
+    });
+    const pruneEntered = (prev) => Object.fromEntries(
+      Object.entries(prev).filter(([key]) => {
+        const cut = key.lastIndexOf('-');
+        return keepSet(key.slice(0, cut), key.slice(cut + 1));
+      })
+    );
+    setEnteredWeight(pruneEntered);
+    setEnteredReps(pruneEntered);
+
+    navigation.setParams({ exercises: saved });
+    setShowEditModal(false);
+
+    // Set PR placeholders for any newly added exercises
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const userId = session?.user?.id;
+      if (!userId) return;
+      const names = saved.map((ex) => ex.exercise_name);
+      try {
+        const { data: logs, error: logsError } = await supabase
+          .from('exercise_logs')
+          .select('exercise_name, sets, weight, reps')
+          .eq('user_id', userId)
+          .in('exercise_name', names);
+        if (logsError) throw logsError;
+        setSetPRs(await mergeSetPRs(userId, logs));
+      } catch (err) {
+        setSetPRs(await getCachedSetPRs(userId));
+      }
+    } catch (err) {
+      console.error('Set PR refresh error:', err.message);
+    }
+  };
 
   // Notes saved last time for these exercises
   useEffect(() => {
@@ -185,28 +282,31 @@ export default function WorkoutModeScreen() {
           navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
           return;
         }
-        const { getProfile } = await import('../lib/GetProfile');
-        const profileData = await getProfile(session.user.id);
-        setProfile(profileData);
-        setProfileUnitMeasurement(profileData.unitMeasurement ?? 'kg');
+        const userId = session.user.id;
 
-        // PR for each set — the best ever logged (exercise_logs) for that exercise + set number
+        // Profile (saved copy is used offline). If there's none at all, carry on with
+        // defaults so the workout can still be done.
+        const { getProfile } = await import('../lib/GetProfile');
+        const profileData = await getProfile(userId).catch(() => null);
+        setProfile(profileData ?? {});
+        setProfileUnitMeasurement(profileData?.unitMeasurement ?? 'kg');
+
+        // PR for each set — the best ever logged (exercise_logs) for that exercise + set number.
+        // Merged into the phone's copy; offline, the phone's copy is used.
         const names = workouts.map((w) => w.name);
         if (names.length) {
-          const { data: logs, error: logsError } = await supabase
-            .from('exercise_logs')
-            .select('exercise_name, sets, weight, reps')
-            .eq('user_id', session.user.id)
-            .in('exercise_name', names);
-          if (logsError) throw logsError;
-          const prMap = {};
-          (logs ?? []).forEach((log) => {
-            const entry = { weight: Number(log.weight) || 0, reps: Number(log.reps) || 0 };
-            if (!prMap[log.exercise_name]) prMap[log.exercise_name] = {};
-            const bySet = prMap[log.exercise_name];
-            if (beatsPR(entry, bySet[log.sets])) bySet[log.sets] = entry;
-          });
-          setSetPRs(prMap);
+          try {
+            const { data: logs, error: logsError } = await supabase
+              .from('exercise_logs')
+              .select('exercise_name, sets, weight, reps')
+              .eq('user_id', userId)
+              .in('exercise_name', names);
+            if (logsError) throw logsError;
+            setSetPRs(await mergeSetPRs(userId, logs));
+          } catch (err) {
+            console.log('Set PRs offline — using saved copy:', err.message);
+            setSetPRs(await getCachedSetPRs(userId));
+          }
         }
       } catch (err) {
         console.error('WorkoutModeScreen load error:', err.message);
@@ -226,12 +326,13 @@ export default function WorkoutModeScreen() {
       [workout.id]: { ...prev[workout.id], [setIndex]: !alreadyCompleted },
     }));
     if (!alreadyCompleted) {
-      restTimerRef.current?.start(workout.restTimer);
-      setIsResting(true);
+      // Set done — close the keyboard so the lime "current set" border moves on to the next set
+      Keyboard.dismiss();
+      setFocusedInput(null);
+      startRest(workout.restTimer);
       setStartedAt(prev => prev ?? Date.now());
     } else {
-      restTimerRef.current?.stop();
-      setIsResting(false);
+      stopRest();
     }
   };
 
@@ -263,16 +364,21 @@ export default function WorkoutModeScreen() {
         }
       });
 
+      // Current overall PRs — merged into the phone's copy; offline, the phone's copy is used
       const exerciseNames = Object.keys(bestPerExercise);
-      const { data: existingPRs, error: prFetchError } = await supabase
-        .from('personal_records')
-        .select('exercise_name, weight, reps')
-        .eq('user_id', userId)
-        .in('exercise_name', exerciseNames);
-      if (prFetchError) throw prFetchError;
-
-      const prMap = {};
-      (existingPRs ?? []).forEach((pr) => { prMap[pr.exercise_name] = { weight: Number(pr.weight) || 0, reps: Number(pr.reps) || 0 }; });
+      let prMap;
+      try {
+        const { data: existingPRs, error: prFetchError } = await supabase
+          .from('personal_records')
+          .select('exercise_name, weight, reps')
+          .eq('user_id', userId)
+          .in('exercise_name', exerciseNames);
+        if (prFetchError) throw prFetchError;
+        prMap = await mergePersonalRecords(userId, existingPRs);
+      } catch (err) {
+        console.log('PRs offline — using saved copy:', err.message);
+        prMap = await getCachedPersonalRecords(userId);
+      }
 
       // Overall best per exercise (personal_records)
       const detectedNewPRs = [];
@@ -330,26 +436,30 @@ export default function WorkoutModeScreen() {
         });
       });
 
-      if (logRows.length > 0) {
-        const { error: logError } = await supabase.from('exercise_logs').insert(logRows);
-        if (logError) throw logError;
-      }
-
-      for (const pr of newPRs) {
+      const prRows = newPRs.map((pr) => {
         const matchedWorkout = workouts.find(w => w.name === pr.exercise_name);
-        const { error: prError } = await supabase.from('personal_records').upsert(
-          { user_id: userId, exerciseID: matchedWorkout?.id, exercise_name: pr.exercise_name, weight: pr.weight, reps: pr.reps },
-          { onConflict: 'user_id, exercise_name' }
-        );
-        if (prError) throw prError;
-      }
+        return { user_id: userId, exerciseID: matchedWorkout?.id, exercise_name: pr.exercise_name, weight: pr.weight, reps: pr.reps };
+      });
 
-      // Count this workout towards today's (and so this week's) workout goal on Home
-      const today = await getActivityDay(undefined, userId);
-      await saveActivityDay({ ...today, workouts: today.workouts + 1 }, userId);
+      // Logs, PRs and +1 to today's workout goal on Home. Uploads now, or — with
+      // no data / Wi-Fi — saves on the phone and uploads when back online.
+      const { offline } = await saveFinishedWorkout({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        userId,
+        date: getActivityDateKey(),
+        logRows,
+        prRows,
+      });
 
       await clearActiveWorkout(); // saved — nothing left in progress
+      stopRest();
       setShowSummaryModal(false);
+
+      if (offline) {
+        Alert.alert('Saved offline', "No internet right now. Your workout is saved on your phone and will upload when you're back online.");
+      } else {
+        syncPendingWorkouts(); // online — upload any older offline workouts too
+      }
 
 
       // Reward functionality & Update Users Stats/Records 
@@ -371,6 +481,29 @@ export default function WorkoutModeScreen() {
     );
   }
 
+  // The set the user is on: the row they're typing in, otherwise the first set
+  // (in workout order) that isn't ticked yet. Shown with a lime border.
+  let focusedRowKey = focusedInput && !focusedInput.endsWith('-notes')
+    ? focusedInput.replace(/-(reps|weight)$/, '')
+    : null;
+  if (focusedRowKey) {
+    const [wId, setIdx] = [focusedRowKey.slice(0, focusedRowKey.lastIndexOf('-')), focusedRowKey.slice(focusedRowKey.lastIndexOf('-') + 1)];
+    if (completedSets[wId]?.[setIdx]) focusedRowKey = null; // ticked — move on
+  }
+  let nextSetKey = null;
+  for (const w of workouts) {
+    for (let i = 0; i < w.sets && !nextSetKey; i++) {
+      if (!completedSets[w.id]?.[i]) nextSetKey = `${w.id}-${i}`;
+    }
+    if (nextSetKey) break;
+  }
+  const currentSetKey = focusedRowKey ?? nextSetKey;
+
+  // Header — inset the centred workout name past whichever side is wider, on both
+  // sides so it stays in the exact centre (18 = topBar padding, 8 = gap)
+  const leftWidth = isResting ? headerWidths.rest : headerWidths.timer;
+  const titleInset = 18 + Math.max(leftWidth, headerWidths.exit) + 8;
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
@@ -379,24 +512,45 @@ export default function WorkoutModeScreen() {
       {/* ── Header: workout timer · workout name · rest timer ── */}
       <View style={styles.topBar}>
         {/* Name is laid over the full row so it sits in the exact centre of the screen */}
-        <View style={styles.titleWrap} pointerEvents="none">
-          <Text style={styles.headerTitle} numberOfLines={1}>{workoutName ?? 'Workout'}</Text>
+        {/* …kept clear of the widest side (the rest timer is wider than the workout timer) */}
+        <View style={[styles.titleWrap, { left: titleInset, right: titleInset }]} pointerEvents="none">
+          <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+            {workoutName ?? 'Workout'}
+          </Text>
         </View>
 
         {/* Workout timer — hidden (but still running) while resting */}
-        <View style={[styles.topSide, isResting && styles.hidden]}>
-          <Timer startedAt={startedAt} onStart={() => setStartedAt(Date.now())} />
+        <View
+          style={[styles.topSide, isResting && styles.hidden]}
+          onLayout={(e) => setHeaderWidth('timer', e.nativeEvent.layout.width)}
+        >
+          <Timer
+            startedAt={startedAt}
+            pausedAt={pausedAt}
+            pausedMs={pausedMs}
+            onStart={() => setStartedAt(Date.now())}
+            onPause={pauseWorkoutTimer}
+            onResume={resumeWorkoutTimer}
+          />
         </View>
 
-        {/* Rest timer — only shown after a set is completed */}
-        <View style={[styles.topSide, !isResting && styles.hidden]}>
-          <View style={styles.timerPill}>
-            <RestTimer ref={restTimerRef} onTimerComplete={() => setIsResting(false)} />
-          </View>
+        {/* Rest timer — only shown after a set is completed. Tap it to end the rest early. */}
+        <View
+          style={[styles.topSide, !isResting && styles.hidden]}
+          onLayout={(e) => setHeaderWidth('rest', e.nativeEvent.layout.width)}
+        >
+          <TouchableOpacity style={styles.timerPill} onPress={skipRest} activeOpacity={0.8} hitSlop={6}>
+            <RestTimer endsAt={restEndsAt} onTimerComplete={() => setRestEndsAt(null)} />
+          </TouchableOpacity>
         </View>
 
         {/* Exit — discards this workout */}
-        <TouchableOpacity style={styles.exitPill} onPress={handleExit} activeOpacity={0.8}>
+        <TouchableOpacity
+          style={styles.exitPill}
+          onPress={handleExit}
+          activeOpacity={0.8}
+          onLayout={(e) => setHeaderWidth('exit', e.nativeEvent.layout.width)}
+        >
           <Ionicons name="close" size={14} color={EXIT_COLOR} />
           <Text style={styles.exitText}>Exit</Text>
         </TouchableOpacity>
@@ -411,11 +565,19 @@ export default function WorkoutModeScreen() {
         <View style={styles.progressTrack}>
           <View style={[styles.progressFill, { width: `${progressPct}%` }]} />
         </View>
+
+        {customWorkoutId && (
+          <TouchableOpacity style={styles.editPill} onPress={() => setShowEditModal(true)} activeOpacity={0.8}>
+            <Ionicons name="create-outline" size={14} color={CARD_INK} />
+            <Text style={styles.editPillText}>Edit Workout</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* ── Exercise list ── */}
       <ScrollView
         style={styles.workoutList}
+        keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingBottom: 40 + tabSpace, paddingHorizontal: 18 }}
         showsVerticalScrollIndicator={false}
       >
@@ -424,7 +586,7 @@ export default function WorkoutModeScreen() {
         )}
 
         {workouts.map((workout) => (
-          <GlassCard key={workout.id} style={styles.workoutCard} gradient={CARD_GRADIENT}>
+          <LinearGradient key={workout.id} colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.workoutCard}>
 
             {/* Exercise header */}
             <View style={styles.exerciseHeader}>
@@ -463,11 +625,12 @@ export default function WorkoutModeScreen() {
             </View>
 
             {/* Set rows */}
+            {/* Titles line up with the columns below: set number · reps · weight · done */}
             <View style={styles.setHeaderRow}>
-     
-              <Text style={styles.setHeaderCell}>REPS</Text>
-              <Text style={styles.setHeaderCell}>WEIGHT</Text>
-              <Text style={[styles.setHeaderCell, { textAlign: 'right' }]}>DONE</Text>
+              <View style={styles.setHeaderSpacer} />
+              <Text style={[styles.setHeaderCell, styles.setHeaderCellHighlight]} numberOfLines={1}>REPS</Text>
+              <Text style={[styles.setHeaderCell, styles.setHeaderCellHighlight]} numberOfLines={1}>WEIGHT</Text>
+              <Text style={[styles.setHeaderCell, styles.setHeaderCellHighlight, styles.setHeaderDone]} numberOfLines={1} adjustsFontSizeToFit>DONE</Text>
             </View>
 
             {Array.from({ length: workout.sets }).map((_, index) => {
@@ -475,7 +638,7 @@ export default function WorkoutModeScreen() {
               return (
                 <View
                   key={index}
-                  style={[styles.setRow, done && styles.setRowCompleted]}
+                  style={[styles.setRow, done && styles.setRowCompleted, currentSetKey === `${workout.id}-${index}` && styles.setRowCurrent]}
                 >
                   <Text style={[styles.setLabel, done && styles.setLabelDone]}>{index + 1}</Text>
 
@@ -488,6 +651,7 @@ export default function WorkoutModeScreen() {
                       placeholder={setPRs[workout.name]?.[index + 1] ? String(setPRs[workout.name][index + 1].reps) : 'Reps'}
                       placeholderTextColor={MUTED}
                       keyboardType="numeric"
+                      {...numpadDoneProps}
                       value={enteredReps[`${workout.id}-${index}`] ?? ''}
                       onFocus={() => setFocusedInput(`${workout.id}-${index}-reps`)}
                       onBlur={() => setFocusedInput(null)}
@@ -506,6 +670,7 @@ export default function WorkoutModeScreen() {
                       placeholder={setPRs[workout.name]?.[index + 1] ? `${setPRs[workout.name][index + 1].weight}${profileUnitMeasurement}` : profileUnitMeasurement}
                       placeholderTextColor={MUTED}
                       keyboardType="numeric"
+                      {...numpadDoneProps}
                       value={enteredWeight[`${workout.id}-${index}`] ?? ''}
                       onFocus={() => setFocusedInput(`${workout.id}-${index}-weight`)}
                       onBlur={() => setFocusedInput(null)}
@@ -528,17 +693,34 @@ export default function WorkoutModeScreen() {
                 </View>
               );
             })}
-          </GlassCard>
+          </LinearGradient>
         ))}
 
         {/* ── Finish button — end of the list ── */}
-        <GlassButton style={styles.finishButton} onPress={toggleWorkoutComplete}>
-          <Ionicons name="checkmark-done-outline" size={20} color={GLASS_BUTTON_TEXT} />
-          <Text style={styles.finishButtonText}>FINISH WORKOUT</Text>
-        </GlassButton>
+        {/* Same look as the exercise cards: purple → blue → navy, thin lime edge */}
+        <TouchableOpacity activeOpacity={0.8} onPress={toggleWorkoutComplete} style={styles.finishButtonWrap}>
+          <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.finishButton}>
+            <Ionicons name="checkmark-done-outline" size={20} color={CARD_INK} />
+            <Text style={styles.finishButtonText}>FINISH WORKOUT</Text>
+          </LinearGradient>
+        </TouchableOpacity>
       </ScrollView>
 
       {/* ── Summary Modal ── */}
+      {/* "Done" above the number pad (components/NumpadDone.js) */}
+      <NumpadDoneBar />
+
+      {/* Edit Workout — custom workouts only */}
+      {customWorkoutId && (
+        <EditWorkoutModal
+          visible={showEditModal}
+          onClose={() => setShowEditModal(false)}
+          exercises={rawExercises}
+          progressIds={Object.keys(completedSets).filter((id) => Object.values(completedSets[id] ?? {}).some(Boolean))}
+          onSave={handleSaveEdit}
+        />
+      )}
+
       <Modal
         visible={showSummaryModal}
         animationType="slide"
@@ -643,7 +825,19 @@ const SURFACE2 = 'rgba(255,255,255,0.06)';   // inner rows — translucent like 
 const BORDER   = 'rgba(255,255,255,0.12)';   // faint light edge
 const WHITE    = '#FFFFFF';
 const MUTED    = '#9A9A9E';                  // secondary text
-const CARD_GRADIENT = ['rgba(139,92,246,0.20)', 'rgba(37,99,235,0.06)', 'rgba(37,99,235,0)']; // purple → blue → clear
+// Exercise cards — dark purple to match the page background (components/ScreenBackground.js),
+// dark input boxes (no white), white text.
+// Tried: grey '#3A3A3C' with white inputs; graphite slate '#1E293B' + cyan '#22D3EE';
+// midnight blue '#191970' + lime '#C6F135'; black; white
+// Same grey-black as the Workouts list cards (WorkoutsScreen: CARD '#22222E', SURFACE2 '#2C2C3C', BORDER '#42425A')
+const CARD_GRADIENT = ['#2C2A48', '#222036', '#19182A']; // dark grey with a midnight blue / purple tint. Tried: grey-blue ['#4B5D78', '#2C3A50', '#161D2A'], purple → black ['#3A2470', '#1A0F33', '#000000']
+// Tried: purple → blue → navy → black ['#3A2470', '#1E3A8A', '#0B1530', '#000000']; blue → navy → black ['#1E3A8A', '#0B1530', '#000000']; purple gradient ['#3A2470', '#24134A']; flat dark purple '#160A2B'
+const HEADER_COLOR = '#FFFFFF';              // exercise name + Sets / Reps text
+const CARD_INK    = '#FFFFFF';               // text on the card
+const CARD_ROW    = '#2C2C3C';               // set rows / badges inside the card (was black tint 'rgba(0,0,0,0.30)')
+const CARD_INPUT  = 'rgba(0,0,0,0.35)';     // input boxes — dark (was white '#FFFFFF')
+const INPUT_INK   = '#FFFFFF';               // text typed in the input boxes
+const CARD_BORDER = '#42425A';               // row / badge / input edges (was faint purple 'rgba(167,139,250,0.22)')
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BG },
@@ -657,7 +851,7 @@ const styles = StyleSheet.create({
   exitText: { color: EXIT_COLOR, fontSize: 14, fontWeight: '800' },
   timerPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
   titleWrap:   { position: 'absolute', left: 0, right: 0, top: 60, bottom: 16, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { maxWidth: '36%', fontSize: 22, fontWeight: '900', color: '#FFFFFF', letterSpacing: -0.5, textAlign: 'center' },
+  headerTitle: { fontSize: 22, fontWeight: '900', color: '#FFFFFF', letterSpacing: -0.5, textAlign: 'center' },
 
   // Progress
   progressSection:  { paddingHorizontal: 18, marginBottom: 16 },
@@ -665,6 +859,8 @@ const styles = StyleSheet.create({
   progressLabel:    { fontSize: 11, fontWeight: '700', color: WHITE, letterSpacing: 1 },
   progressPct:      { fontSize: 11, fontWeight: '700', color: WHITE },
   progressTrack:    { height: 4, backgroundColor: SURFACE2, borderRadius: 2, overflow: 'hidden' },
+  editPill:         { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-end', marginTop: 10, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
+  editPillText:     { color: CARD_INK, fontSize: 12, fontWeight: '700' },
   progressFill:     { height: '100%', backgroundColor: ACCENT, borderRadius: 2 },
 
   // List
@@ -672,37 +868,43 @@ const styles = StyleSheet.create({
   emptyText:   { color: WHITE, textAlign: 'center', marginTop: 40, fontSize: 15 },
 
   // Exercise card
-  workoutCard:    { padding: 16, marginBottom: 14 },
+  workoutCard:    { padding: 16, marginBottom: 14, overflow: 'hidden', borderRadius: 22, borderWidth: 1, borderColor: CURRENT_SET_COLOR }, // thin lime edge (was 0.5)
   exerciseHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  workoutName:    { fontSize: 16, fontWeight: '800', color: '#FFFFFF', flex: 1 },
-  repsBadge:      { backgroundColor: SURFACE2, borderWidth: 1, borderColor: BORDER, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
-  repsBadgeText:  { color: WHITE, fontSize: 12, fontWeight: '700' },
+  workoutName:    { fontSize: 16, fontWeight: '800', color: HEADER_COLOR, flex: 1 },
+  repsBadge:      { backgroundColor: CARD_ROW, borderWidth: 1, borderColor: CARD_BORDER, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
+  repsBadgeText:  { color: HEADER_COLOR, fontSize: 12, fontWeight: '700' },
   prRow:  { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 10 },
-  prText: { color: WHITE, fontSize: 12, fontWeight: '600' },
+  prText: { color: CARD_INK, fontSize: 12, fontWeight: '600' },
 
   // Notes
-  notesLabel: { fontSize: 9, fontWeight: '700', color: WHITE, letterSpacing: 1, marginTop: 6, marginBottom: 6 },
+  notesLabel: { fontSize: 9, fontWeight: '700', color: CARD_INK, letterSpacing: 1, marginTop: 6, marginBottom: 6 },
   notesWrap:  { flex: 0, marginBottom: 12 },
   // 3 lines tall at most (lineHeight 20 × 3 + padding)
-  notesInput: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10, fontSize: 14, lineHeight: 20, maxHeight: 20 * NOTES_MAX_LINES + 20, color: '#FFFFFF', fontWeight: '500', textAlignVertical: 'top' },
+  notesInput: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10, fontSize: 14, lineHeight: 20, maxHeight: 20 * NOTES_MAX_LINES + 20, color: INPUT_INK, fontWeight: '500', textAlignVertical: 'top' },
 
   // Set header row
-  setHeaderRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 35, marginBottom: 6 },
-  setHeaderCell: { flex: 1, fontSize: 9, fontWeight: '700', color: WHITE, letterSpacing: 1, textAlign: 'center' , paddingHorizontal:50},
+  // Same widths as a set row (padding 10 + 1px border, gap 8, set number 20, inputs flex 1, tick 32)
+  setHeaderRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 11, gap: 8, marginBottom: 6 },
+  setHeaderSpacer: { width: 20 },
+  setHeaderDone: { flex: 0, width: 32 },
+  setHeaderCell: { flex: 1, fontSize: 9, fontWeight: '700', color: CARD_INK, letterSpacing: 1, textAlign: 'center' },
+  setHeaderCellHighlight: { color: CURRENT_SET_COLOR, fontSize: 11 }, // REPS / WEIGHT — lime, slightly larger
 
   // Set rows
-  setRow:          { flexDirection: 'row', alignItems: 'center', backgroundColor: SURFACE2, borderRadius: 11, paddingVertical: 8, paddingHorizontal: 10, marginBottom: 7, borderWidth: 1, borderColor: BORDER, gap: 8 },
-  setRowCompleted: { backgroundColor: DONE_COLOR + '1F', borderColor: DONE_COLOR + '66' },
-  setLabel:        { fontSize: 14, fontWeight: '800', color: WHITE, width: 20, textAlign: 'center' },
-  setLabelDone:    { color: WHITE },
-  inputWrap:        { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', borderRadius: 8, borderWidth: 1.5, borderColor: BORDER },
-  inputWrapFocused: { borderColor: WHITE },
-  input:            { paddingHorizontal: 8, paddingVertical: 8, fontSize: 14, color: '#FFFFFF', textAlign: 'center', fontWeight: '600' },
+  setRow:          { flexDirection: 'row', alignItems: 'center', backgroundColor: CARD_ROW, borderRadius: 11, paddingVertical: 8, paddingHorizontal: 10, marginBottom: 7, borderWidth: 1, borderColor: CARD_BORDER, gap: 8 },
+  setRowCurrent:   { borderColor: CURRENT_SET_COLOR, borderWidth: 2 },
+  setRowCompleted: { backgroundColor: DONE_COLOR + '59', borderColor: DONE_COLOR + 'B3' }, // 35% fill, 70% edge (was 12% / 40%)
+  setLabel:        { fontSize: 14, fontWeight: '800', color: CARD_INK, width: 20, textAlign: 'center' },
+  setLabelDone:    { color: CARD_INK },
+  inputWrap:        { flex: 1, backgroundColor: CARD_INPUT, borderRadius: 8, borderWidth: 1.5, borderColor: CARD_BORDER },
+  inputWrapFocused: { borderColor: INPUT_INK },
+  input:            { paddingHorizontal: 8, paddingVertical: 8, fontSize: 14, color: INPUT_INK, textAlign: 'center', fontWeight: '600' },
   checkBtn: { padding: 2 },
 
   // Finish
-  finishButton:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, gap: 8, marginTop: 6 },
-  finishButtonText: { color: GLASS_BUTTON_TEXT, fontSize: 14, fontWeight: '900', letterSpacing: 1.5 },
+  finishButtonWrap: { marginTop: 6, borderRadius: 999, overflow: 'hidden', borderWidth: 1, borderColor: CURRENT_SET_COLOR },
+  finishButton:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, gap: 8 },
+  finishButtonText: { color: CARD_INK, fontSize: 14, fontWeight: '900', letterSpacing: 1.5 },
 
   // Modal — Add Food design (white bottom sheet), see components/modalTheme.js
   modalOverlay:   { ...ms.sheetOverlay },

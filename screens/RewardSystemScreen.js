@@ -19,6 +19,8 @@ import { M, modalStyles as ms } from '../components/modalTheme';
 import useTabBarSpace from '../utils/useTabBarSpace';
 import { LinearGradient } from 'expo-linear-gradient';
 import { font } from '../utils/fonts';
+import { CardFill } from '../components/GlassCard';
+import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
 
 export default function RewardSystemScreen() {
   const tabSpace = useTabBarSpace(); // room for the floating tab bar
@@ -251,13 +253,7 @@ export default function RewardSystemScreen() {
 
     return (
       <View style={[styles.card, item.redeemed && styles.cardRedeemed]}>
-        <LinearGradient
-          colors={CARD_GRADIENT}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        />
+        <CardFill />
         <View style={styles.cardTopRow}>
           {/* Icon */}
           <View style={[styles.iconCircle, { backgroundColor: (item.redeemed || unlocked ? READY_COLOR : XP_COLOR) + 'CC' }]}>
@@ -440,7 +436,7 @@ export default function RewardSystemScreen() {
                 style={ms.textInput}
                 placeholder="e.g. 500"
                 placeholderTextColor={M.PLACEHOLDER}
-                keyboardType="number-pad"
+                keyboardType="number-pad" {...numpadDoneProps}
                 value={newRewardXP}
                 onChangeText={setNewRewardXP}
               />
@@ -461,6 +457,7 @@ export default function RewardSystemScreen() {
 
           </View>
         </View>
+      <NumpadDoneBar />
       </Modal>
 
       {/* ── Edit Reward Modal ── */}
@@ -502,7 +499,7 @@ export default function RewardSystemScreen() {
                 style={ms.textInput}
                 placeholder="e.g. 500"
                 placeholderTextColor={M.PLACEHOLDER}
-                keyboardType="number-pad"
+                keyboardType="number-pad" {...numpadDoneProps}
                 value={editRewardXP}
                 onChangeText={setEditRewardXP}
               />
@@ -523,6 +520,7 @@ export default function RewardSystemScreen() {
 
           </View>
         </View>
+      <NumpadDoneBar />
       </Modal>
 
     </View>
@@ -536,10 +534,10 @@ const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.j
 const BG          = '#000000';                  // shown while loading / behind the gradient
 const INK         = '#111111';                  // primary text
 const WHITE       = '#FFFFFF';
-const CARD_BG     = '#1C1C1E';                  // dark cards
-const CARD_GRADIENT = ['rgba(37,99,235,0.30)', 'rgba(37,99,235,0.12)', 'rgba(37,99,235,0.04)']; // blue tint (was purple → blue, as on Home)
+const CARD_BG     = '#22222E';                  // grey-black cards — same as the Workouts list (was '#1C1C1E')
+// Card blue tint removed — cards are plain grey-black. Was: ['rgba(37,99,235,0.30)', 'rgba(37,99,235,0.12)', 'rgba(37,99,235,0.04)']
 const BORDER      = 'rgba(255,255,255,0.16)';   // edges of pills on the page
-const CARD_BORDER = 'rgba(255,255,255,0.12)';   // edges inside dark cards
+const CARD_BORDER = '#42425A';                  // card edge — same as the Workouts list
 const CARD_ROW_BG = 'rgba(255,255,255,0.08)';   // inner rows / track / small buttons inside dark cards
 const XP_COLOR    = '#FF7722';                  // orange — same as the XP level ring on Home
 const READY_COLOR = '#16A34A';                  // green — enough XP / redeemed (Home's goal reached)

@@ -23,6 +23,7 @@ import GlassButton, { GLASS_BUTTON_TEXT } from '../components/GlassButton';
 import { font } from '../utils/fonts';
 import { REPLAN_MODE_KEY } from '../utils/replanMode';
 import useTabBarSpace from '../utils/useTabBarSpace';
+import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
 
 const daysOfWeek = [
   'Monday',
@@ -268,6 +269,7 @@ export default function PlanYourWeekScreen({ navigation }) {
     <View style={styles.container}>
 
       <StatusBar barStyle="light-content" />
+      <NumpadDoneBar />
 
       {/* Background — matches Login / Home */}
       <AuthBackground colors={BG_GRADIENT} />
@@ -463,7 +465,7 @@ export default function PlanYourWeekScreen({ navigation }) {
                             style={styles.minutesInput}
                             placeholder="0"
                             placeholderTextColor={PLACEHOLDER}
-                            keyboardType="number-pad"
+                            keyboardType="number-pad" {...numpadDoneProps}
                             value={String(cardioPlan[day])}
                             onChangeText={(val) =>
                               updateCardioMinutes(day, val)

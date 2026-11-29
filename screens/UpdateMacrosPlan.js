@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
 import AuthBackground from '../components/AuthBackground';
 import useTabBarSpace from '../utils/useTabBarSpace';
+import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
 
 // This is used to update the users Macros Plan 
 
@@ -138,6 +139,7 @@ export default function UpdateMacrosPlan() {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
+      <NumpadDoneBar />
 
       {/* Background — matches Login / Home */}
       <AuthBackground colors={BG_GRADIENT} />
@@ -228,7 +230,7 @@ export default function UpdateMacrosPlan() {
                       style={styles.input}
                       placeholder="0"
                       placeholderTextColor={PLACEHOLDER}
-                      keyboardType="decimal-pad"
+                      keyboardType="decimal-pad" {...numpadDoneProps}
                       value={answers[currentQ.key]}
                       onFocus={() => setInputFocused(true)}
                       onBlur={() => setInputFocused(false)}

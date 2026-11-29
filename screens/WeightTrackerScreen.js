@@ -17,6 +17,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { LineChart } from 'react-native-chart-kit';
 import { M, modalStyles as ms } from '../components/modalTheme';
 import { font } from '../utils/fonts';
+import { CardFill } from '../components/GlassCard';
+import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -144,18 +146,18 @@ export default function WeightTrackerScreen() {
         {/* ── Stats row ── */}
         {weights.length > 0 && (
           <View style={styles.statsRow}>
-            <View style={styles.statCard}>
+            <View style={styles.statCard}><CardFill />
               <Text style={styles.statLabel}>ENTRIES</Text>
               <Text style={styles.statValue}>{weights.length}</Text>
             </View>
-            <View style={styles.statCard}>
+            <View style={styles.statCard}><CardFill />
               <Text style={styles.statLabel}>LOWEST</Text>
               <Text style={styles.statValue}>
                 {convertWeight(Math.min(...weights.map((w) => w.weight)))}
               </Text>
             </View>
             {trend && (
-              <View style={styles.statCard}>
+              <View style={styles.statCard}><CardFill />
                 <Text style={styles.statLabel}>TREND</Text>
                 <View style={styles.trendRow}>
                   <Ionicons name={trend.icon} size={16} color={trend.color} />
@@ -183,7 +185,7 @@ export default function WeightTrackerScreen() {
 
         {/* ── Chart ── */}
         {chartData.length > 0 && (
-          <View style={styles.chartWrapper}>
+          <View style={styles.chartWrapper}><CardFill />
             <LineChart
               data={{ labels, datasets: [{ data: chartData }] }}
               width={screenWidth - 40}
@@ -208,7 +210,7 @@ export default function WeightTrackerScreen() {
           </View>
         ) : (
           weights.slice(-7).reverse().map((w, i) => (
-            <View key={i} style={styles.entryCard}>
+            <View key={i} style={styles.entryCard}><CardFill />
               <View style={styles.entryLeft}>
                 <Ionicons name="calendar-outline" size={14} color="#A0A0BC" />
                 <Text style={styles.entryDate}>
@@ -279,7 +281,7 @@ export default function WeightTrackerScreen() {
                     style={ms.textInput}
                     placeholder="e.g. 11"
                     placeholderTextColor={M.PLACEHOLDER}
-                    keyboardType="numeric"
+                    keyboardType="numeric" {...numpadDoneProps}
                     value={stoneInput}
                     onChangeText={setStoneInput}
                   />
@@ -290,7 +292,7 @@ export default function WeightTrackerScreen() {
                     style={ms.textInput}
                     placeholder="e.g. 6"
                     placeholderTextColor={M.PLACEHOLDER}
-                    keyboardType="numeric"
+                    keyboardType="numeric" {...numpadDoneProps}
                     value={lbsInput}
                     onChangeText={setLbsInput}
                   />
@@ -303,7 +305,7 @@ export default function WeightTrackerScreen() {
                   style={ms.textInput}
                   placeholder={`Enter weight in ${inputUnit}`}
                   placeholderTextColor={M.PLACEHOLDER}
-                  keyboardType="numeric"
+                  keyboardType="numeric" {...numpadDoneProps}
                   value={inputWeight}
                   onChangeText={setInputWeight}
                 />
@@ -322,6 +324,7 @@ export default function WeightTrackerScreen() {
             </TouchableOpacity>
           </View>
         </View>
+      <NumpadDoneBar />
       </Modal>
     </View>
   );
@@ -365,7 +368,7 @@ const styles = StyleSheet.create({
 
   // Stats
   statsRow:   { flexDirection: 'row', gap: 10, marginBottom: 20 },
-  statCard:   { flex: 1, backgroundColor: CARD, borderRadius: 14, borderWidth: 1, borderColor: BORDER, padding: 14 },
+  statCard:   { flex: 1, backgroundColor: CARD, overflow: 'hidden', borderRadius: 14, borderWidth: 1, borderColor: BORDER, padding: 14 },
   statLabel:  { color: '#A0A0BC', fontSize: 9, fontWeight: '700', letterSpacing: 1.5, marginBottom: 6 },
   statValue:  { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
   trendRow:   { flexDirection: 'row', alignItems: 'center', gap: 4 },
@@ -383,7 +386,7 @@ const styles = StyleSheet.create({
 
   // Entries
   sectionTitle: { fontSize: 18, fontWeight: '800', color: '#FFFFFF', marginBottom: 12, letterSpacing: -0.3 },
-  entryCard:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: CARD, borderRadius: 12, borderWidth: 1, borderColor: BORDER, padding: 14, marginBottom: 10 },
+  entryCard:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: CARD, overflow: 'hidden', borderRadius: 12, borderWidth: 1, borderColor: BORDER, padding: 14, marginBottom: 10 },
   entryLeft:    { flexDirection: 'row', alignItems: 'center', gap: 8 },
   entryDate:    { color: '#A0A0BC', fontSize: 13, fontWeight: '600' },
   entryWeight:  { color: ACCENT, fontSize: 15, fontWeight: '800' },

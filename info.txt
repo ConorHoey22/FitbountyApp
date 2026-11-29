@@ -1,5 +1,5 @@
 DEV ACCOUNT - conorhoey133@icloud.com - Test flight Build 
-
+eas build --platform ios --profile production
 ----
 CHECK Notes App - For Priority and organsied 
 ------

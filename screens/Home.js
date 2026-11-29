@@ -31,9 +31,9 @@ import LoadingScreen from '../components/LoadingScreen';
 import ProgressRing from '../components/ProgressRing';
 import GlassButton from '../components/GlassButton';
 
-// Home buttons — bright blue with white text (tried: orange)
-const BUTTON_BLUE = ['#2563EB', '#2563EB'];
-const GLASS_BUTTON_TEXT = '#FFFFFF';
+// Home buttons — lime with black text (tried: bright blue '#2563EB' with white text, orange)
+const BUTTON_COLOR = ['#C6F135', '#C6F135']; // lime
+const GLASS_BUTTON_TEXT = '#000000';
 const BLUE_BUTTON_TEXT = GLASS_BUTTON_TEXT;
 import { BackgroundIcons, HOME_ICONS } from '../components/AuthBackground';
 import useTabBarSpace from '../utils/useTabBarSpace';
@@ -244,6 +244,7 @@ const nutritionRows = [
     goal: caloriesGoal,
     unit: 'kcal',
     color: CALORIES_COLOR,
+    keepColor: true, // calories stay red everywhere — even when the goal is reached
   },
   {
     key: 'protein',
@@ -308,34 +309,70 @@ const weeklyRows = [
 
   // Compact one-line-per-metric rows (matches TodayPlanCard) — Nutrition + This Week
   // light: white rows with black text (used for the Nutrition rows)
-  const renderRows = (rows, light = false) => (
-    <View style={styles.goalsList}>
+  // Nutrition — 2 metrics per row (2×2 grid of tiles)
+  const renderGrid = (rows) => (
+    <View style={styles.gridList}>
       {rows.map((item) => {
         const pct = item.goal ? Math.min(item.consumed / item.goal, 1) : 0;
-        const color = item.goal && pct >= 1 ? DONE_COLOR : item.color;
+        const color = !item.keepColor && item.goal && pct >= 1 ? DONE_COLOR : item.color;
 
         return (
-          <View key={item.key} style={[styles.goalRow, { borderColor: color + '40' }, light && styles.goalRowLight]}>
+          <View key={item.key} style={[styles.gridTile, { borderColor: color + '40' }]}>
+            <View style={styles.gridTop}>
+              <View style={[styles.gridIcon, { backgroundColor: color + 'CC' }]}>
+                {item.iconSet === 'mci' ? (
+                  <MaterialCommunityIcons name={item.icon} size={13} color={WHITE} />
+                ) : (
+                  <Ionicons name={item.icon} size={13} color={WHITE} />
+                )}
+              </View>
+              <Text style={styles.gridTitle} numberOfLines={1}>{item.label}</Text>
+            </View>
+
+            <View style={styles.gridBottom}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.gridValue, { color }]} numberOfLines={1} adjustsFontSizeToFit>
+                  {formatNumber(item.consumed)}/{formatNumber(item.goal)}
+                </Text>
+                <Text style={styles.gridUnit} numberOfLines={1}>{item.unit}</Text>
+              </View>
+              <ProgressRing progress={pct} color={color} size={42} stroke={4} labelSize={11} label={`${Math.round(pct * 100)}%`} />
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+
+  // compact: smaller rows
+  const renderRows = (rows, light = false, compact = false) => (
+    <View style={[styles.goalsList, compact && styles.goalsListCompact]}>
+      {rows.map((item) => {
+        const pct = item.goal ? Math.min(item.consumed / item.goal, 1) : 0;
+        const color = !item.keepColor && item.goal && pct >= 1 ? DONE_COLOR : item.color;
+
+        return (
+          <View key={item.key} style={[styles.goalRow, compact && styles.goalRowCompact, { borderColor: color + '40' }, light && styles.goalRowLight]}>
             {/* Coloured icon circle (80% of the goal colour) */}
-            <View style={[styles.goalRowIcon, { backgroundColor: color + 'CC' }]}>
+            <View style={[styles.goalRowIcon, compact && styles.goalRowIconCompact, { backgroundColor: color + 'CC' }]}>
               {item.iconSet === 'mci' ? (
-                <MaterialCommunityIcons name={item.icon} size={18} color={WHITE} />
+                <MaterialCommunityIcons name={item.icon} size={compact ? 14 : 18} color={WHITE} />
               ) : (
-                <Ionicons name={item.icon} size={18} color={WHITE} />
+                <Ionicons name={item.icon} size={compact ? 14 : 18} color={WHITE} />
               )}
             </View>
 
-            <View style={styles.goalRowInfo}>
-              <Text style={[styles.goalRowTitle, light && styles.textBlack]} numberOfLines={1}>{item.label}</Text>
-              <Text style={[styles.goalRowUnit, light && styles.textBlack]} numberOfLines={1}>
-                <Text style={[styles.goalRowValue, { color: light ? BLACK : color }]}>
+            <View style={[styles.goalRowInfo, compact && styles.goalRowInfoCompact]}>
+              <Text style={[styles.goalRowTitle, compact && styles.goalRowTitleCompact, light && styles.textBlack]} numberOfLines={1}>{item.label}</Text>
+              <Text style={[styles.goalRowUnit, compact && styles.goalRowUnitCompact, light && styles.textBlack]} numberOfLines={1}>
+                <Text style={[styles.goalRowValue, compact && styles.goalRowValueCompact, { color: light ? BLACK : color }]}>
                   {formatNumber(item.consumed)}/{formatNumber(item.goal)}
                 </Text>
                 {'  ·  '}{item.unit}
               </Text>
             </View>
 
-            <ProgressRing progress={pct} color={color} label={`${Math.round(pct * 100)}%`} labelColor={light ? BLACK : WHITE} />
+            <ProgressRing progress={pct} color={color} label={`${Math.round(pct * 100)}%`} labelColor={light ? BLACK : WHITE} {...(compact && { size: 44, stroke: 4, labelSize: 12 })} />
           </View>
         );
       })}
@@ -359,29 +396,13 @@ const weeklyRows = [
             navigation={navigation}
             name={profile.first_name}
             left={<XPBarLevel refreshKey={refreshKey} />}
+            actions={[
+              { key: 'coach', icon: 'person', label: 'Find a Coach', onPress: () => setComingSoonModalVisible(true) },
+            ]}
           />
         </View>
 
-             {/* ── Coming soon ── */}
-        <View style={[styles.padded, styles.sectionGap, styles.buttonRow]}>
-          <GlassButton gradient={BUTTON_BLUE}
-            style={styles.secondaryButton}
-            onPress={() => setComingSoonModalVisible(true)}
-          >
-            <Ionicons name="person" size={14} color={BLUE_BUTTON_TEXT} />
-            <Text style={styles.secondaryButtonText}>Find a Coach</Text>
-          </GlassButton>
-
-          <GlassButton gradient={BUTTON_BLUE}
-            style={styles.secondaryButton}
-            onPress={() => navigation.navigate('PRScreen')}
-          >
-            <Ionicons name="trophy" size={14} color={BLUE_BUTTON_TEXT} />
-            <Text style={styles.secondaryButtonText}>My PRs</Text>
-          </GlassButton>
-        </View>
-
-           {/* ── Today's Plan ── */}
+        {/* ── Today's Plan — WHOOP-style rings at the top ── */}
         <View style={[styles.padded, styles.sectionGap]}>
           <TodayPlanCard
             profile={profile}
@@ -391,15 +412,16 @@ const weeklyRows = [
             }}
           />
         </View>
+
           
    
 
 
            {/* ── Nutrition Card ── */}
         <View style={[styles.padded, styles.sectionGap]}>
-          <GlassCard style={styles.planCard} gradient={NUTRITION_GRADIENT}>
+          <GlassCard style={[styles.planCard, styles.planCardCompact]} fill={NUTRITION_GRADIENT}>
             {/* Header */}
-            <View style={styles.planCardHeader}>
+            <View style={[styles.planCardHeader, styles.planCardHeaderCompact]}>
               <View style={styles.planCardHeaderLeft}>
                 <View style={styles.planCardHeaderIcon}>
                   <Ionicons name="restaurant" size={14} color={WHITE} />
@@ -407,7 +429,7 @@ const weeklyRows = [
                 <Text style={styles.planCardHeaderText}>Nutrition Plan</Text>
               </View>
 
-              <GlassButton gradient={BUTTON_BLUE}
+              <GlassButton gradient={BUTTON_COLOR}
                 style={styles.pillButton}
                 onPress={() => setMacrosModalVisible(true)}
               >
@@ -416,10 +438,10 @@ const weeklyRows = [
               </GlassButton>
             </View>
 
-            {renderRows(nutritionRows, true)}
+            {renderGrid(nutritionRows)}
 
-            <GlassButton gradient={BUTTON_BLUE}
-              style={styles.compactOutlineButton}
+            <GlassButton gradient={BUTTON_COLOR}
+              style={[styles.compactOutlineButton, styles.compactOutlineButtonSmall]}
               onPress={() => navigation.navigate('UpdateMacrosPlan')}
             >
               <Ionicons name="options" size={16} color={GLASS_BUTTON_TEXT} />
@@ -430,7 +452,7 @@ const weeklyRows = [
 
         {/* ── Weekly Fitness Card ── */}
         <View style={[styles.padded, styles.sectionGap]}>
-          <GlassCard style={styles.planCard} gradient={WEEK_GRADIENT}>
+          <GlassCard style={styles.planCard} fill={WEEK_GRADIENT}>
             {/* Header */}
             <View style={styles.planCardHeader}>
               <View style={styles.planCardHeaderLeft}>
@@ -440,7 +462,7 @@ const weeklyRows = [
                 <Text style={styles.planCardHeaderText}>This Week</Text>
               </View>
 
-              <GlassButton gradient={BUTTON_BLUE} style={styles.actionButtonOutline} onPress={() => setEditWeekVisible(true)}>
+              <GlassButton gradient={BUTTON_COLOR} style={styles.actionButtonOutline} onPress={() => setEditWeekVisible(true)}>
                 <Ionicons name="create" size={16} color={GLASS_BUTTON_TEXT} style={styles.actionIcon} />
                 <Text style={styles.actionTextOutline} numberOfLines={1} adjustsFontSizeToFit>
                   Edit Week
@@ -448,9 +470,9 @@ const weeklyRows = [
               </GlassButton>
             </View>
 
-            {renderRows(weeklyRows, true)}
+            {renderRows(weeklyRows)}
 
-            <GlassButton gradient={BUTTON_BLUE}
+            <GlassButton gradient={BUTTON_COLOR}
               style={styles.compactOutlineButton}
               onPress={() => setUpdatePlanVisible(true)}
             >
@@ -521,8 +543,8 @@ const DONE_COLOR = '#16A34A';     // green — goal reached
 const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.js
 
 // Colour wash over each glass card (translucent, top-left → bottom-right)
-const NUTRITION_GRADIENT = ['rgba(25,25,112,0.60)', 'rgba(25,25,112,0.60)']; // flat midnight blue, no gradient (was midnight blue gradient ['rgba(25,25,112,0.60)', 'rgba(15,23,72,0.35)', 'rgba(10,15,50,0.15)']; tried: orange → pink, teal → blue, green → teal, white → grey ['rgba(255,255,255,0.18)', 'rgba(200,200,205,0.07)', 'rgba(200,200,205,0)'])
-const WEEK_GRADIENT      = ['rgba(25,25,112,0.60)', 'rgba(25,25,112,0.60)']; // flat midnight blue, no gradient (was midnight blue gradient ['rgba(25,25,112,0.60)', 'rgba(15,23,72,0.35)', 'rgba(10,15,50,0.15)']; tried: orange → pink, teal → blue, green → teal, white → grey ['rgba(255,255,255,0.18)', 'rgba(200,200,205,0.07)', 'rgba(200,200,205,0)'])
+const NUTRITION_GRADIENT = ['#2C2A48', '#222036', '#19182A']; // dark grey with a midnight blue / purple tint. Tried: grey-blue ['#4B5D78', '#2C3A50', '#161D2A'], purple → black ['#3A2470', '#1A0F33', '#000000']
+const WEEK_GRADIENT      = ['#2C2A48', '#222036', '#19182A']; // dark grey with a midnight blue / purple tint. Tried: grey-blue ['#4B5D78', '#2C3A50', '#161D2A'], purple → black ['#3A2470', '#1A0F33', '#000000']
 
 const cardShadow = {
   shadowColor: '#000000',
@@ -563,6 +585,27 @@ const styles = StyleSheet.create({
   planCard: {
     padding: 14,
   },
+  // Nutrition — 2×2 grid of tiles
+  gridList: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8, marginBottom: 10 },
+  gridTile: { width: '48.5%', backgroundColor: ROW_BG, borderRadius: 14, borderWidth: 1, padding: 10, gap: 8 },
+  gridTop: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  gridIcon: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  gridTitle: { flex: 1, color: TEXT, fontSize: 14, ...font('700') },
+  gridBottom: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  gridValue: { fontSize: 16, ...font('800') },
+  gridUnit: { color: MUTED, fontSize: 12, ...font('500'), marginTop: 1 },
+
+  // Nutrition card — tighter
+  planCardCompact: { padding: 12 },
+  planCardHeaderCompact: { marginBottom: 8 },
+  goalsListCompact: { gap: 5, marginBottom: 10 },
+  goalRowCompact: { paddingVertical: 5, paddingHorizontal: 8, gap: 8, borderRadius: 12 },
+  goalRowIconCompact: { width: 28, height: 28, borderRadius: 14 },
+  goalRowInfoCompact: { gap: 1 },
+  goalRowTitleCompact: { fontSize: 15 },
+  goalRowUnitCompact: { fontSize: 13 },
+  goalRowValueCompact: { fontSize: 14 },
+  compactOutlineButtonSmall: { paddingVertical: 7 },
   planCardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',

@@ -17,6 +17,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
 import ActivityInputNumberPad from '../components/ActivityInputNumber';
+import { NumpadDoneBar } from '../components/NumpadDone';
 
 
 export default function CreateUserPlan() {
@@ -181,6 +182,7 @@ export default function CreateUserPlan() {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
+      <NumpadDoneBar />
       <ScreenBackground />
 
       <ScrollView

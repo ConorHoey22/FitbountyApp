@@ -17,6 +17,7 @@ import { M, modalStyles as ms } from './modalTheme';
 import { font } from '../utils/fonts';
 import { awardXP, removeXP } from '../lib/rewards';
 import { getActivityDateKey, getActivityDay, removeActivityDay, saveActivityDay } from '../utils/activityHistory';
+import { numpadDoneProps, NumpadDoneBar } from './NumpadDone';
 
 
 
@@ -341,6 +342,7 @@ const AddTodayPlanModal = ({ visible, onClose, onSave, onLevelUp }) => {
           </TouchableOpacity>
         </View>
       )}
+    <NumpadDoneBar />
     </Modal>
   );
 };
@@ -362,7 +364,7 @@ const ActivityRow = ({ icon, color, label, unit, value, onChange }) => {
           style={ms.inputNumber}
           placeholder="0"
           placeholderTextColor={M.PLACEHOLDER}
-          keyboardType="number-pad"
+          keyboardType="number-pad" {...numpadDoneProps}
           value={value}
           onChangeText={onChange}
           onFocus={() => setFocused(true)}

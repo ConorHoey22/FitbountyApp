@@ -7,6 +7,7 @@ import {
   getWeeklyTotals,
   saveActivityDay,
 } from '../utils/activityHistory';
+import { numpadDoneProps, NumpadDoneBar } from './NumpadDone';
 
 const EditWeeklyActivityModal = ({ visible, onClose, onSave }) => {
   const [cardioValue, setCardioValue] = useState('');
@@ -75,7 +76,7 @@ const EditWeeklyActivityModal = ({ visible, onClose, onSave }) => {
             <Text style={styles.label}>Cardio (minutes)</Text>
             <TextInput
               style={styles.input}
-              keyboardType="number-pad"
+              keyboardType="number-pad" {...numpadDoneProps}
               placeholderTextColor={PLACEHOLDER}
               value={cardioValue}
               onChangeText={setCardioValue}
@@ -86,7 +87,7 @@ const EditWeeklyActivityModal = ({ visible, onClose, onSave }) => {
             <Text style={styles.label}>Workouts</Text>
             <TextInput
               style={styles.input}
-              keyboardType="number-pad"
+              keyboardType="number-pad" {...numpadDoneProps}
               placeholderTextColor={PLACEHOLDER}
               value={workoutValue}
               onChangeText={setWorkoutValue}
@@ -97,7 +98,7 @@ const EditWeeklyActivityModal = ({ visible, onClose, onSave }) => {
             <Text style={styles.label}>Steps</Text>
             <TextInput
               style={styles.input}
-              keyboardType="number-pad"
+              keyboardType="number-pad" {...numpadDoneProps}
               placeholderTextColor={PLACEHOLDER}
               value={stepsValue}
               onChangeText={setStepsValue}
@@ -111,6 +112,7 @@ const EditWeeklyActivityModal = ({ visible, onClose, onSave }) => {
 
         </View>
       </View>
+    <NumpadDoneBar />
     </Modal>
   );
 };

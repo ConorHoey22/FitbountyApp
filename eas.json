@@ -11,9 +11,11 @@
     "preview": {
       "distribution": "internal"
     },
-    "production": {
-      "autoIncrement": true
-    }
+  "production": {
+  "autoIncrement": true
+ 
+}
+
   },
   "submit": {
     "production": {}
