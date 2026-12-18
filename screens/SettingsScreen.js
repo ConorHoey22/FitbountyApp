@@ -9,6 +9,8 @@ import AuthBackground from '../components/AuthBackground';
 import GlassCard from '../components/GlassCard';
 import GlassButton from '../components/GlassButton';
 import { font } from '../utils/fonts';
+import { color, border } from '../components/homeDesign';
+import ScreenLogo from '../components/ScreenLogo';
 
 export default function SettingsScreen() {
   const navigation = useNavigation();
@@ -37,6 +39,9 @@ export default function SettingsScreen() {
       <AuthBackground colors={BG_GRADIENT} />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {/* FitBounty logo */}
+        <ScreenLogo />
+
         {/* Header */}
         <View style={styles.header}>
           <GlassButton style={styles.backButton} onPress={() => navigation.goBack()}>
@@ -46,13 +51,13 @@ export default function SettingsScreen() {
         </View>
 
         {/* Options */}
-        <GlassCard style={styles.card} gradient={CARD_GRADIENT}>
+        <GlassCard style={styles.card} >
           <TouchableOpacity
             style={styles.row}
             activeOpacity={0.7}
             onPress={() => navigation.navigate('Register')}
           >
-            <View style={[styles.iconCircle, { backgroundColor: NOTIFY_COLOR + 'CC' }]}>
+            <View style={styles.iconCircle}>
               <Ionicons name="notifications" size={18} color={WHITE} />
             </View>
             <Text style={styles.rowLabel}>Notifications</Text>
@@ -61,15 +66,15 @@ export default function SettingsScreen() {
         </GlassCard>
 
         {/* Log out */}
-        <GlassCard style={styles.card} gradient={CARD_GRADIENT}>
+        <GlassCard style={styles.card} >
           <TouchableOpacity
             style={styles.row}
             activeOpacity={0.7}
             onPress={handleLogout}
             disabled={loading}
           >
-            <View style={[styles.iconCircle, { backgroundColor: DANGER + 'CC' }]}>
-              <Ionicons name="log-out-outline" size={18} color={WHITE} />
+            <View style={[styles.iconCircle, { borderColor: DANGER }]}>
+              <Ionicons name="log-out-outline" size={18} color={DANGER} />
             </View>
             <Text style={[styles.rowLabel, { color: DANGER }]}>Log out</Text>
             {loading && <ActivityIndicator size="small" color={WHITE} />}
@@ -82,17 +87,16 @@ export default function SettingsScreen() {
 
 // ─── Palette — matches Home ──────────────────────────────────────────────────
 const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.js
-const CARD_GRADIENT = ['rgba(139,92,246,0.20)', 'rgba(37,99,235,0.06)', 'rgba(37,99,235,0)']; // purple → blue → clear
 const TEXT = '#FFFFFF';
 const WHITE = '#FFFFFF';
-const MUTED = '#9A9A9E';
+const MUTED = '#FFFFFF';
 const NOTIFY_COLOR = '#8B5CF6'; // purple
-const DANGER = '#EF4444';
+const DANGER = color.danger;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: color.bg,
   },
   scrollContent: {
     paddingTop: 64,
@@ -132,12 +136,16 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 16,
   },
+  // Neutral circle + 1px border (Home's design) — colour only on the icon
   iconCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: color.surfaceRaised,
+    borderWidth: border.width,
+    borderColor: color.line,
   },
   rowLabel: {
     flex: 1,

@@ -18,6 +18,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
 import ActivityInputNumberPad from '../components/ActivityInputNumber';
 import { NumpadDoneBar } from '../components/NumpadDone';
+import { color as ui, border as uiBorder } from '../components/homeDesign';
+import ScreenLogo from '../components/ScreenLogo';
 
 
 export default function CreateUserPlan() {
@@ -190,6 +192,9 @@ export default function CreateUserPlan() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        {/* FitBounty logo */}
+        <ScreenLogo />
+
         {/* Meta row */}
         <View style={styles.meta}>
           <View style={styles.badge}>
@@ -209,7 +214,7 @@ export default function CreateUserPlan() {
         {/* Validation error */}
         {validationError ? (
           <View style={styles.errorBox}>
-            <Ionicons name="alert-circle-outline" size={15} color="#FF4D6D" />
+            <Ionicons name="alert-circle-outline" size={15} color="#F87171" />
             <Text style={styles.errorText}>{validationError}</Text>
           </View>
         ) : null}
@@ -238,7 +243,7 @@ export default function CreateUserPlan() {
         {/* Weight — no unit selected yet */}
         {currentQ.type === 'weight' && !answers.unit && (
           <View style={styles.infoBox}>
-            <Ionicons name="information-circle-outline" size={16} color="#A0A0BC" />
+            <Ionicons name="information-circle-outline" size={16} color="#FFFFFF" />
             <Text style={styles.infoText}>Please go back and select a unit first.</Text>
           </View>
         )}
@@ -403,10 +408,10 @@ export default function CreateUserPlan() {
   );
 }
 
-const ACCENT  = '#C6F135';
-const BG      = '#0E0E12';
-const SURFACE = '#22222E';
-const BORDER  = '#42425A';
+const ACCENT   = ui.accent;
+const BG       = ui.bg;
+const SURFACE = ui.surface;
+const BORDER   = ui.line;
 
 const styles = StyleSheet.create({
   inputGroup: {
@@ -416,15 +421,15 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#DDDDF0',
+    color: '#FFFFFF',
     marginBottom: 6,
   },
   simpleInput: {
     backgroundColor: SURFACE,
-    borderWidth: 1.5,
+    borderWidth: uiBorder.width,
     borderColor: BORDER,
-    borderRadius: 10,
-    paddingHorizontal: 14,
+    borderRadius: 12,
+    paddingHorizontal: 16,
     paddingVertical: 12,
     color: '#FFFFFF',
     fontSize: 16,
@@ -438,35 +443,35 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 26, paddingVertical: 60 },
 
   meta:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  badge:     { backgroundColor: ACCENT + '22', borderWidth: 1, borderColor: ACCENT + '55', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 },
+  badge:     { backgroundColor: ACCENT + '22', borderWidth: 1, borderColor: ACCENT + '55', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
   badgeText: { color: ACCENT, fontSize: 9, fontWeight: '700', letterSpacing: 1.5 },
   stepCount: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
 
   progressTrack: { height: 4, backgroundColor: SURFACE, borderRadius: 2, marginBottom: 32, overflow: 'hidden' },
   progressFill:  { height: '100%', backgroundColor: ACCENT, borderRadius: 2 },
 
-  question: { fontSize: 26, fontWeight: '900', color: '#FFFFFF', letterSpacing: -0.5, lineHeight: 32, marginBottom: 28 },
+  question: { fontSize: 26, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.5, lineHeight: 32, marginBottom: 28 },
 
-  errorBox:  { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#FF4D6D18', borderLeftWidth: 3, borderLeftColor: '#FF4D6D', borderRadius: 8, padding: 10, marginBottom: 16 },
-  errorText: { color: '#FF4D6D', fontSize: 13, fontWeight: '600' },
+  errorBox:  { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: uiBorder.width, borderColor: ui.danger, borderRadius: 12, padding: 12, marginBottom: 16 },
+  errorText: { color: '#F87171', fontSize: 13, fontWeight: '600' },
 
-  infoBox:  { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: SURFACE, borderRadius: 10, padding: 12, marginBottom: 20 },
-  infoText: { color: '#A0A0BC', fontSize: 13 },
+  infoBox:  { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: SURFACE, borderWidth: uiBorder.width, borderColor: BORDER, borderRadius: 12, padding: 12, marginBottom: 20 },
+  infoText: { color: '#FFFFFF', fontSize: 13 },
 
-  input:    { backgroundColor: SURFACE, borderWidth: 1.5, borderColor: BORDER, borderRadius: 14, padding: 16, marginBottom: 24, color: '#FFFFFF', fontSize: 16, fontWeight: '500' },
+  input:    { backgroundColor: SURFACE, borderWidth: uiBorder.width, borderColor: BORDER, borderRadius: 12, padding: 16, marginBottom: 24, color: '#FFFFFF', fontSize: 16, fontWeight: '500' },
   splitRow: { flexDirection: 'row', marginBottom: 24 },
 
   optionGroup:         { gap: 10, marginBottom: 28 },
-  optionCard:          { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: SURFACE, borderWidth: 1.5, borderColor: BORDER, borderRadius: 14, paddingVertical: 16, paddingHorizontal: 18 },
+  optionCard:          { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: SURFACE, borderWidth: uiBorder.width, borderColor: BORDER, borderRadius: 12, paddingVertical: 16, paddingHorizontal: 16 },
   optionCardSelected:  { borderColor: ACCENT, backgroundColor: ACCENT + '14' },
   optionText:          { color: '#ffffff', fontSize: 16, fontWeight: '600' },
   optionTextSelected:  { color: '#FFFFFF', fontWeight: '700' },
 
-  nextButton:         { backgroundColor: ACCENT, paddingVertical: 17, borderRadius: 14, alignItems: 'center', marginBottom: 12, shadowColor: ACCENT, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.32, shadowRadius: 16, elevation: 8 },
-  nextButtonDisabled: { opacity: 0.5 },
-  nextButtonText:     { color: '#0E0E12', fontSize: 14, fontWeight: '900', letterSpacing: 2 },
+  nextButton:         { backgroundColor: ACCENT, paddingVertical: 16, borderRadius: 999, alignItems: 'center', marginBottom: 12 },
+  nextButtonDisabled: { opacity: 0.4 },
+  nextButtonText:     { color: ui.onAccent, fontSize: 14, fontWeight: '800', letterSpacing: 2 },
 
-  skipButton:     { alignItems: 'center', paddingVertical: 13, borderRadius: 14, borderWidth: 1.5, borderColor: BORDER, marginBottom: 32 },
+  skipButton:     { alignItems: 'center', paddingVertical: 13, borderRadius: 999, borderWidth: uiBorder.width, borderColor: ui.lineStrong, marginBottom: 32 },
   skipButtonText: { color: '#ffffff', fontSize: 14, fontWeight: '600' },
 
   dots:      { flexDirection: 'row', justifyContent: 'center', gap: 6 },
@@ -483,7 +488,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   accessoryDoneText: {
-    backgroundColor: '#22222E',
+    backgroundColor: ui.surface,
     borderWidth: 1,
     borderRadius: 41,
     borderColor: ACCENT,

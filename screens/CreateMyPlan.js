@@ -5,7 +5,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { M, modalStyles as ms } from '../components/modalTheme';
 import { font } from '../utils/fonts';
+import { color, border, radius } from '../components/homeDesign';
 import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
+import ScreenLogo from '../components/ScreenLogo';
 
 const STORAGE_KEY = 'fitbounty.weeklyPlanner.v1';
 const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -83,24 +85,27 @@ export default function CreateMyPlan() {
   const TaskItem = ({ item }) => (
     <View style={styles.taskItem}>
       <TouchableOpacity style={[styles.checkbox, item.completed && styles.checkboxChecked]} onPress={() => toggleComplete(selectedDay, item.id)}>
-        {item.completed ? <Ionicons name="checkmark" size={16} color="#fff" /> : null}
+        {item.completed ? <Ionicons name="checkmark" size={16} color={color.onAccent} /> : null}
       </TouchableOpacity>
       <View style={styles.taskInfo}>
         <Text style={[styles.taskTitle, item.completed && styles.taskTitleDone]}>{item.title}</Text>
         <Text style={styles.taskMeta}>{item.type} • {item.xp} XP</Text>
       </View>
       <TouchableOpacity onPress={() => removeTask(selectedDay, item.id)} style={styles.deleteBtn}>
-        <Ionicons name="trash-outline" size={20} color="#e74c3c" />
+        <Ionicons name="trash-outline" size={20} color={color.danger} />
       </TouchableOpacity>
     </View>
   );
 
   return (
     <View style={styles.container}>
+      {/* FitBounty logo */}
+      <ScreenLogo style={styles.logo} />
+
       <View style={styles.headerRow}>
         <Text style={styles.title}>Weekly Planner</Text>
         <View style={styles.xpPill}>
-          <Ionicons name="trophy-outline" size={16} color="#fff" />
+          <Ionicons name="trophy-outline" size={16} color={color.onAccent} />
           <Text style={styles.xpText}>{weeklyXp} XP</Text>
         </View>
       </View>
@@ -124,7 +129,7 @@ export default function CreateMyPlan() {
       </View>
 
       <TouchableOpacity style={styles.fab} onPress={openAddModal}>
-        <Ionicons name="add" size={28} color="#fff" />
+        <Ionicons name="add" size={28} color={color.onAccent} />
       </TouchableOpacity>
 
       <Modal visible={isModalVisible} animationType="slide" transparent>
@@ -172,27 +177,29 @@ export default function CreateMyPlan() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8f9fa', padding: 16 },
+  // Home's design — dark surfaces, 1px borders, lime accent, no shadows
+  container: { flex: 1, backgroundColor: color.bg, padding: 16 },
+  logo: { marginTop: 48 },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  title: { fontSize: 24, fontWeight: 'bold', color: '#333' },
-  xpPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#4CAF50', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
-  xpText: { color: '#fff', fontWeight: '600', marginLeft: 6 },
+  title: { fontSize: 24, ...font('800'), color: color.text },
+  xpPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: color.accent, paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, height: 32 },
+  xpText: { color: color.onAccent, ...font('700'), marginLeft: 8 },
   daysRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 8 },
-  dayChip: { flex: 1, marginHorizontal: 3, backgroundColor: '#e9ecef', paddingVertical: 8, borderRadius: 10, alignItems: 'center' },
-  dayChipActive: { backgroundColor: '#4CAF50' },
-  dayChipText: { color: '#333', fontWeight: '600' },
-  dayChipTextActive: { color: '#fff' },
-  listContainer: { flex: 1, marginTop: 6 },
-  emptyText: { textAlign: 'center', color: '#888', marginTop: 20 },
-  taskItem: { backgroundColor: '#fff', borderRadius: 12, padding: 12, marginBottom: 10, flexDirection: 'row', alignItems: 'center', elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.12, shadowRadius: 2 },
-  checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: '#ccc', alignItems: 'center', justifyContent: 'center', marginRight: 12, backgroundColor: '#fff' },
-  checkboxChecked: { backgroundColor: '#4CAF50', borderColor: '#4CAF50' },
+  dayChip: { flex: 1, marginHorizontal: 2, backgroundColor: color.surface, borderWidth: border.width, borderColor: color.line, paddingVertical: 8, borderRadius: radius.md, alignItems: 'center' },
+  dayChipActive: { backgroundColor: color.accent, borderColor: color.accent },
+  dayChipText: { color: color.text, ...font('600') },
+  dayChipTextActive: { color: color.onAccent },
+  listContainer: { flex: 1, marginTop: 8 },
+  emptyText: { textAlign: 'center', color: color.text, marginTop: 20 },
+  taskItem: { backgroundColor: color.surface, borderWidth: 1.5, borderColor: color.cardBorder, borderRadius: radius.md, padding: 12, marginBottom: 8, flexDirection: 'row', alignItems: 'center' },
+  checkbox: { width: 24, height: 24, borderRadius: radius.sm - 2, borderWidth: border.width, borderColor: color.lineStrong, alignItems: 'center', justifyContent: 'center', marginRight: 12, backgroundColor: 'transparent' },
+  checkboxChecked: { backgroundColor: color.accent, borderColor: color.accent },
   taskInfo: { flex: 1 },
-  taskTitle: { fontSize: 16, fontWeight: '600', color: '#333' },
-  taskTitleDone: { textDecorationLine: 'line-through', color: '#999' },
-  taskMeta: { fontSize: 12, color: '#666', marginTop: 2 },
-  deleteBtn: { padding: 6 },
-  fab: { position: 'absolute', right: 20, bottom: 30, backgroundColor: '#4CAF50', width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 3 },
+  taskTitle: { fontSize: 16, ...font('600'), color: color.text },
+  taskTitleDone: { textDecorationLine: 'line-through', color: color.text, opacity: 0.6 },
+  taskMeta: { fontSize: 12, color: color.text, marginTop: 4 },
+  deleteBtn: { padding: 8 },
+  fab: { position: 'absolute', right: 20, bottom: 32, backgroundColor: color.accent, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   // Add Task modal — Add Food design (components/modalTheme.js)
   fieldGap: { marginTop: 10 },
   typesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },

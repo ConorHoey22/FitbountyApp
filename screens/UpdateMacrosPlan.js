@@ -17,6 +17,8 @@ import { supabase } from '../lib/supabase';
 import AuthBackground from '../components/AuthBackground';
 import useTabBarSpace from '../utils/useTabBarSpace';
 import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
+import { color, border } from '../components/homeDesign';
+import ScreenLogo from '../components/ScreenLogo';
 
 // This is used to update the users Macros Plan 
 
@@ -37,7 +39,7 @@ export default function UpdateMacrosPlan() {
   });
 
   const questions = [
-    { key: 'healthWarning', label: 'What are Macros', type: 'info', icon: 'restaurant-outline', color: NAVY },
+    { key: 'healthWarning', label: 'What are Macros', type: 'info', icon: 'restaurant-outline', color: WHITE },
     {
       key: 'calories', label: 'Set your Calories intake', required: true, type: 'text',
       icon: 'flame-outline', color: CALORIES_COLOR, unit: 'kcal',
@@ -155,6 +157,9 @@ export default function UpdateMacrosPlan() {
         >
           <View style={styles.content}>
 
+            {/* FitBounty logo */}
+            <ScreenLogo />
+
             {/* Header */}
             <View style={styles.header}>
               <Text style={styles.headerEyebrow}>MACROS PLAN</Text>
@@ -198,7 +203,7 @@ export default function UpdateMacrosPlan() {
                   </View>
 
                   <View style={styles.infoBox}>
-                    <Ionicons name="information-circle-outline" size={22} color={NAVY} />
+                    <Ionicons name="information-circle-outline" size={22} color={WHITE} />
                     <Text style={styles.infoText}>
                       Macros (macronutrients) are protein, carbohydrates, and fats - the building blocks of your nutrition plan.
                     </Text>
@@ -221,7 +226,7 @@ export default function UpdateMacrosPlan() {
                   <View
                     style={[
                       styles.inputWrapper,
-                      inputFocused && { borderColor: accent, backgroundColor: WHITE },
+                      inputFocused && { borderColor: accent, backgroundColor: color.pressed }, // focus — metric-colour edge
                       validationError && styles.inputError,
                     ]}
                   >
@@ -271,7 +276,7 @@ export default function UpdateMacrosPlan() {
                   activeOpacity={0.85}
                 >
                   <Text style={styles.nextButtonText}>{isLast ? 'Finish' : 'Next'}</Text>
-                  <Ionicons name={isLast ? 'checkmark-outline' : 'arrow-forward-outline'} size={20} color={WHITE} />
+                  <Ionicons name={isLast ? 'checkmark-outline' : 'arrow-forward-outline'} size={20} color={color.onAccent} />
                 </TouchableOpacity>
               </View>
 
@@ -287,24 +292,27 @@ export default function UpdateMacrosPlan() {
 // ─── Palette — matches Login / Home ─────────────────────────────
 const NAVY        = '#0B1F4D';   // page background
 const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.js
-const INK         = '#111111';   // primary text / buttons
+// Home's design: dark card, 1px borders, lime primary button.
+// (Before: white card '#FFFFFF', inputs '#F2F2F2', black '#111111' buttons.)
+const INK         = color.text;          // primary text (white on the dark card)
 const WHITE       = '#FFFFFF';
-const CARD        = '#FFFFFF';   // cards
-const SURFACE     = '#F2F2F2';   // inner panels / inputs
-const BORDER      = '#ECECEC';
-const MUTED       = '#8C8C8C';   // secondary text
-const PLACEHOLDER = '#C4C4C4';
-const DANGER      = '#EF4444';
-const CALORIES_COLOR = '#EF4444';
-const PROTEIN_COLOR  = '#5669FF';
-const CARBS_COLOR    = '#16A34A';
-const FAT_COLOR      = '#8B5CF6';
-const WORKOUT_COLOR  = '#F59E0B';
+const CARD        = color.surface;       // card
+const SURFACE     = color.surfaceRaised; // inner panels / inputs
+const BORDER      = color.line;
+const MUTED       = color.textSecondary; // secondary text
+const PLACEHOLDER = '#9A9A9E';
+const DANGER      = color.danger;
+// Same macro colours as Home's Nutrition card
+const CALORIES_COLOR = color.calories;
+const PROTEIN_COLOR  = color.protein;
+const CARBS_COLOR    = color.carbs;
+const FAT_COLOR      = color.fat;
+const WORKOUT_COLOR  = color.workout;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: NAVY,
+    backgroundColor: color.bg,
   },
   keyboardView: {
     flex: 1,
@@ -351,7 +359,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#FFFFFF4D',
+    backgroundColor: color.lineStrong,
   },
   progressSegmentDone: {
     backgroundColor: WHITE,
@@ -364,17 +372,12 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    borderRadius: 24,
+    borderRadius: 16,
     padding: 24,
     backgroundColor: CARD,
-    borderWidth: 1,
-    borderColor: BORDER,
+    borderWidth: 1.5,
+    borderColor: color.cardBorder,
     minHeight: 400,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.08,
-    shadowRadius: 24,
-    elevation: 4,
   },
 
   iconContainer: {
@@ -401,29 +404,32 @@ const styles = StyleSheet.create({
   },
   warningBox: {
     flexDirection: 'row',
-    backgroundColor: DANGER + '12',
+    borderWidth: border.width,
+    borderColor: DANGER,
     padding: 16,
-    borderRadius: 16,
+    borderRadius: 12,
     gap: 12,
   },
   healthWarningText: {
     flex: 1,
-    color: '#B91C1C',
-    fontSize: 13.5,
+    color: WHITE,
+    fontSize: 14,
     fontWeight: '500',
     lineHeight: 19,
   },
   infoBox: {
     flexDirection: 'row',
-    backgroundColor: NAVY + '12',
+    backgroundColor: SURFACE,
+    borderWidth: border.width,
+    borderColor: BORDER,
     padding: 16,
-    borderRadius: 16,
+    borderRadius: 12,
     gap: 12,
   },
   infoText: {
     flex: 1,
-    color: NAVY,
-    fontSize: 13.5,
+    color: WHITE,
+    fontSize: 14,
     fontWeight: '500',
     lineHeight: 19,
   },
@@ -442,13 +448,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     gap: 6,
-    backgroundColor: WORKOUT_COLOR + '14',
+    borderWidth: border.width,
+    borderColor: BORDER,
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
     borderRadius: 999,
   },
   tipText: {
-    color: '#B45309',
+    color: WHITE,
     fontSize: 12.5,
     fontWeight: '600',
   },
@@ -457,9 +464,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: SURFACE,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: SURFACE,
+    borderRadius: 12,
+    borderWidth: border.width,
+    borderColor: BORDER,
     paddingLeft: 20,
     paddingRight: 10,
     marginTop: 4,
@@ -488,7 +495,8 @@ const styles = StyleSheet.create({
   errorContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: DANGER + '12',
+    borderWidth: border.width,
+    borderColor: DANGER,
     padding: 12,
     borderRadius: 12,
     marginTop: 12,
@@ -510,12 +518,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: WHITE,
+    backgroundColor: 'transparent', // secondary — 1px outline
     paddingVertical: 16,
-    borderRadius: 14,
+    borderRadius: 999,
     gap: 8,
-    borderWidth: 1.5,
-    borderColor: INK,
+    borderWidth: border.width,
+    borderColor: color.lineStrong,
   },
   backButtonText: {
     color: INK,
@@ -527,18 +535,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: INK,
+    backgroundColor: color.accent, // primary — lime
     paddingVertical: 16,
-    borderRadius: 14,
+    borderRadius: 999,
     gap: 8,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 6,
   },
   nextButtonText: {
-    color: WHITE,
+    color: color.onAccent,
     fontSize: 15,
     fontWeight: '800',
     letterSpacing: 0.3,

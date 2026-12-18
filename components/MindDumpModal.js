@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   addButton: {
     width: 44,
     height: 44,
-    borderRadius: 12,
+    borderRadius: 999,
     backgroundColor: M.INK,
     alignItems: 'center',
     justifyContent: 'center',

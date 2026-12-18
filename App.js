@@ -26,6 +26,7 @@ import SettingsScreen from './screens/SettingsScreen';
 import CreateWorkoutScreen from './screens/CreateWorkoutScreen';
 import PRScreen from './screens/PRScreen';
 import RewardSystemScreen from './screens/RewardSystemScreen';
+import LockInModeScreen from './screens/LockInModeScreen';
 
 
 
@@ -54,8 +55,8 @@ const TAB_ICONS = {
   PlanYourWeekScreen: 'calendar',
 };
 
-const TAB_ACTIVE = '#0A84FF';   // iOS system blue
-const TAB_INACTIVE = '#8E8E93'; // iOS system grey
+const TAB_ACTIVE = '#C6F135';   // lime — the app's accent (was iOS blue '#0A84FF')
+const TAB_INACTIVE = '#FFFFFF'; // white (was grey '#8E8E93')
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -132,6 +133,8 @@ function AppTabs() {
 
       <Tab.Screen name="UpdateMacrosPlan" component={UpdateMacrosPlan} options={{ headerShown: false ,tabBarButton: () => null }} />
       <Tab.Screen name="WorkoutModeScreen" component={WorkoutModeScreen} options={{ headerShown:false, tabBarButton: () => null }} />
+      {/* Weight Tracker — inside the tabs so the bottom nav bar shows; no top bar, no tab button of its own */}
+      <Tab.Screen name="WeightTrackerScreen" component={WeightTrackerScreen} options={{ headerShown: false, tabBarButton: () => null }} />
       
     </Tab.Navigator>
   );
@@ -149,11 +152,11 @@ function AppStack() {
           options={{ headerShown: false }} 
         />
       <Stack.Screen name="PlanYourWeekScreen" component={withLayout(PlanYourWeekScreen,'PlanYourWeekScreen')} options={{ title: 'Create a Plan' }} />
-      <Stack.Screen name="WeightTrackerScreen" component={withLayout(WeightTrackerScreen,'WeightTrackerScreen')} options={{ title: 'Track your Weight' }} />
 
       <Stack.Screen name="RewardSystemScreen" component={withLayout(RewardSystemScreen,'RewardSystemScreen')} options={{ title: 'Your Reward System'}} />
       <Stack.Screen name="CreateWorkoutScreen" component={CreateWorkoutScreen} options={{ headerShown: false }} />
       <Stack.Screen name="PRScreen" component={PRScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="LockInModeScreen" component={LockInModeScreen} options={{ headerShown: false }} />
       <Stack.Screen name="SettingsScreen" component={withLayout(SettingsScreen,'SettingsScreen')} options={{ headerShown: false }} />
     </Stack.Navigator>
   );

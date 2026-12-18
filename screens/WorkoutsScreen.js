@@ -21,6 +21,8 @@ import { getActiveWorkout, clearActiveWorkout } from '../utils/activeWorkout';
 import { getCustomWorkouts, deleteCustomWorkout, MAX_CUSTOM_WORKOUTS } from '../utils/customWorkouts';
 import { withCache } from '../utils/offlineCache';
 import { CardFill } from '../components/GlassCard';
+import { color as ui, border as uiBorder } from '../components/homeDesign';
+import ScreenLogo from '../components/ScreenLogo';
 
 // ── Icon / colour helpers ─────────────────────────────────────────────────────
 const WORKOUT_STYLES = [
@@ -29,7 +31,7 @@ const WORKOUT_STYLES = [
   { icon: 'body-outline',     color: '#FFA940' },   // amber
   { icon: 'flash-outline',    color: '#C6F135' },   // lime
   { icon: 'walk-outline',     color: '#A49BFF' },   // lavender
-  { icon: 'fitness-outline',  color: '#FF4D6D' },   // red
+  { icon: 'fitness-outline',  color: '#F87171' },   // red
 ];
 
 const styleFor = (index) => WORKOUT_STYLES[index % WORKOUT_STYLES.length];
@@ -177,13 +179,16 @@ export default function WorkoutsScreen() {
 
       <View style={styles.content}>
 
+        {/* FitBounty logo */}
+        <ScreenLogo />
+
         {/* ── Header ── */}
         <View style={styles.header}>
           <View style={styles.headerTextContainer}>
             {selectedWorkout ? (
               <>
                 <TouchableOpacity onPress={goBack} style={styles.backRow} activeOpacity={0.75} hitSlop={8}>
-                  <Ionicons name="chevron-back-outline" size={16} color={ACCENT} />
+                  <Ionicons name="chevron-back-outline" size={16} color={ui.text} />
                   <Text style={styles.backText}>All Workouts</Text>
                 </TouchableOpacity>
                 <Text style={styles.title}>{selectedWorkout}</Text>
@@ -193,9 +198,7 @@ export default function WorkoutsScreen() {
               </>
             ) : (
               <>
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>FITBOUNTY</Text>
-                </View>
+       
                 <Text style={styles.title}>Workouts</Text>
                 <Text style={styles.subtitle}>Choose a workout to begin</Text>
               </>
@@ -225,7 +228,7 @@ export default function WorkoutsScreen() {
         {/* Error */}
         {!loading && error && (
           <View style={styles.errorBox}>
-            <Ionicons name="alert-circle-outline" size={16} color="#FF4D6D" />
+            <Ionicons name="alert-circle-outline" size={16} color="#F87171" />
             <Text style={styles.errorText}>{error}</Text>
           </View>
         )}
@@ -251,8 +254,8 @@ export default function WorkoutsScreen() {
                 >
                   <View style={styles.card}>
                     <CardFill />
-                    <View style={[styles.iconContainer, { borderColor: color + '44', backgroundColor: color + '14' }]}>
-                      <Ionicons name={icon} size={24} color={color} />
+                    <View style={styles.iconContainer}>
+                      <Ionicons name={icon} size={24} color={ui.text} />
                     </View>
 
                     <View style={styles.cardText}>
@@ -267,7 +270,7 @@ export default function WorkoutsScreen() {
                       onPress={() => handleDeleteCustom(workout)}
                       hitSlop={8}
                     >
-                      <Ionicons name="trash-outline" size={16} color="#FF4D6D" />
+                      <Ionicons name="trash-outline" size={16} color="#F87171" />
                     </TouchableOpacity>
                   </View>
                 </TouchableOpacity>
@@ -288,8 +291,8 @@ export default function WorkoutsScreen() {
                 >
                   <View style={styles.card}>
                     <CardFill />
-                    <View style={[styles.iconContainer, { borderColor: color + '44', backgroundColor: color + '14' }]}>
-                      <Ionicons name={icon} size={24} color={color} />
+                    <View style={styles.iconContainer}>
+                      <Ionicons name={icon} size={24} color={ui.text} />
                     </View>
 
                     <View style={styles.cardText}>
@@ -338,7 +341,7 @@ export default function WorkoutsScreen() {
                     )}
                     {ex.reps && (
                       <View style={styles.metaPill}>
-                        <Ionicons name="repeat-outline" size={11} color="#A49BFF" />
+                        <Ionicons name="repeat-outline" size={11} color={ui.text} />
                         <Text style={styles.metaText}>{ex.reps} reps</Text>
                       </View>
                     )}
@@ -378,11 +381,11 @@ export default function WorkoutsScreen() {
 }
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
-const ACCENT   = '#C6F135';
-const BG       = '#0E0E12';
-const CARD     = '#22222E';
-const SURFACE2 = '#2C2C3C';
-const BORDER   = '#42425A';
+const ACCENT   = ui.accent;
+const BG       = ui.bg;
+const CARD = ui.surface;
+const SURFACE2 = ui.surfaceRaised;
+const BORDER   = ui.line;
 
 const styles = StyleSheet.create({
   container: {
@@ -436,7 +439,7 @@ const styles = StyleSheet.create({
     borderColor: ACCENT + '55',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 4,
+    borderRadius: 8,
     marginBottom: 8,
   },
   badgeText: {
@@ -447,14 +450,14 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 32,
-    fontWeight: '900',
+    fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: -1,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 14,
-    color: '#A0A0BC',
+    color: '#FFFFFF',
     fontWeight: '500',
   },
   // "All Workouts" — pill button
@@ -464,16 +467,16 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     gap: 4,
     marginBottom: 12,
-    backgroundColor: SURFACE2,
+    backgroundColor: 'transparent', // secondary — 1px outline
     borderWidth: 1,
-    borderColor: BORDER,
-    borderRadius: 20,
+    borderColor: ui.lineStrong,
+    borderRadius: 999,
     paddingVertical: 8,
     paddingLeft: 10,
     paddingRight: 14,
   },
   backText: {
-    color: ACCENT,
+    color: ui.text,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -488,26 +491,21 @@ const styles = StyleSheet.create({
     gap: 6,
     height: 44,
     paddingHorizontal: 14,
-    borderRadius: 13,
+    borderRadius: 999,
     backgroundColor: ACCENT,
   },
   prsButtonText: {
-    color: '#0E0E12',
+    color: ui.onAccent,
     fontSize: 14,
     fontWeight: '800',
   },
   addButton: {
     width: 44,
     height: 44,
-    borderRadius: 13,
+    borderRadius: 999,
     backgroundColor: ACCENT,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: ACCENT,
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    elevation: 6,
   },
 
   // Lists
@@ -519,20 +517,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FF4D6D18',
-    borderLeftWidth: 3,
-    borderLeftColor: '#FF4D6D',
-    borderRadius: 8,
+    borderWidth: uiBorder.width,
+    borderColor: ui.danger,
+    borderRadius: 12,
     padding: 12,
     marginTop: 20,
   },
   errorText: {
-    color: '#FF4D6D',
+    color: '#F87171',
     fontSize: 14,
     fontWeight: '600',
   },
   emptyText: {
-    color: '#A0A0BC',
+    color: '#FFFFFF',
     textAlign: 'center',
     marginTop: 40,
     fontSize: 15,
@@ -543,8 +540,8 @@ const styles = StyleSheet.create({
     backgroundColor: CARD,
     overflow: 'hidden', // purple → black gradient (CardFill) inside
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: BORDER,
+    borderWidth: 1.5,
+    borderColor: ui.cardBorder,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
@@ -555,11 +552,13 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: 50,
     height: 50,
-    borderRadius: 14,
-    borderWidth: 1.5,
+    borderRadius: 12,
+    borderWidth: uiBorder.width,
+    borderColor: ui.line,
+    backgroundColor: ui.surfaceRaised, // neutral — no per-card colour tint
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 14,
+    marginRight: 16,
   },
   cardText: { flex: 1 },
   cardTitle: {
@@ -570,12 +569,12 @@ const styles = StyleSheet.create({
   },
   cardSub: {
     fontSize: 12,
-    color: '#A0A0BC',
+    color: '#FFFFFF',
     fontWeight: '500',
   },
   deleteWrap: {
     marginLeft: 8,
-    borderColor: '#FF4D6D55',
+    borderColor: '#F8717155',
   },
   sectionLabel: {
     color: '#FFFFFF',
@@ -602,7 +601,7 @@ const styles = StyleSheet.create({
     height: 38,
     borderRadius: 12,
     backgroundColor: ACCENT + '22',
-    borderWidth: 1.5,
+    borderWidth: uiBorder.width,
     borderColor: ACCENT + '55',
     justifyContent: 'center',
     alignItems: 'center',
@@ -638,7 +637,7 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 11,
-    color: '#DDDDF0',
+    color: '#FFFFFF',
     fontWeight: '600',
   },
 
@@ -649,20 +648,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: ACCENT,
     paddingVertical: 16,
-    borderRadius: 16,
+    borderRadius: 999,
     marginTop: 8,
     marginBottom: 30,
     gap: 8,
-    shadowColor: ACCENT,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    elevation: 8,
   },
   startButtonText: {
-    color: '#0E0E12',
+    color: ui.onAccent,
     fontSize: 14,
-    fontWeight: '900',
+    fontWeight: '800',
     letterSpacing: 1.5,
   },
 });

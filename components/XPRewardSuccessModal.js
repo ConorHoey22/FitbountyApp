@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     backgroundColor: INK,
     paddingVertical: 16,
-    borderRadius: 14,
+    borderRadius: 999,
     alignItems: 'center',
   },
   buttonText: {

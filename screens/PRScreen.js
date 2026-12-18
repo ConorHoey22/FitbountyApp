@@ -9,6 +9,8 @@ import { getProfile } from '../lib/GetProfile';
 import GlassCard from '../components/GlassCard';
 import GlassButton from '../components/GlassButton';
 import { font } from '../utils/fonts';
+import { color, border, radius } from '../components/homeDesign';
+import ScreenLogo from '../components/ScreenLogo';
 
 // My PRs — every exercise the user has a record for.
 // - Best: overall PR from `personal_records`
@@ -89,6 +91,9 @@ export default function PRScreen() {
       <ScreenBackground />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {/* FitBounty logo */}
+        <ScreenLogo />
+
         {/* Header */}
         <View style={styles.header}>
           <GlassButton style={styles.backButton} onPress={() => navigation.goBack()}>
@@ -106,11 +111,11 @@ export default function PRScreen() {
         )}
 
         {!loading && !error && records.map((r) => (
-          <GlassCard key={r.name} style={styles.card} gradient={CARD_GRADIENT}>
+          <GlassCard key={r.name} style={styles.card}>
             {/* Exercise + overall best */}
             <View style={styles.cardHeader}>
               <View style={styles.iconCircle}>
-                <Ionicons name="trophy" size={18} color={WHITE} />
+                <Ionicons name="trophy" size={18} color={PR_COLOR} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.exerciseName}>{r.name}</Text>
@@ -138,15 +143,14 @@ export default function PRScreen() {
 }
 
 // ─── Palette — matches Home ──────────────────────────────────────────────────
-const CARD_GRADIENT = ['rgba(139,92,246,0.20)', 'rgba(37,99,235,0.06)', 'rgba(37,99,235,0)']; // purple → blue → clear
 const WHITE = '#FFFFFF';
 const PR_COLOR = '#F59E0B'; // amber — same as Workout Mode's PR colour
-const ROW_BG = 'rgba(255,255,255,0.06)';
+const ROW_BG = color.surfaceRaised; // inner rows — tonal shift + 1px border
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: color.bg,
   },
   scrollContent: {
     paddingTop: 64,
@@ -186,18 +190,21 @@ const styles = StyleSheet.create({
   // Exercise card
   card: {
     padding: 16,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
+  // Neutral circle + 1px border (Home's design) — colour only on the icon
   iconCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: PR_COLOR + 'CC',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: color.surfaceRaised,
+    borderWidth: border.width,
+    borderColor: color.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -223,16 +230,18 @@ const styles = StyleSheet.create({
   // Per-set rows
   setList: {
     marginTop: 12,
-    gap: 6,
+    gap: 8,
   },
   setRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: ROW_BG,
-    borderRadius: 10,
+    borderWidth: border.width,
+    borderColor: color.line,
+    borderRadius: radius.md,
     paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingVertical: 8,
   },
   setLabel: {
     color: WHITE,

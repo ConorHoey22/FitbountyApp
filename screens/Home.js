@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { APP_BG_GRADIENT } from '../components/ScreenBackground';
 import {
   View,
   Text,
@@ -7,35 +6,30 @@ import {
   StatusBar,
   ScrollView,
   AppState,
+  Pressable,
+  ActivityIndicator,
 } from 'react-native';
 
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 
 import { supabase } from '../lib/supabase';
 import { getProfile } from '../lib/GetProfile';
 import { checkAndResetDailyMacros } from '../utils/dailyMacros';
 import { getWeeklyTotals } from '../utils/activityHistory';
-import { font } from '../utils/fonts';
 
 import XPBarLevel from '../components/XPBarLevel';
 import TodayPlanCard from '../components/TodayPlanCard';
+import LockInModeModal from '../components/LockInModeModal';
 import AddMacrosModal from '../components/AddMacrosModal';
 import AddComingSoonModal from '../components/AddComingSoonModal';
 import UpdatePlanIndividualSelectionModal from '../components/UpdatePlanIndividualSelectionModal';
 import EditWeeklyActivityModal from '../components/EditWeeklyStatsModal';
 import TopActionBar from '../components/TopActionBar';
-import GlassCard from '../components/GlassCard';
 import LoadingScreen from '../components/LoadingScreen';
+import ScreenBackground from '../components/ScreenBackground';
 import ProgressRing from '../components/ProgressRing';
-import GlassButton from '../components/GlassButton';
-
-// Home buttons — lime with black text (tried: bright blue '#2563EB' with white text, orange)
-const BUTTON_COLOR = ['#C6F135', '#C6F135']; // lime
-const GLASS_BUTTON_TEXT = '#000000';
-const BLUE_BUTTON_TEXT = GLASS_BUTTON_TEXT;
-import { BackgroundIcons, HOME_ICONS } from '../components/AuthBackground';
+import { HomeButton, Divider, space, radius, border, color, type } from '../components/homeDesign';
 import useTabBarSpace from '../utils/useTabBarSpace';
 
 export default function Home() {
@@ -47,6 +41,7 @@ export default function Home() {
 
   // This week's totals, summed from daily_activity rows (weekly_activity view)
   const [weeklyTotals, setWeeklyTotals] = useState({ steps: 0, cardio: 0, workouts: 0 });
+  const [weeklyStatus, setWeeklyStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
 
   // Show the exact number — never shortened (2999 stays 2999, not 3k)
   const formatNumber = (num) => {
@@ -73,6 +68,9 @@ export default function Home() {
   const [editWeekVisible, setEditWeekVisible] = useState(false);
 
   const [refreshKey, setRefreshKey] = useState(0);
+  const [nutritionOpen, setNutritionOpen] = useState(false);
+  const [weeklyOpen, setWeeklyOpen] = useState(false);
+  const [lockInVisible, setLockInVisible] = useState(false);
 
 
 const loadProfile = async () => {
@@ -194,11 +192,16 @@ useEffect(() => {
   };
 }, []);
 
+// Loading → shows a spinner only the first time; later refreshes keep the old numbers on screen.
+// Error → inline message with Retry (in the Weekly Plan card).
 const loadWeeklyTotals = async () => {
+  setWeeklyStatus((s) => (s === 'ready' ? 'ready' : 'loading'));
   try {
     setWeeklyTotals(await getWeeklyTotals());
+    setWeeklyStatus('ready');
   } catch (err) {
     console.error('Weekly totals load error:', err.message);
+    setWeeklyStatus('error');
   }
 };
 
@@ -226,12 +229,17 @@ useFocusEffect(
     return <LoadingScreen />;
   }
 
+  // Empty state — profile couldn't be loaded
   if (!profile) {
     return (
-      <LinearGradient colors={BG_GRADIENT} style={styles.center}>
+      <View style={[styles.container, styles.center]}>
         <StatusBar barStyle="light-content" />
-        <Text style={styles.emptyText}>No profile found</Text>
-      </LinearGradient>
+        <ScreenBackground />
+        <Ionicons name="person-circle-outline" size={40} color={color.text} />
+        <Text style={[type.heading, styles.emptyTitle]}>No profile found</Text>
+        <Text style={[type.body, styles.emptyText]}>We couldn't load your plan. Check your connection and try again.</Text>
+        <HomeButton variant="primary" label="Retry" icon="refresh" onPress={loadProfile} style={styles.emptyButton} />
+      </View>
     );
   }
 
@@ -243,8 +251,8 @@ const nutritionRows = [
     consumed: caloriesConsumed,
     goal: caloriesGoal,
     unit: 'kcal',
-    color: CALORIES_COLOR,
-    keepColor: true, // calories stay red everywhere — even when the goal is reached
+    color: color.calories,
+    keepColor: true, // calories keep their colour everywhere — even when the goal is reached
   },
   {
     key: 'protein',
@@ -254,7 +262,7 @@ const nutritionRows = [
     consumed: proteinConsumed,
     goal: proteinGoal,
     unit: 'grams',
-    color: PROTEIN_COLOR,
+    color: color.protein,
   },
   {
     key: 'carbs',
@@ -263,7 +271,7 @@ const nutritionRows = [
     consumed: carbohydratesConsumed,
     goal: carbohydratesGoal,
     unit: 'grams',
-    color: CARBS_COLOR,
+    color: color.carbs,
   },
   {
     key: 'fat',
@@ -273,7 +281,7 @@ const nutritionRows = [
     consumed: fatsConsumed,
     goal: fatsGoal,
     unit: 'grams',
-    color: FAT_COLOR,
+    color: color.fat,
   },
 ];
 
@@ -285,7 +293,7 @@ const weeklyRows = [
     consumed: weeklyTotals.cardio,
     goal:  profile.cardioGoal,
     unit: 'minutes',
-    color: CARDIO_COLOR,
+    color: color.cardio,
   },
   {
     key: 'steps',
@@ -294,7 +302,7 @@ const weeklyRows = [
     consumed: weeklyTotals.steps,
     goal: (profile.stepGoal || 0) * 7,   // stepGoal is daily
     unit: 'Keep Moving!',
-    color: STEPS_COLOR,
+    color: color.steps,
   },
   {
     key: 'workouts',
@@ -303,40 +311,82 @@ const weeklyRows = [
     consumed: weeklyTotals.workouts,
     goal: profile.workoutSessionsGoal,
     unit: 'sessions',
-    color: WORKOUT_COLOR,
+    color: color.workout,
   },
 ];
 
-  // Compact one-line-per-metric rows (matches TodayPlanCard) — Nutrition + This Week
-  // light: white rows with black text (used for the Nutrition rows)
-  // Nutrition — 2 metrics per row (2×2 grid of tiles)
+  // Nutrition — Calories as one big ring (left) + Protein / Carbs / Fat as bars (right)
+  const renderRingAndBars = (rows) => {
+    const cal = rows.find((r) => r.key === 'calories');
+    const macros = rows.filter((r) => r.key !== 'calories');
+    const calPct = cal?.goal ? Math.min(cal.consumed / cal.goal, 1) : 0;
+    const calLeft = cal?.goal ? Math.max(cal.goal - cal.consumed, 0) : 0;
+
+    return (
+      <View style={styles.rbWrap}>
+        {/* Calories ring */}
+        <View style={styles.rbRingCol}>
+          <ProgressRing progress={calPct} color={cal.color} size={112} stroke={8} label="" trackAlpha={TRACK_ALPHA} />
+          <View style={styles.rbRingCenter} pointerEvents="none">
+            <Text style={[type.title, styles.rbRingValue]} numberOfLines={1} adjustsFontSizeToFit>{formatNumber(calLeft)}</Text>
+            <Text style={type.caption}>kcal left</Text>
+          </View>
+          <Text style={[type.label, styles.rbRingSub]}>
+            {formatNumber(cal.consumed)}/{formatNumber(cal.goal)} kcal
+          </Text>
+        </View>
+
+        {/* Macro bars */}
+        <View style={styles.rbBars}>
+          {macros.map((item) => {
+            const pct = item.goal ? Math.min(item.consumed / item.goal, 1) : 0;
+            const barColor = item.goal && pct >= 1 ? color.done : item.color;
+            return (
+              <View key={item.key}>
+                <View style={styles.rbBarTop}>
+                  <Text style={type.label}>{item.label}</Text>
+                  <Text style={type.value}>
+                    {formatNumber(item.consumed)}/{formatNumber(item.goal)}
+                    <Text style={type.label}> g</Text>
+                  </Text>
+                </View>
+                <View style={styles.rbTrack}>
+                  <View style={[styles.rbFill, { width: `${pct * 100}%`, backgroundColor: barColor }]} />
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      </View>
+    );
+  };
+
+  // Nutrition — 2 metrics per row (2×2 grid of tiles). Not used now; swap back in below to return to it.
   const renderGrid = (rows) => (
     <View style={styles.gridList}>
       {rows.map((item) => {
         const pct = item.goal ? Math.min(item.consumed / item.goal, 1) : 0;
-        const color = !item.keepColor && item.goal && pct >= 1 ? DONE_COLOR : item.color;
+        const tileColor = !item.keepColor && item.goal && pct >= 1 ? color.done : item.color;
 
         return (
-          <View key={item.key} style={[styles.gridTile, { borderColor: color + '40' }]}>
+          <View key={item.key} style={styles.gridTile}>
             <View style={styles.gridTop}>
-              <View style={[styles.gridIcon, { backgroundColor: color + 'CC' }]}>
-                {item.iconSet === 'mci' ? (
-                  <MaterialCommunityIcons name={item.icon} size={13} color={WHITE} />
-                ) : (
-                  <Ionicons name={item.icon} size={13} color={WHITE} />
-                )}
-              </View>
-              <Text style={styles.gridTitle} numberOfLines={1}>{item.label}</Text>
+              {item.iconSet === 'mci' ? (
+                <MaterialCommunityIcons name={item.icon} size={14} color={tileColor} />
+              ) : (
+                <Ionicons name={item.icon} size={14} color={tileColor} />
+              )}
+              <Text style={[type.label, styles.flex1]} numberOfLines={1}>{item.label}</Text>
             </View>
 
             <View style={styles.gridBottom}>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.gridValue, { color }]} numberOfLines={1} adjustsFontSizeToFit>
+              <View style={styles.flex1}>
+                <Text style={type.value} numberOfLines={1} adjustsFontSizeToFit>
                   {formatNumber(item.consumed)}/{formatNumber(item.goal)}
                 </Text>
-                <Text style={styles.gridUnit} numberOfLines={1}>{item.unit}</Text>
+                <Text style={type.label} numberOfLines={1}>{item.unit}</Text>
               </View>
-              <ProgressRing progress={pct} color={color} size={42} stroke={4} labelSize={11} label={`${Math.round(pct * 100)}%`} />
+              <ProgressRing progress={pct} color={tileColor} size={40} stroke={4} labelSize={11} labelStyle={styles.ringLabel} label={`${Math.round(pct * 100)}%`} />
             </View>
           </View>
         );
@@ -344,51 +394,102 @@ const weeklyRows = [
     </View>
   );
 
-  // compact: smaller rows
-  const renderRows = (rows, light = false, compact = false) => (
-    <View style={[styles.goalsList, compact && styles.goalsListCompact]}>
-      {rows.map((item) => {
+  // Weekly Plan rows — one line per metric, split by 1px dividers.
+  // The metric colour is only on the icon + ring, so the row itself stays neutral.
+  const renderRows = (rows) => (
+    <View style={styles.rowsList}>
+      {rows.map((item, i) => {
         const pct = item.goal ? Math.min(item.consumed / item.goal, 1) : 0;
-        const color = !item.keepColor && item.goal && pct >= 1 ? DONE_COLOR : item.color;
+        const rowColor = !item.keepColor && item.goal && pct >= 1 ? color.done : item.color;
 
         return (
-          <View key={item.key} style={[styles.goalRow, compact && styles.goalRowCompact, { borderColor: color + '40' }, light && styles.goalRowLight]}>
-            {/* Coloured icon circle (80% of the goal colour) */}
-            <View style={[styles.goalRowIcon, compact && styles.goalRowIconCompact, { backgroundColor: color + 'CC' }]}>
+          <View key={item.key}>
+            {i > 0 && <Divider />}
+            <View style={styles.row}>
               {item.iconSet === 'mci' ? (
-                <MaterialCommunityIcons name={item.icon} size={compact ? 14 : 18} color={WHITE} />
+                <MaterialCommunityIcons name={item.icon} size={18} color={rowColor} />
               ) : (
-                <Ionicons name={item.icon} size={compact ? 14 : 18} color={WHITE} />
+                <Ionicons name={item.icon} size={18} color={rowColor} />
               )}
-            </View>
 
-            <View style={[styles.goalRowInfo, compact && styles.goalRowInfoCompact]}>
-              <Text style={[styles.goalRowTitle, compact && styles.goalRowTitleCompact, light && styles.textBlack]} numberOfLines={1}>{item.label}</Text>
-              <Text style={[styles.goalRowUnit, compact && styles.goalRowUnitCompact, light && styles.textBlack]} numberOfLines={1}>
-                <Text style={[styles.goalRowValue, compact && styles.goalRowValueCompact, { color: light ? BLACK : color }]}>
-                  {formatNumber(item.consumed)}/{formatNumber(item.goal)}
+              <View style={styles.rowInfo}>
+                <Text style={type.heading} numberOfLines={1}>{item.label}</Text>
+                <Text style={type.label} numberOfLines={1}>
+                  <Text style={type.value}>{formatNumber(item.consumed)}/{formatNumber(item.goal)}</Text>
+                  {'  ·  '}{item.unit}
                 </Text>
-                {'  ·  '}{item.unit}
-              </Text>
-            </View>
+              </View>
 
-            <ProgressRing progress={pct} color={color} label={`${Math.round(pct * 100)}%`} labelColor={light ? BLACK : WHITE} {...(compact && { size: 44, stroke: 4, labelSize: 12 })} />
+              <ProgressRing
+                progress={pct}
+                color={rowColor}
+                size={44}
+                stroke={4}
+                labelSize={12}
+                labelStyle={styles.ringLabel}
+                trackAlpha={TRACK_ALPHA}
+                label={`${Math.round(pct * 100)}%`}
+              />
+            </View>
           </View>
         );
       })}
+    </View>
+  );
+
+  // Weekly Plan body — loading / error / data
+  const renderWeeklyBody = () => {
+    if (weeklyStatus === 'loading') {
+      return (
+        <View style={styles.stateRow}>
+          <ActivityIndicator size="small" color={color.text} />
+          <Text style={type.body}>Loading this week…</Text>
+        </View>
+      );
+    }
+    if (weeklyStatus === 'error') {
+      return (
+        <View style={styles.errorBox}>
+          <View style={styles.stateRow}>
+            <Ionicons name="alert-circle" size={18} color={color.danger} />
+            <Text style={[type.body, styles.flex1]}>Couldn't load this week's totals.</Text>
+          </View>
+          <HomeButton size="sm" label="Retry" icon="refresh" onPress={loadWeeklyTotals} />
+        </View>
+      );
+    }
+    return renderRows(weeklyRows);
+  };
+
+  // Collapsible section header (Nutrition / Weekly Plan)
+  const renderSectionHeader = ({ icon, title, open, onToggle, action }) => (
+    <View style={styles.sectionHeader}>
+      <Pressable
+        style={({ pressed }) => [styles.sectionToggle, pressed && styles.sectionTogglePressed]}
+        onPress={onToggle}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={`${title}, ${open ? 'collapse' : 'expand'}`}
+      >
+        <Ionicons name={icon} size={18} color={color.text} />
+        <Text style={type.heading}>{title}</Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={color.text} />
+      </Pressable>
+      {action}
     </View>
   );
 
   return (
-    <LinearGradient colors={BG_GRADIENT} style={styles.container}>
+    <View style={styles.container}>
       <StatusBar barStyle="light-content" />
+      <ScreenBackground />{/* purple → black page gradient (same as the rest of the app) */}
 
       <ScrollView
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: 40 + tabSpace }]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: space(10) + tabSpace }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-
 
         {/* ── Header ── */}
         <View style={styles.padded}>
@@ -402,87 +503,87 @@ const weeklyRows = [
           />
         </View>
 
-        {/* ── Today's Plan — WHOOP-style rings at the top ── */}
-        <View style={[styles.padded, styles.sectionGap]}>
-          <TodayPlanCard
-            profile={profile}
-            onActivitySaved={() => {
-              loadProfile();
-              setRefreshKey((prev) => prev + 1);
-            }}
+        {/* ── Today's Plan — the one dominant surface ── */}
+        <View style={[styles.padded, styles.gapLg]}>
+          <View style={styles.heroCard}>
+            <TodayPlanCard
+              profile={profile}
+              onActivitySaved={() => {
+                loadProfile();
+                setRefreshKey((prev) => prev + 1);
+              }}
+            />
+          </View>
+        </View>
+
+        {/* ── Lock in Mode ── */}
+        <View style={[styles.padded, styles.gapMd]}>
+          <HomeButton
+            variant="primary"
+            icon="lock-closed"
+            label="Lock in Mode"
+            onPress={() => setLockInVisible(true)}
           />
         </View>
 
-          
-   
-
-
-           {/* ── Nutrition Card ── */}
-        <View style={[styles.padded, styles.sectionGap]}>
-          <GlassCard style={[styles.planCard, styles.planCardCompact]} fill={NUTRITION_GRADIENT}>
-            {/* Header */}
-            <View style={[styles.planCardHeader, styles.planCardHeaderCompact]}>
-              <View style={styles.planCardHeaderLeft}>
-                <View style={styles.planCardHeaderIcon}>
-                  <Ionicons name="restaurant" size={14} color={WHITE} />
+        {/* ── Nutrition ── */}
+        <View style={[styles.padded, styles.gapLg]}>
+          <View style={styles.section}>
+            {renderSectionHeader({
+              icon: 'restaurant',
+              title: 'Nutrition Plan',
+              open: nutritionOpen,
+              onToggle: () => setNutritionOpen((o) => !o),
+              action: (
+                <View style={styles.actionGroup}>
+                  <HomeButton size="sm" iconOnly icon="options" iconSize={16} style={styles.actionButton} accessibilityLabel="Edit Macros" onPress={() => navigation.navigate('UpdateMacrosPlan')} />
+                  <HomeButton variant="primary" size="sm" iconOnly icon="add" iconSize={18} style={styles.actionButton} accessibilityLabel="Add Food" onPress={() => setMacrosModalVisible(true)} />
                 </View>
-                <Text style={styles.planCardHeaderText}>Nutrition Plan</Text>
+              ),
+            })}
+
+            {nutritionOpen && (
+              <View style={styles.sectionBody}>
+                {renderRingAndBars(nutritionRows) /* was: renderGrid(nutritionRows) */}
               </View>
-
-              <GlassButton gradient={BUTTON_COLOR}
-                style={styles.pillButton}
-                onPress={() => setMacrosModalVisible(true)}
-              >
-                <Ionicons name="add" size={14} color={GLASS_BUTTON_TEXT} />
-                <Text style={styles.pillButtonText}>Add Food</Text>
-              </GlassButton>
-            </View>
-
-            {renderGrid(nutritionRows)}
-
-            <GlassButton gradient={BUTTON_COLOR}
-              style={[styles.compactOutlineButton, styles.compactOutlineButtonSmall]}
-              onPress={() => navigation.navigate('UpdateMacrosPlan')}
-            >
-              <Ionicons name="options" size={16} color={GLASS_BUTTON_TEXT} />
-              <Text style={styles.compactOutlineButtonText}>Edit Macros</Text>
-            </GlassButton>
-          </GlassCard>
+            )}
+          </View>
         </View>
 
-        {/* ── Weekly Fitness Card ── */}
-        <View style={[styles.padded, styles.sectionGap]}>
-          <GlassCard style={styles.planCard} fill={WEEK_GRADIENT}>
-            {/* Header */}
-            <View style={styles.planCardHeader}>
-              <View style={styles.planCardHeaderLeft}>
-                <View style={styles.planCardHeaderIcon}>
-                  <Ionicons name="calendar" size={14} color={WHITE} />
+        {/* ── Weekly Plan ── */}
+        <View style={[styles.padded, styles.gapMd]}>
+          <View style={styles.section}>
+            {renderSectionHeader({
+              icon: 'calendar',
+              title: 'Weekly Plan',
+              open: weeklyOpen,
+              onToggle: () => setWeeklyOpen((o) => !o),
+              action: (
+                <View style={styles.actionGroup}>
+                  <HomeButton size="sm" iconOnly icon="options" iconSize={16} style={styles.actionButton} accessibilityLabel="Update Plan" onPress={() => setUpdatePlanVisible(true)} disabled={weeklyStatus === 'loading'} />
+                  <HomeButton variant="primary" size="sm" iconOnly icon="create" iconSize={16} style={styles.actionButton} accessibilityLabel="Edit Week" onPress={() => setEditWeekVisible(true)} />
                 </View>
-                <Text style={styles.planCardHeaderText}>This Week</Text>
+              ),
+            })}
+
+            {weeklyOpen && (
+              <View style={styles.sectionBody}>
+                {renderWeeklyBody()}
               </View>
-
-              <GlassButton gradient={BUTTON_COLOR} style={styles.actionButtonOutline} onPress={() => setEditWeekVisible(true)}>
-                <Ionicons name="create" size={16} color={GLASS_BUTTON_TEXT} style={styles.actionIcon} />
-                <Text style={styles.actionTextOutline} numberOfLines={1} adjustsFontSizeToFit>
-                  Edit Week
-                </Text>
-              </GlassButton>
-            </View>
-
-            {renderRows(weeklyRows)}
-
-            <GlassButton gradient={BUTTON_COLOR}
-              style={styles.compactOutlineButton}
-              onPress={() => setUpdatePlanVisible(true)}
-            >
-              <Ionicons name="options" size={16} color={GLASS_BUTTON_TEXT} />
-              <Text style={styles.compactOutlineButtonText}>Update Plan</Text>
-            </GlassButton>
-          </GlassCard>
+            )}
+          </View>
         </View>
 
       </ScrollView>
+
+      <LockInModeModal
+        visible={lockInVisible}
+        onClose={() => setLockInVisible(false)}
+        onBegin={() => {
+          setLockInVisible(false);
+          navigation.navigate('LockInModeScreen');
+        }}
+      />
 
       <AddMacrosModal
         visible={macrosModalVisible}
@@ -521,224 +622,100 @@ const weeklyRows = [
           setRefreshKey((prev) => prev + 1);
         }}
       />
-    </LinearGradient>
+    </View>
   );
 }
 
-// ─── Palette (black & white) ──────────────────────────────────────────────────
-// Dark charcoal + soft lime scheme
-const TEXT    = '#FFFFFF';   // headings / primary text
-const WHITE   = '#FFFFFF';
-const BLACK   = '#000000';
-const MUTED   = '#9A9A9E';   // secondary text
-const ROW_BG  = 'rgba(255,255,255,0.06)';      // inner rows — translucent so the glass card shows through
-const CALORIES_COLOR = '#EF4444'; // red
-const PROTEIN_COLOR = '#06B6D4';  // cyan
-const CARBS_COLOR = '#16A34A';    // green
-const FAT_COLOR = '#F59E0B';      // amber
-const CARDIO_COLOR = '#F43F5E';   // rose
-const STEPS_COLOR = '#06B6D4';    // cyan
-const WORKOUT_COLOR = '#F59E0B';  // amber
-const DONE_COLOR = '#16A34A';     // green — goal reached
-const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.js
-
-// Colour wash over each glass card (translucent, top-left → bottom-right)
-const NUTRITION_GRADIENT = ['#2C2A48', '#222036', '#19182A']; // dark grey with a midnight blue / purple tint. Tried: grey-blue ['#4B5D78', '#2C3A50', '#161D2A'], purple → black ['#3A2470', '#1A0F33', '#000000']
-const WEEK_GRADIENT      = ['#2C2A48', '#222036', '#19182A']; // dark grey with a midnight blue / purple tint. Tried: grey-blue ['#4B5D78', '#2C3A50', '#161D2A'], purple → black ['#3A2470', '#1A0F33', '#000000']
-
-const cardShadow = {
-  shadowColor: '#000000',
-  shadowOffset: { width: 0, height: 6 },
-  shadowOpacity: 0.3,
-  shadowRadius: 14,
-  elevation: 2,
-};
-
+const TRACK_ALPHA = '59'; // ring tracks at 35% — easier to read at 0%
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  emptyText: {
-    color: WHITE,
-    fontSize: 15,
-    ...font('400'),
-  },
-  scrollContent: {
-    paddingTop: 64,
-    paddingBottom: 40,
-  },
-  padded: {
-    paddingHorizontal: 20,
-  },
-  sectionGap: {
-    marginTop: 20,
+  container: { flex: 1, backgroundColor: color.bg },
+  center: { justifyContent: 'center', alignItems: 'center', paddingHorizontal: space(8), gap: space(2) },
+  flex1: { flex: 1 },
+
+  // Empty state
+  emptyTitle: { marginTop: space(2) },
+  emptyText: { textAlign: 'center' },
+  emptyButton: { marginTop: space(4), alignSelf: 'stretch' },
+
+  scrollContent: { paddingTop: space(16) },
+  padded: { paddingHorizontal: space(5) },
+  gapMd: { marginTop: space(3) },
+  gapLg: { marginTop: space(6) },
+
+  // Dominant surface — Today's Plan
+  heroCard: {
+    backgroundColor: color.surfaceRaised,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: color.cardBorder,
+    padding: space(4),
   },
 
-  // ── Plan cards (Nutrition, This Week) — match TodayPlanCard ──
-  // Glass look + edge come from GlassCard
-  planCard: {
-    padding: 14,
+  // Quiet sections — Nutrition / Weekly Plan
+  section: {
+    backgroundColor: color.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: color.cardBorder,
+    padding: space(3),
   },
-  // Nutrition — 2×2 grid of tiles
-  gridList: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8, marginBottom: 10 },
-  gridTile: { width: '48.5%', backgroundColor: ROW_BG, borderRadius: 14, borderWidth: 1, padding: 10, gap: 8 },
-  gridTop: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  gridIcon: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  gridTitle: { flex: 1, color: TEXT, fontSize: 14, ...font('700') },
-  gridBottom: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  gridValue: { fontSize: 16, ...font('800') },
-  gridUnit: { color: MUTED, fontSize: 12, ...font('500'), marginTop: 1 },
-
-  // Nutrition card — tighter
-  planCardCompact: { padding: 12 },
-  planCardHeaderCompact: { marginBottom: 8 },
-  goalsListCompact: { gap: 5, marginBottom: 10 },
-  goalRowCompact: { paddingVertical: 5, paddingHorizontal: 8, gap: 8, borderRadius: 12 },
-  goalRowIconCompact: { width: 28, height: 28, borderRadius: 14 },
-  goalRowInfoCompact: { gap: 1 },
-  goalRowTitleCompact: { fontSize: 15 },
-  goalRowUnitCompact: { fontSize: 13 },
-  goalRowValueCompact: { fontSize: 14 },
-  compactOutlineButtonSmall: { paddingVertical: 7 },
-  planCardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  planCardHeaderLeft: {
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(2) },
+  // Card buttons in their own container — same as the Today's Plan card
+  actionGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: space(1),
+    padding: space(1),
+    borderRadius: radius.pill,
+    backgroundColor: color.surface,
+    borderWidth: border.width,
+    borderColor: color.lineStrong,
   },
-  planCardHeaderIcon: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  planCardHeaderText: {
-    color: TEXT,
-    fontSize: 17,
-    ...font('700'),
-    letterSpacing: 0.3,
-  },
-  // Update Plan / Edit Week buttons — match TodayPlanCard's
-  actionButtonOutline: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 9,
-    paddingHorizontal: 12,
-    gap: 5,
-  },
-  actionIcon: {
-    marginRight: 2,
-  },
-  actionTextOutline: {
-    color: GLASS_BUTTON_TEXT,
-    fontSize: 12,
-    ...font('800'),
-    letterSpacing: 0.2,
-    flexShrink: 1,
-  },
-  pillButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 7,
-    paddingHorizontal: 12,
-    gap: 4,
-  },
-  pillButtonText: {
-    color: GLASS_BUTTON_TEXT,
-    fontSize: 12,
-    ...font('800'),
-    letterSpacing: 0.3,
-  },
-  goalsList: {
-    gap: 6,
-    marginBottom: 12,
-  },
-  goalRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: ROW_BG,
-    borderRadius: 14,
-    borderWidth: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-  },
-  goalRowLight: {
-    backgroundColor: WHITE,
-  },
-  textBlack: {
-    color: BLACK,
-  },
-  goalRowIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  goalRowInfo: {
-    flex: 1,
-    gap: 3,
-  },
-  goalRowTitle: {
-    flexShrink: 1,
-    color: TEXT,
-    fontSize: 14,
-    ...font('700'),
-  },
-  goalRowUnit: {
-    color: MUTED,
-    fontSize: 12,
-    ...font('500'),
-  },
-  goalRowValue: {
-    fontSize: 13,
-    ...font('700'),
-  },
-  compactOutlineButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 9,
-  },
-  compactOutlineButtonText: {
-    color: GLASS_BUTTON_TEXT,
-    fontSize: 12,
-    ...font('800'),
-    letterSpacing: 0.2,
-  },
-
-  // ── Buttons ──
-  buttonRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 12,
-  },
-  secondaryButton: {
+  actionButton: { width: 38, height: 38 },
+  sectionToggle: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    paddingVertical: 8,
+    gap: space(2),
+    paddingVertical: space(1),
+    paddingHorizontal: space(1),
+    borderRadius: radius.sm,
   },
-  secondaryButtonText: {
-    color: BLUE_BUTTON_TEXT,
-    fontSize: 12,
-    ...font('700'),
+  sectionTogglePressed: { backgroundColor: color.pressed },
+  sectionBody: { marginTop: space(4), gap: space(4) },
+
+  // Nutrition — calorie ring + macro bars
+  rbWrap: { flexDirection: 'row', alignItems: 'center', gap: space(4) },
+  rbRingCol: { alignItems: 'center' },
+  rbRingCenter: { position: 'absolute', top: 0, width: 112, height: 112, alignItems: 'center', justifyContent: 'center' },
+  rbRingValue: { maxWidth: 88 },
+  rbRingSub: { marginTop: space(2) },
+  rbBars: { flex: 1, gap: space(3) },
+  rbBarTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: space(1) },
+  rbTrack: { height: 8, borderRadius: radius.pill, backgroundColor: color.line, overflow: 'hidden' },
+  rbFill: { height: '100%', borderRadius: radius.pill },
+
+  // Nutrition — 2×2 grid of tiles (not used now)
+  gridList: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space(2) },
+  gridTile: { width: '48.5%', borderRadius: radius.md, borderWidth: border.width, borderColor: color.line, padding: space(3), gap: space(2) },
+  gridTop: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
+  gridBottom: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
+
+  // Weekly Plan rows
+  rowsList: {},
+  row: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingVertical: space(3), paddingHorizontal: space(1) },
+  rowInfo: { flex: 1, gap: space(1) },
+  ringLabel: { fontWeight: '700' },
+
+  // Loading / error
+  stateRow: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingVertical: space(3), paddingHorizontal: space(1) },
+  errorBox: {
+    borderRadius: radius.md,
+    borderWidth: border.width,
+    borderColor: color.danger,
+    padding: space(3),
+    gap: space(2),
+    alignItems: 'flex-start',
   },
 });

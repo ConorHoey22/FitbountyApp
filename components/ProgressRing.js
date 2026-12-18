@@ -13,6 +13,8 @@ export default function ProgressRing({
   label,
   labelColor = '#FFFFFF',
   labelSize,          // optional font size for the label (default: 24% of the ring size)
+  labelStyle,         // optional extra label style (e.g. a custom font)
+  trackAlpha = '33',  // track opacity as a hex alpha ('33' = 20%)
 }) {
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -27,7 +29,7 @@ export default function ProgressRing({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke={color + '33'}
+          stroke={color + trackAlpha}
           strokeWidth={stroke}
           fill="none"
         />
@@ -48,7 +50,7 @@ export default function ProgressRing({
 
       {label != null && (
         <Text
-          style={[styles.label, { color: labelColor, fontSize: labelSize ?? size * 0.24, maxWidth: size - stroke * 2 - 4 }]}
+          style={[styles.label, { color: labelColor, fontSize: labelSize ?? size * 0.24, maxWidth: size - stroke * 2 - 4 }, labelStyle]}
           numberOfLines={1}
           adjustsFontSizeToFit
           pointerEvents="none"

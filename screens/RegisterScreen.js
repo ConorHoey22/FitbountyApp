@@ -19,6 +19,7 @@ import { Ionicons } from '@expo/vector-icons';
 import AuthBackground from '../components/AuthBackground';
 import GlassCard from '../components/GlassCard';
 import { font } from '../utils/fonts';
+import { color, border } from '../components/homeDesign';
 import { supabase } from '../lib/supabase';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -188,7 +189,7 @@ export default function RegisterScreen({ navigation }) {
           </View>
 
           {/* Form Card */}
-          <GlassCard style={styles.card} gradient={CARD_GRADIENT}>
+          <GlassCard style={styles.card}>
             <View style={styles.fieldWrapper}>
               <Text style={styles.label}>EMAIL</Text>
               <View
@@ -334,23 +335,22 @@ export default function RegisterScreen({ navigation }) {
 
 // ─── Palette — black + glass card + soft lime (matches Home) ─────
 const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.js
-const CARD_GRADIENT = ['rgba(139,92,246,0.20)', 'rgba(37,99,235,0.06)', 'rgba(37,99,235,0)']; // purple → blue → clear (same as Home cards)
 const TEXT = '#FFFFFF';                      // headings / labels / input text
 const WHITE = '#FFFFFF';
-const MUTED = '#9A9A9E';                     // secondary text / icons
+const MUTED = '#FFFFFF';                     // secondary text / icons
 const PLACEHOLDER = '#6E6E73';
-const INPUT_BG = 'rgba(255,255,255,0.06)';   // translucent input fill
-const INPUT_BORDER = 'rgba(255,255,255,0.10)';
-const INPUT_FOCUS_BG = 'rgba(255,255,255,0.09)';
-const DIVIDER = 'rgba(255,255,255,0.10)';
-const ACCENT = '#E4F15F';                    // soft lime — main button, focus, links
-const ON_ACCENT = '#1A1A1C';                 // text on lime
-const BORDER_ERROR = '#EF4444';
+const INPUT_BG = color.surfaceRaised;   // translucent input fill
+const INPUT_BORDER = color.line;
+const INPUT_FOCUS_BG = color.pressed;
+const DIVIDER = color.line;
+const ACCENT = color.accent;                    // soft lime — main button, focus, links
+const ON_ACCENT = color.onAccent;                 // text on lime
+const BORDER_ERROR = color.danger;
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: color.bg,
   },
 
 
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
     borderColor: WHITE + '66',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 4,
+    borderRadius: 8,
     marginBottom: 16,
   },
   badgeText: {
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: INPUT_BG,
-    borderWidth: 1.5,
+    borderWidth: border.width,
     borderColor: INPUT_BORDER,
     borderRadius: 12,
     paddingHorizontal: 14,
@@ -466,14 +466,9 @@ const styles = StyleSheet.create({
   button: {
     backgroundColor: ACCENT,
     paddingVertical: 18,
-    borderRadius: 14,
+    borderRadius: 999,
     alignItems: 'center',
     marginTop: 8,
-    shadowColor: ACCENT,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.35,
-    shadowRadius: 20,
-    elevation: 8,
   },
   buttonLoading: {
     opacity: 0.7,
@@ -481,7 +476,7 @@ const styles = StyleSheet.create({
   buttonText: {
     color: ON_ACCENT,
     fontSize: 14,
-    ...font('900'),
+    ...font('800'),
     letterSpacing: 2,
   },
 

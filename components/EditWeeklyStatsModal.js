@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   title: { fontSize: 22, fontWeight: '900', color: INK, letterSpacing: -0.5 },
   closeBtn: {
-    width: 32, height: 32, borderRadius: 16, backgroundColor: SURFACE,
+    width: 32, height: 32, borderRadius: 999, backgroundColor: SURFACE,
     justifyContent: 'center', alignItems: 'center',
   },
   subtitle: { fontSize: 12, color: MUTED, marginBottom: 16, lineHeight: 17 },
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: INK, paddingVertical: 16, borderRadius: 14, gap: 8, marginTop: 10,
+    backgroundColor: INK, paddingVertical: 16, borderRadius: 999, gap: 8, marginTop: 10,
     shadowColor: '#000', shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.2, shadowRadius: 12, elevation: 6,
   },

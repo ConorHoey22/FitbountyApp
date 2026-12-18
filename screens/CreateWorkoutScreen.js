@@ -19,8 +19,10 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import GlassCard from '../components/GlassCard';
 import GlassButton, { GLASS_BUTTON_TEXT } from '../components/GlassButton';
 import { font } from '../utils/fonts';
+import { color, border, radius } from '../components/homeDesign';
 import { createCustomWorkout, getExerciseNames, formatReps } from '../utils/customWorkouts';
 import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
+import ScreenLogo from '../components/ScreenLogo';
 
 // Create Workout — the user builds their own workout (name + exercises) and
 // saves it to Supabase (utils/customWorkouts.js). Opened from the + button on
@@ -110,7 +112,7 @@ export default function CreateWorkoutScreen() {
   };
 
   const inputProps = (key) => ({
-    placeholderTextColor: MUTED,
+    placeholderTextColor: '#9A9A9E',
     onFocus: () => setFocusedInput(key),
     onBlur: () => setFocusedInput(null),
     style: [styles.input, focusedInput === key && styles.inputFocused],
@@ -128,6 +130,9 @@ export default function CreateWorkoutScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          {/* FitBounty logo */}
+          <ScreenLogo />
+
           {/* Header */}
           <View style={styles.header}>
             <GlassButton style={styles.backButton} onPress={() => navigation.goBack()}>
@@ -147,7 +152,7 @@ export default function CreateWorkoutScreen() {
           />
 
           {/* Add an exercise */}
-          <GlassCard style={styles.card} gradient={CARD_GRADIENT}>
+          <GlassCard style={styles.card}>
             <Text style={styles.cardTitle}>Add Exercise</Text>
 
             <Text style={styles.label}>EXERCISE NAME</Text>
@@ -237,7 +242,7 @@ export default function CreateWorkoutScreen() {
             <>
               <Text style={[styles.label, { marginTop: 8 }]}>EXERCISES</Text>
               {exercises.map((ex, index) => (
-                <GlassCard key={`${ex.exercise_name}-${index}`} style={styles.exerciseCard} gradient={CARD_GRADIENT}>
+                <GlassCard key={`${ex.exercise_name}-${index}`} style={styles.exerciseCard}>
                   <View style={styles.numberBadge}>
                     <Text style={styles.numberText}>{index + 1}</Text>
                   </View>
@@ -256,13 +261,13 @@ export default function CreateWorkoutScreen() {
           )}
 
           {/* Save */}
-          <GlassButton style={styles.saveButton} onPress={handleSave} disabled={saving}>
+          <GlassButton gradient={BUTTON_LIME} style={styles.saveButton} onPress={handleSave} disabled={saving}>
             {saving ? (
-              <ActivityIndicator color={WHITE} size="small" />
+              <ActivityIndicator color={color.onAccent} size="small" />
             ) : (
               <>
-                <Ionicons name="checkmark-done" size={18} color={GLASS_BUTTON_TEXT} />
-                <Text style={styles.buttonText}>Save Workout</Text>
+                <Ionicons name="checkmark-done" size={18} color={color.onAccent} />
+                <Text style={[styles.buttonText, { color: color.onAccent }]}>Save Workout</Text>
               </>
             )}
           </GlassButton>
@@ -273,16 +278,16 @@ export default function CreateWorkoutScreen() {
 }
 
 // ─── Palette — matches Home ──────────────────────────────────────────────────
-const CARD_GRADIENT = ['rgba(139,92,246,0.20)', 'rgba(37,99,235,0.06)', 'rgba(37,99,235,0)']; // purple → blue → clear
+const BUTTON_LIME = [color.accent, color.accent]; // primary button — Home's lime
 const WHITE = '#FFFFFF';
-const MUTED = '#9A9A9E';
-const ACCENT = '#F59E0B'; // amber — workout colour
-const DANGER = '#EF4444';
+const MUTED = '#FFFFFF';
+const ACCENT = '#5AC8FA'; // light blue — workout colour (was amber '#F59E0B')
+const DANGER = color.danger;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: color.bg,
   },
   scrollContent: {
     paddingTop: 64,
@@ -320,19 +325,20 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   input: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 12,
-    paddingHorizontal: 14,
+    backgroundColor: color.surfaceRaised,
+    borderWidth: border.width,
+    borderColor: color.line,
+    borderRadius: radius.md,
+    paddingHorizontal: 16,
     paddingVertical: 12,
     color: WHITE,
     fontSize: 15,
     ...font('500'),
     marginBottom: 14,
   },
+  // Focus — lime border (Home's accent)
   inputFocused: {
-    borderColor: WHITE,
+    borderColor: color.accent,
   },
   row: {
     flexDirection: 'row',
@@ -344,10 +350,10 @@ const styles = StyleSheet.create({
     maxHeight: 220,
     marginTop: -8,
     marginBottom: 14,
-    backgroundColor: '#1C1C1E',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 12,
+    backgroundColor: color.surfaceRaised,
+    borderWidth: border.width,
+    borderColor: color.line,
+    borderRadius: radius.md,
     overflow: 'hidden',
   },
   dropdownItem: {
@@ -357,7 +363,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(255,255,255,0.12)',
+    borderBottomColor: color.line,
   },
   dropdownText: {
     color: WHITE,
@@ -405,12 +411,14 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: ACCENT + 'CC',
+    backgroundColor: color.surfaceRaised,
+    borderWidth: border.width,
+    borderColor: ACCENT, // workout colour on the edge only
     justifyContent: 'center',
     alignItems: 'center',
   },
   numberText: {
-    color: WHITE,
+    color: ACCENT,
     fontSize: 14,
     ...font('800'),
   },

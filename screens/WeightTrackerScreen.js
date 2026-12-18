@@ -19,15 +19,17 @@ import { M, modalStyles as ms } from '../components/modalTheme';
 import { font } from '../utils/fonts';
 import { CardFill } from '../components/GlassCard';
 import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
+import { color as ui, border as uiBorder } from '../components/homeDesign';
+import ScreenLogo from '../components/ScreenLogo';
 
 const screenWidth = Dimensions.get('window').width;
 
 // ─── Palette (mirrors RewardSystemScreen) ────────────────────────────────────
-const ACCENT   = '#C6F135';
-const BG       = '#0E0E12';
-const CARD     = '#22222E';
-const SURFACE2 = '#2C2C3C';
-const BORDER   = '#42425A';
+const ACCENT   = ui.accent;
+const BG       = ui.bg;
+const CARD = ui.surface;
+const SURFACE2 = ui.surfaceRaised;
+const BORDER   = ui.line;
 
 export default function WeightTrackerScreen() {
   const navigation = useNavigation();
@@ -84,9 +86,9 @@ export default function WeightTrackerScreen() {
   const getTrend = () => {
     if (weights.length < 2) return null;
     const diff = weights[weights.length - 1].weight - weights[weights.length - 2].weight;
-    if (Math.abs(diff) < 0.05) return { icon: 'remove-outline', color: '#A0A0BC', label: 'Stable' };
+    if (Math.abs(diff) < 0.05) return { icon: 'remove-outline', color: '#FFFFFF', label: 'Stable' };
     if (diff < 0) return { icon: 'trending-down-outline', color: ACCENT, label: `${Math.abs(diff).toFixed(1)} kg down` };
-    return { icon: 'trending-up-outline', color: '#FF4D6D', label: `${diff.toFixed(1)} kg up` };
+    return { icon: 'trending-up-outline', color: '#F87171', label: `${diff.toFixed(1)} kg up` };
   };
   const trend = getTrend();
 
@@ -117,6 +119,9 @@ export default function WeightTrackerScreen() {
       <ScreenBackground />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+
+        {/* FitBounty logo */}
+        <ScreenLogo />
 
         {/* ── Header ── */}
         <View style={styles.header}>
@@ -161,7 +166,14 @@ export default function WeightTrackerScreen() {
                 <Text style={styles.statLabel}>TREND</Text>
                 <View style={styles.trendRow}>
                   <Ionicons name={trend.icon} size={16} color={trend.color} />
-                  <Text style={[styles.statValue, { color: trend.color, fontSize: 12 }]}>{trend.label}</Text>
+                  <Text
+                    style={[styles.statValue, styles.trendText, { color: trend.color }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.6}
+                  >
+                    {trend.label}
+                  </Text>
                 </View>
               </View>
             )}
@@ -212,7 +224,7 @@ export default function WeightTrackerScreen() {
           weights.slice(-7).reverse().map((w, i) => (
             <View key={i} style={styles.entryCard}><CardFill />
               <View style={styles.entryLeft}>
-                <Ionicons name="calendar-outline" size={14} color="#A0A0BC" />
+                <Ionicons name="calendar-outline" size={14} color="#FFFFFF" />
                 <Text style={styles.entryDate}>
                   {new Date(w.date).toLocaleDateString('en-GB', {
                     weekday: 'short', day: 'numeric', month: 'short',
@@ -337,7 +349,7 @@ const chartConfig = {
   backgroundGradientTo: CARD,
   decimalPlaces: 1,
   color: (opacity = 1) => `rgba(198, 241, 53, ${opacity})`,
-  labelColor: (opacity = 1) => `rgba(160, 160, 188, ${opacity})`,
+  labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`, // white labels (was grey 160,160,188)
   propsForDots: {
     r: '4',
     strokeWidth: '2',
@@ -355,68 +367,69 @@ const styles = StyleSheet.create({
 
   // Header
   header:             { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 20 },
-  badge:              { alignSelf: 'flex-start', backgroundColor: ACCENT + '22', borderWidth: 1, borderColor: ACCENT + '55', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4, marginBottom: 8 },
+  badge:              { alignSelf: 'flex-start', backgroundColor: ACCENT + '22', borderWidth: 1, borderColor: ACCENT + '55', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, marginBottom: 8 },
   badgeText:          { color: ACCENT, fontSize: 9, fontWeight: '700', letterSpacing: 1.5 },
-  title:              { fontSize: 32, fontWeight: '900', color: '#FFFFFF', letterSpacing: -1 },
-  subtitle:           { fontSize: 14, color: '#A0A0BC', marginTop: 4 },
+  title:              { fontSize: 32, fontWeight: '800', color: '#FFFFFF', letterSpacing: -1 },
+  subtitle:           { fontSize: 14, color: '#FFFFFF', marginTop: 4 },
   currentWeightPill:  { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: ACCENT + '18', borderWidth: 1, borderColor: ACCENT + '44', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
   currentWeightText:  { color: ACCENT, fontSize: 14, fontWeight: '800' },
 
   // XP toast
   xpToast:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: ACCENT, borderRadius: 12, paddingVertical: 10, marginBottom: 16 },
-  xpToastText: { color: '#0E0E12', fontSize: 12, fontWeight: '900', letterSpacing: 1.5 },
+  xpToastText: { color: ui.onAccent, fontSize: 12, fontWeight: '800', letterSpacing: 1.5 },
 
   // Stats
   statsRow:   { flexDirection: 'row', gap: 10, marginBottom: 20 },
-  statCard:   { flex: 1, backgroundColor: CARD, overflow: 'hidden', borderRadius: 14, borderWidth: 1, borderColor: BORDER, padding: 14 },
-  statLabel:  { color: '#A0A0BC', fontSize: 9, fontWeight: '700', letterSpacing: 1.5, marginBottom: 6 },
+  statCard:   { flex: 1, backgroundColor: CARD, overflow: 'hidden', borderRadius: 12, borderWidth: 1.5, borderColor: ui.cardBorder, padding: 14 },
+  statLabel:  { color: '#FFFFFF', fontSize: 9, fontWeight: '700', letterSpacing: 1.5, marginBottom: 6 },
   statValue:  { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
   trendRow:   { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  trendText:  { flexShrink: 1, fontSize: 12 },
 
   // Toggle
-  toggleWrapper: { flexDirection: 'row', justifyContent: 'center', marginBottom: 20, gap: 8 },
-  toggleButton:  { paddingVertical: 8, paddingHorizontal: 20, borderWidth: 1, borderColor: BORDER, borderRadius: 20 },
+  toggleWrapper: { flexDirection: 'row', justifyContent: 'center', alignSelf: 'center', marginBottom: 20, gap: 8, padding: 4, borderRadius: 999, backgroundColor: ui.surface, borderWidth: 1.5, borderColor: ui.cardBorder },
+  toggleButton:  { paddingVertical: 8, paddingHorizontal: 20, borderWidth: 1, borderColor: BORDER, borderRadius: 999 },
   activeToggle:  { backgroundColor: ACCENT, borderColor: ACCENT },
-  toggleText:    { fontSize: 14, color: '#A0A0BC', fontWeight: '700' },
-  activeToggleText: { color: '#0E0E12' },
+  toggleText:    { fontSize: 14, color: '#FFFFFF', fontWeight: '700' },
+  activeToggleText: { color: ui.onAccent },
 
   // Chart
-  chartWrapper: { backgroundColor: CARD, borderRadius: 16, borderWidth: 1, borderColor: BORDER, marginBottom: 24, overflow: 'hidden' },
+  chartWrapper: { backgroundColor: CARD, borderRadius: 16, borderWidth: 1.5, borderColor: ui.cardBorder, marginBottom: 24, overflow: 'hidden' },
   chart:        { borderRadius: 16 },
 
   // Entries
   sectionTitle: { fontSize: 18, fontWeight: '800', color: '#FFFFFF', marginBottom: 12, letterSpacing: -0.3 },
-  entryCard:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: CARD, overflow: 'hidden', borderRadius: 12, borderWidth: 1, borderColor: BORDER, padding: 14, marginBottom: 10 },
+  entryCard:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: CARD, overflow: 'hidden', borderRadius: 12, borderWidth: 1.5, borderColor: ui.cardBorder, padding: 14, marginBottom: 10 },
   entryLeft:    { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  entryDate:    { color: '#A0A0BC', fontSize: 13, fontWeight: '600' },
+  entryDate:    { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
   entryWeight:  { color: ACCENT, fontSize: 15, fontWeight: '800' },
 
   // Empty
   emptyBox:     { alignItems: 'center', paddingTop: 40, gap: 10 },
-  emptyTitle:   { fontSize: 18, fontWeight: '700', color: '#DDDDF0' },
-  emptySubtitle:{ fontSize: 14, color: '#A0A0BC', textAlign: 'center' },
+  emptyTitle:   { fontSize: 18, fontWeight: '700', color: '#FFFFFF' },
+  emptySubtitle:{ fontSize: 14, color: '#FFFFFF', textAlign: 'center' },
 
   // FAB
   fabWrapper: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 18, backgroundColor: BG, borderTopWidth: 1, borderTopColor: BORDER },
-  fab:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: ACCENT, paddingVertical: 15, borderRadius: 14, gap: 8, shadowColor: ACCENT, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 14, elevation: 8 },
-  fabText:    { color: '#0E0E12', fontSize: 13, fontWeight: '900', letterSpacing: 1.5 },
+  fab:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: ACCENT, paddingVertical: 16, borderRadius: 999, gap: 8 },
+  fabText:    { color: ui.onAccent, fontSize: 13, fontWeight: '800', letterSpacing: 1.5 },
 
   // Modal
   modalOverlay:   { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', alignItems: 'center' },
-  modalContainer: { width: '88%', backgroundColor: '#18181F', borderRadius: 22, padding: 22, borderWidth: 1, borderColor: BORDER },
+  modalContainer: { width: '88%', backgroundColor: ui.surfaceRaised, borderRadius: 16, padding: 24, borderWidth: 1, borderColor: BORDER },
   modalHeader:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 22 },
-  modalBadge:     { alignSelf: 'flex-start', backgroundColor: ACCENT + '22', borderWidth: 1, borderColor: ACCENT + '55', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4, marginBottom: 6 },
+  modalBadge:     { alignSelf: 'flex-start', backgroundColor: ACCENT + '22', borderWidth: 1, borderColor: ACCENT + '55', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, marginBottom: 8 },
   modalBadgeText: { color: ACCENT, fontSize: 9, fontWeight: '700', letterSpacing: 1.5 },
-  modalTitle:     { fontSize: 22, fontWeight: '900', color: '#FFFFFF', letterSpacing: -0.5 },
-  closeBtn:       { width: 32, height: 32, borderRadius: 16, backgroundColor: SURFACE2, borderWidth: 1, borderColor: BORDER, justifyContent: 'center', alignItems: 'center' },
+  modalTitle:     { fontSize: 22, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.5 },
+  closeBtn:       { width: 32, height: 32, borderRadius: 999, backgroundColor: SURFACE2, borderWidth: 1, borderColor: BORDER, justifyContent: 'center', alignItems: 'center' },
   stoneWrapper:   { flexDirection: 'row' },
   fieldWrapper:   { marginBottom: 16 },
-  fieldLabel:     { color: '#A0A0BC', fontSize: 10, fontWeight: '700', letterSpacing: 1.5, marginBottom: 8 },
-  input:          { backgroundColor: SURFACE2, borderWidth: 1.5, borderColor: BORDER, borderRadius: 12, padding: 14, color: '#FFFFFF', fontSize: 15, fontWeight: '500' },
+  fieldLabel:     { color: '#FFFFFF', fontSize: 10, fontWeight: '700', letterSpacing: 1.5, marginBottom: 8 },
+  input:          { backgroundColor: SURFACE2, borderWidth: uiBorder.width, borderColor: BORDER, borderRadius: 12, padding: 14, color: '#FFFFFF', fontSize: 15, fontWeight: '500' },
   xpNote:         { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 16 },
-  xpNoteText:     { color: '#A0A0BC', fontSize: 12, fontWeight: '600' },
-  saveBtn:        { backgroundColor: ACCENT, paddingVertical: 15, borderRadius: 13, alignItems: 'center', shadowColor: ACCENT, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 6 },
-  saveBtnText:    { color: '#0E0E12', fontSize: 13, fontWeight: '900', letterSpacing: 1.5 },
+  xpNoteText:     { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
+  saveBtn:        { backgroundColor: ACCENT, paddingVertical: 16, borderRadius: 999, alignItems: 'center' },
+  saveBtnText:    { color: ui.onAccent, fontSize: 13, fontWeight: '800', letterSpacing: 1.5 },
 });
 
 // Modal-only styles (Add Food design) — the screen's own toggle/inputs are unchanged

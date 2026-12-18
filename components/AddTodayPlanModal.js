@@ -377,9 +377,9 @@ const ActivityRow = ({ icon, color, label, unit, value, onChange }) => {
 };
 
 // Goal colours — same as Home
-const CARDIO_COLOR = '#F43F5E';
-const STEPS_COLOR = '#06B6D4';
-const WORKOUT_COLOR = '#F59E0B';
+const CARDIO_COLOR = '#FF3B30'; // bright red
+const STEPS_COLOR = '#30D158'; // bright green
+const WORKOUT_COLOR = '#5AC8FA'; // light blue
 
 // Layout-only styles; colours/type come from modalTheme
 const styles = StyleSheet.create({

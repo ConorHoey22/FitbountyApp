@@ -23,6 +23,7 @@ import Timer from '../components/Timer';
 import useTabBarSpace from '../utils/useTabBarSpace';
 import { M, modalStyles as ms } from '../components/modalTheme';
 import { font } from '../utils/fonts';
+import { color } from '../components/homeDesign';
 import { getActivityDateKey } from '../utils/activityHistory';
 import { getCachedSetPRs, mergeSetPRs, getCachedPersonalRecords, mergePersonalRecords, saveFinishedWorkout, syncPendingWorkouts } from '../utils/offlineWorkouts';
 import { getActiveWorkout, saveActiveWorkout, clearActiveWorkout } from '../utils/activeWorkout';
@@ -30,6 +31,7 @@ import { updateCustomWorkoutExercises } from '../utils/customWorkouts';
 import { scheduleRestNotification, cancelRestNotification } from '../utils/restNotifications';
 import EditWorkoutModal from '../components/EditWorkoutModal';
 import { NumpadDoneBar, numpadDoneProps } from '../components/NumpadDone';
+import ScreenLogo from '../components/ScreenLogo';
 
 const PR_COLOR = '#F59E0B'; // amber — new personal record
 const CURRENT_SET_COLOR = '#C6F135'; // lime — border on the set the user is on
@@ -509,6 +511,9 @@ export default function WorkoutModeScreen() {
       <StatusBar barStyle="light-content" />
       <ScreenBackground />
 
+      {/* FitBounty logo */}
+      <ScreenLogo style={styles.logo} />
+
       {/* ── Header: workout timer · workout name · rest timer ── */}
       <View style={styles.topBar}>
         {/* Name is laid over the full row so it sits in the exact centre of the screen */}
@@ -613,7 +618,7 @@ export default function WorkoutModeScreen() {
               <TextInput
                 style={styles.notesInput}
                 placeholder="Add a note"
-                placeholderTextColor={MUTED}
+                placeholderTextColor="#9A9A9E"
                 maxLength={NOTES_MAX_LENGTH}
                 multiline
                 numberOfLines={NOTES_MAX_LINES}
@@ -649,7 +654,7 @@ export default function WorkoutModeScreen() {
                     <TextInput
                       style={styles.input}
                       placeholder={setPRs[workout.name]?.[index + 1] ? String(setPRs[workout.name][index + 1].reps) : 'Reps'}
-                      placeholderTextColor={MUTED}
+                      placeholderTextColor="#9A9A9E"
                       keyboardType="numeric"
                       {...numpadDoneProps}
                       value={enteredReps[`${workout.id}-${index}`] ?? ''}
@@ -668,7 +673,7 @@ export default function WorkoutModeScreen() {
                     <TextInput
                       style={styles.input}
                       placeholder={setPRs[workout.name]?.[index + 1] ? `${setPRs[workout.name][index + 1].weight}${profileUnitMeasurement}` : profileUnitMeasurement}
-                      placeholderTextColor={MUTED}
+                      placeholderTextColor="#9A9A9E"
                       keyboardType="numeric"
                       {...numpadDoneProps}
                       value={enteredWeight[`${workout.id}-${index}`] ?? ''}
@@ -697,10 +702,10 @@ export default function WorkoutModeScreen() {
         ))}
 
         {/* ── Finish button — end of the list ── */}
-        {/* Same look as the exercise cards: purple → blue → navy, thin lime edge */}
+        {/* Primary action — solid lime (Home's design) */}
         <TouchableOpacity activeOpacity={0.8} onPress={toggleWorkoutComplete} style={styles.finishButtonWrap}>
-          <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.finishButton}>
-            <Ionicons name="checkmark-done-outline" size={20} color={CARD_INK} />
+          <LinearGradient colors={FINISH_FILL} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.finishButton}>
+            <Ionicons name="checkmark-done-outline" size={20} color={color.onAccent} />
             <Text style={styles.finishButtonText}>FINISH WORKOUT</Text>
           </LinearGradient>
         </TouchableOpacity>
@@ -816,42 +821,44 @@ export default function WorkoutModeScreen() {
 }
 
 // ─── Palette — matches Home ──────────────────────────────────────────────────
-const ACCENT   = '#F59E0B';                  // amber — Home's workout colour
-const EXIT_COLOR = '#EF4444';                // red — discard workout
+const ACCENT   = color.accent;               // lime — Home's accent (was amber '#F59E0B')
+const EXIT_COLOR = color.danger;                // red — discard workout
 const DONE_COLOR = '#16A34A';                // green — set done (Home's goal reached)
-const BG       = '#000000';                  // black page background
-const CARD     = 'rgba(44,44,47,0.55)';      // translucent charcoal (glass fallback)
-const SURFACE2 = 'rgba(255,255,255,0.06)';   // inner rows — translucent like Home
-const BORDER   = 'rgba(255,255,255,0.12)';   // faint light edge
+const BG       = color.bg;                        // black page background
+const CARD     = color.surface;              // pills on the page
+const SURFACE2 = color.line;                 // progress track
+const BORDER   = color.line;                 // 1px edge
 const WHITE    = '#FFFFFF';
-const MUTED    = '#9A9A9E';                  // secondary text
+const MUTED    = '#FFFFFF';                  // secondary text
 // Exercise cards — dark purple to match the page background (components/ScreenBackground.js),
 // dark input boxes (no white), white text.
 // Tried: grey '#3A3A3C' with white inputs; graphite slate '#1E293B' + cyan '#22D3EE';
 // midnight blue '#191970' + lime '#C6F135'; black; white
 // Same grey-black as the Workouts list cards (WorkoutsScreen: CARD '#22222E', SURFACE2 '#2C2C3C', BORDER '#42425A')
-const CARD_GRADIENT = ['#2C2A48', '#222036', '#19182A']; // dark grey with a midnight blue / purple tint. Tried: grey-blue ['#4B5D78', '#2C3A50', '#161D2A'], purple → black ['#3A2470', '#1A0F33', '#000000']
+const CARD_GRADIENT = [color.surface, color.surface]; // flat card (Home's design). Was ['#2C2A48', '#222036', '#19182A']; // dark grey with a midnight blue / purple tint. Tried: grey-blue ['#4B5D78', '#2C3A50', '#161D2A'], purple → black ['#3A2470', '#1A0F33', '#000000']
 // Tried: purple → blue → navy → black ['#3A2470', '#1E3A8A', '#0B1530', '#000000']; blue → navy → black ['#1E3A8A', '#0B1530', '#000000']; purple gradient ['#3A2470', '#24134A']; flat dark purple '#160A2B'
 const HEADER_COLOR = '#FFFFFF';              // exercise name + Sets / Reps text
 const CARD_INK    = '#FFFFFF';               // text on the card
-const CARD_ROW    = '#2C2C3C';               // set rows / badges inside the card (was black tint 'rgba(0,0,0,0.30)')
-const CARD_INPUT  = 'rgba(0,0,0,0.35)';     // input boxes — dark (was white '#FFFFFF')
+const CARD_ROW    = color.surfaceRaised;               // set rows / badges inside the card (was black tint 'rgba(0,0,0,0.30)')
+const CARD_INPUT  = color.bg;     // input boxes — dark (was white '#FFFFFF')
 const INPUT_INK   = '#FFFFFF';               // text typed in the input boxes
-const CARD_BORDER = '#42425A';               // row / badge / input edges (was faint purple 'rgba(167,139,250,0.22)')
+const FINISH_FILL = [color.accent, color.accent]; // Finish Workout — primary lime
+const CARD_BORDER = color.line;               // row / badge / input edges (was faint purple 'rgba(167,139,250,0.22)')
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BG },
   center:    { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: BG },
 
   // Top bar
-  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, paddingTop: 60, paddingBottom: 16, gap: 10 },
+  logo:   { marginTop: 60, marginBottom: 8 },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, paddingTop: 0, paddingBottom: 16, gap: 10 },
   topSide:      { flexDirection: 'row' },
   hidden:       { display: 'none' },
-  exitPill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: CARD, borderWidth: 1, borderColor: EXIT_COLOR + '66', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
+  exitPill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: CARD, borderWidth: 1, borderColor: EXIT_COLOR, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   exitText: { color: EXIT_COLOR, fontSize: 14, fontWeight: '800' },
-  timerPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
-  titleWrap:   { position: 'absolute', left: 0, right: 0, top: 60, bottom: 16, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 22, fontWeight: '900', color: '#FFFFFF', letterSpacing: -0.5, textAlign: 'center' },
+  timerPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  titleWrap:   { position: 'absolute', left: 0, right: 0, top: 0, bottom: 16, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 22, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.5, textAlign: 'center' },
 
   // Progress
   progressSection:  { paddingHorizontal: 18, marginBottom: 16 },
@@ -859,7 +866,7 @@ const styles = StyleSheet.create({
   progressLabel:    { fontSize: 11, fontWeight: '700', color: WHITE, letterSpacing: 1 },
   progressPct:      { fontSize: 11, fontWeight: '700', color: WHITE },
   progressTrack:    { height: 4, backgroundColor: SURFACE2, borderRadius: 2, overflow: 'hidden' },
-  editPill:         { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-end', marginTop: 10, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
+  editPill:         { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-end', marginTop: 10, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
   editPillText:     { color: CARD_INK, fontSize: 12, fontWeight: '700' },
   progressFill:     { height: '100%', backgroundColor: ACCENT, borderRadius: 2 },
 
@@ -868,7 +875,7 @@ const styles = StyleSheet.create({
   emptyText:   { color: WHITE, textAlign: 'center', marginTop: 40, fontSize: 15 },
 
   // Exercise card
-  workoutCard:    { padding: 16, marginBottom: 14, overflow: 'hidden', borderRadius: 22, borderWidth: 1, borderColor: CURRENT_SET_COLOR }, // thin lime edge (was 0.5)
+  workoutCard:    { padding: 16, marginBottom: 12, overflow: 'hidden', borderRadius: 16, borderWidth: 1.5, borderColor: color.cardBorder }, // 1px card edge (was lime)
   exerciseHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   workoutName:    { fontSize: 16, fontWeight: '800', color: HEADER_COLOR, flex: 1 },
   repsBadge:      { backgroundColor: CARD_ROW, borderWidth: 1, borderColor: CARD_BORDER, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
@@ -891,20 +898,20 @@ const styles = StyleSheet.create({
   setHeaderCellHighlight: { color: CURRENT_SET_COLOR, fontSize: 11 }, // REPS / WEIGHT — lime, slightly larger
 
   // Set rows
-  setRow:          { flexDirection: 'row', alignItems: 'center', backgroundColor: CARD_ROW, borderRadius: 11, paddingVertical: 8, paddingHorizontal: 10, marginBottom: 7, borderWidth: 1, borderColor: CARD_BORDER, gap: 8 },
-  setRowCurrent:   { borderColor: CURRENT_SET_COLOR, borderWidth: 2 },
+  setRow:          { flexDirection: 'row', alignItems: 'center', backgroundColor: CARD_ROW, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10, marginBottom: 8, borderWidth: 1, borderColor: CARD_BORDER, gap: 8 },
+  setRowCurrent:   { borderColor: CURRENT_SET_COLOR }, // current set — lime edge
   setRowCompleted: { backgroundColor: DONE_COLOR + '59', borderColor: DONE_COLOR + 'B3' }, // 35% fill, 70% edge (was 12% / 40%)
   setLabel:        { fontSize: 14, fontWeight: '800', color: CARD_INK, width: 20, textAlign: 'center' },
   setLabelDone:    { color: CARD_INK },
-  inputWrap:        { flex: 1, backgroundColor: CARD_INPUT, borderRadius: 8, borderWidth: 1.5, borderColor: CARD_BORDER },
-  inputWrapFocused: { borderColor: INPUT_INK },
+  inputWrap:        { flex: 1, backgroundColor: CARD_INPUT, borderRadius: 8, borderWidth: 1, borderColor: CARD_BORDER },
+  inputWrapFocused: { borderColor: ACCENT }, // focus — lime edge
   input:            { paddingHorizontal: 8, paddingVertical: 8, fontSize: 14, color: INPUT_INK, textAlign: 'center', fontWeight: '600' },
   checkBtn: { padding: 2 },
 
   // Finish
-  finishButtonWrap: { marginTop: 6, borderRadius: 999, overflow: 'hidden', borderWidth: 1, borderColor: CURRENT_SET_COLOR },
+  finishButtonWrap: { marginTop: 8, borderRadius: 999, overflow: 'hidden' },
   finishButton:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, gap: 8 },
-  finishButtonText: { color: CARD_INK, fontSize: 14, fontWeight: '900', letterSpacing: 1.5 },
+  finishButtonText: { color: color.onAccent, fontSize: 14, fontWeight: '800', letterSpacing: 1.5 },
 
   // Modal — Add Food design (white bottom sheet), see components/modalTheme.js
   modalOverlay:   { ...ms.sheetOverlay },

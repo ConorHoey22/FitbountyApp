@@ -56,7 +56,7 @@ export default function XPBarLevel({ refreshKey }) {
             r={RADIUS}
             stroke={TRACK}
             strokeWidth={STROKE}
-            fill={WHITE}
+            fill={FILL}
           />
           <Circle
             cx={SIZE / 2}
@@ -78,7 +78,7 @@ export default function XPBarLevel({ refreshKey }) {
             textAnchor="middle"
             fontSize={LEVEL_FONT_SIZE}
             fontWeight="800"
-            fill={INK}
+            fill={WHITE}
           >
             {level}
           </SvgText>
@@ -96,8 +96,9 @@ export default function XPBarLevel({ refreshKey }) {
 const INK = '#111111';
 const WHITE = '#FFFFFF';
 const MUTED = '#8C8C8C';
-const BLUE = '#ff7722';
-const TRACK = '#5A5A5E';   // remaining XP — solid grey so it shows on dark backgrounds
+const BLUE = '#C6F135';   // XP arc — Home's lime accent (was orange '#ff7722')
+const TRACK = '#2A2A30';   // remaining XP — Home's 1px line colour
+const FILL = '#131316';    // inside the ring — Home's surface (was white)
 
 const styles = StyleSheet.create({
   container: {
@@ -107,20 +108,15 @@ const styles = StyleSheet.create({
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
-    shadowColor: '#ffffff',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
   },
   xpText: {
     marginTop: 4,
     color: WHITE,
     fontSize: 11,
-    ...font('800'),
+    fontWeight: '800',
   },
   xpMuted: {
     color: WHITE,
-    ...font('600'),
+    fontWeight: '600',
   },
 });

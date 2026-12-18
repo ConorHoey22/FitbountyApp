@@ -81,7 +81,7 @@ export const modalStyles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 999,
     backgroundColor: M.SURFACE,
     justifyContent: 'center',
     alignItems: 'center',
@@ -187,7 +187,7 @@ export const modalStyles = StyleSheet.create({
     gap: 8,
     backgroundColor: M.INK,
     paddingVertical: 16,
-    borderRadius: 14,
+    borderRadius: 999,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.2,
@@ -212,7 +212,7 @@ export const modalStyles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: M.INK,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 999,
   },
   secondaryButtonText: {
     color: M.INK,
@@ -228,7 +228,7 @@ export const modalStyles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: M.DANGER + '66',
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: 999,
   },
   dangerButtonText: {
     color: M.DANGER,

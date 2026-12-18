@@ -4,17 +4,16 @@ import {
   Text,
   StyleSheet,
   Dimensions,
+  TouchableOpacity,
+  Modal,
 } from 'react-native';
+import { M, modalStyles as ms } from './modalTheme';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import ProgressRing from './ProgressRing';
-import GlassButton from './GlassButton';
-
-// Home buttons — lime with black text (tried: bright blue '#2563EB' with white text, orange)
-const BUTTON_COLOR = ['#C6F135', '#C6F135']; // lime
-const GLASS_BUTTON_TEXT = '#000000';
+import { HomeButton, space, color, type } from './homeDesign';
 import UpdatePlanIndividualSelectionModal from './UpdatePlanIndividualSelectionModal';
 import AddTodayPlanModal from './AddTodayPlanModal';
 import XPRewardSuccessModal from './XPRewardSuccessModal';
@@ -39,15 +38,18 @@ const daysOfWeek = [
 
 // ─── Palette — dark charcoal + soft lime (matches Home) ─────────
 const TEXT = '#FFFFFF';          // headings / primary text
-const STEPS_COLOR = '#06B6D4';   // cyan
-const CARDIO_COLOR = '#F43F5E';  // rose
-const WORKOUT_COLOR = '#F59E0B'; // amber
+const STEPS_COLOR = '#30D158';   // bright green (was cyan '#06B6D4')
+const CARDIO_COLOR = '#FF3B30';  // bright red (was rose '#F43F5E')
+const WORKOUT_COLOR = '#5AC8FA'; // light blue (was amber '#F59E0B')
 const DONE_COLOR = '#16A34A';    // green — goal reached
 const ROW_BG = 'rgba(255,255,255,0.06)'; // inner rows — dark, easy on the eyes (was white '#FFFFFF' with black text)
 const ROW_TEXT = '#FFFFFF';      // text on the rows
-const MUTED = '#9A9A9E';         // secondary text
+const MUTED = '#FFFFFF';         // secondary text
 const TODAY_GRADIENT = ['#2C2A48', '#222036', '#19182A']; // dark grey with a midnight blue / purple tint. Tried: grey-blue ['#4B5D78', '#2C3A50', '#161D2A'], purple → black ['#3A2470', '#1A0F33', '#000000']
 
+
+// Today's Plan popup — shown once each time the app is opened (cold start)
+let welcomeShownThisLaunch = false;
 
 export default function TodayPlanCard({ profile, onActivitySaved }) {
   const navigation = useNavigation();
@@ -67,6 +69,7 @@ export default function TodayPlanCard({ profile, onActivitySaved }) {
   const [updateTodayPlanValuesModalVisible, SetUpdateTodayPlanValuesModalVisible] = useState(false);
 
   const [refreshKey, setRefreshKey] = useState(0);
+  const [welcomeVisible, setWelcomeVisible] = useState(false);
   const [taskSummary, setTaskSummary] = useState({ done: 0, total: 0 }); // Today's tasks (Mind Dump)
   const taskXPChangedRef = useRef(false);
   useEffect(() => { getTodayTaskSummary().then(setTaskSummary); }, [refreshKey, profile]);
@@ -122,6 +125,12 @@ const [updatePlanVisible, setUpdatePlanVisible] = useState(false);
       : 0
     : 0;
 
+  // Nothing planned for a goal today:
+  // - no workout AND no cardio → "Rest day" (under both)
+  // - only one of them planned → the other says "Not today" (it isn't a rest day)
+  const isRestDay = !workoutToday && !cardioGoal;
+  const OFF_LABEL = isRestDay ? 'Rest day' : 'Not today';
+
   const goals = [
     {
       title: 'Cardio',
@@ -132,6 +141,7 @@ const [updatePlanVisible, setUpdatePlanVisible] = useState(false);
           ? `${checks.cardio}/${cardioGoal}`
           : '—',
       progress: weeklyCardioMet ? 1 : cardioProgress,
+      offToday: !weeklyCardioMet && !cardioGoal, // no cardio planned today
       icon: weeklyCardioMet ? 'checkmark-circle' : 'heart',
       color: weeklyCardioMet || (cardioGoal && cardioProgress >= 1) ? DONE_COLOR : CARDIO_COLOR,
     },
@@ -140,6 +150,7 @@ const [updatePlanVisible, setUpdatePlanVisible] = useState(false);
       unitLabel: 'Keep Moving!',
       value: `${checks.steps}/${stepsGoal}`, // exact numbers, no commas — matches This Week
       progress: stepsProgress,
+      offToday: false, // steps always have a goal
       icon: 'footsteps',
       color: stepsGoal && stepsProgress >= 1 ? DONE_COLOR : STEPS_COLOR,
     },
@@ -152,6 +163,7 @@ const [updatePlanVisible, setUpdatePlanVisible] = useState(false);
           ? `${checks.gym ? 1 : 0}/1`
           : '—',
       progress: weeklyWorkoutMet ? 1 : workoutProgress,
+      offToday: !weeklyWorkoutMet && !workoutToday, // no workout planned today
       icon: weeklyWorkoutMet ? 'checkmark-circle' : 'barbell',
       color: weeklyWorkoutMet || workoutProgress >= 1 ? DONE_COLOR : WORKOUT_COLOR,
     },
@@ -184,30 +196,46 @@ const [updatePlanVisible, setUpdatePlanVisible] = useState(false);
       }
     };
 
-    loadChecks();
+    loadChecks().then(() => {
+      // Show the Today's Plan popup once per app launch, after today's data has loaded
+      if (!welcomeShownThisLaunch) {
+        welcomeShownThisLaunch = true;
+        setWelcomeVisible(true);
+      }
+    });
   }, [todayName, refreshKey, profile]);
 
   return (
     <View style={styles.ringsContainer}>
 
-      {/* Heading + Record Activity */}
+      {/* Heading + action buttons */}
       <View style={styles.headingRow}>
-        <View style={styles.headingLeft}>
-          <Text style={styles.ringsHeading}>Today's Plan</Text>
-          {/* Update Plan — icon only, beside the heading */}
-          <GlassButton
-            gradient={BUTTON_COLOR}
-            style={styles.updatePlanIcon}
-            onPress={() => setUpdatePlanVisible(true)}
+        <Text style={type.title}>Today's Plan</Text>
+
+        {/* Actions — grouped in their own container so they read as buttons */}
+        <View style={styles.actionGroup}>
+          {/* Update Plan */}
+          <HomeButton
+            size="sm"
+            iconOnly
+            icon="options"
+            iconSize={16}
+            style={styles.actionButton}
             accessibilityLabel="Update Plan"
-          >
-            <Ionicons name="options" size={14} color={GLASS_BUTTON_TEXT} />
-          </GlassButton>
+            onPress={() => setUpdatePlanVisible(true)}
+          />
+          {/* Record Activity — just a + */}
+          <HomeButton
+            variant="primary"
+            size="sm"
+            iconOnly
+            icon="add"
+            iconSize={18}
+            style={styles.actionButton}
+            accessibilityLabel="Record Activity"
+            onPress={() => SetUpdateTodayPlanValuesModalVisible(true)}
+          />
         </View>
-        <GlassButton gradient={BUTTON_COLOR} style={styles.mindDumpButton} onPress={() => SetUpdateTodayPlanValuesModalVisible(true)}>
-          <Ionicons name="add" size={13} color={GLASS_BUTTON_TEXT} />
-          <Text style={styles.mindDumpText}>Record Activity</Text>
-        </GlassButton>
       </View>
 
       {/* WHOOP-style — Steps · Cardio · Workout as 3 rings */}
@@ -220,26 +248,40 @@ const [updatePlanVisible, setUpdatePlanVisible] = useState(false);
                 progress={percent / 100}
                 color={goal.color}
                 size={RING_SIZE}
-                stroke={7}
+                stroke={6}
                 label={`${percent}%`}
-                labelColor={ROW_TEXT}
+                labelColor={color.text}
+                labelStyle={styles.ringLabel}
+                trackAlpha="59" // 35% — easier to read at 0%
               />
-              <Text style={styles.ringTitle} numberOfLines={1}>{goal.title.toUpperCase()}</Text>
-              <Text style={[styles.ringValue, { color: goal.color }]} numberOfLines={1} adjustsFontSizeToFit>
-                {goal.value}
+              <Text style={[type.caption, styles.ringTitle]} numberOfLines={1}>{goal.title}</Text>
+              <Text
+                style={type.value}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                {goal.offToday ? OFF_LABEL : goal.value}
               </Text>
             </View>
           );
         })}
       </View>
 
-      {/* Today's tasks (Mind Dump) — full width, with how many are done */}
-      <GlassButton gradient={BUTTON_COLOR} style={styles.tasksButton} onPress={() => setMindDumpVisible(true)}>
-        <Ionicons name="pencil" size={14} color={GLASS_BUTTON_TEXT} />
-        <Text style={styles.tasksButtonText}>
-          Mind Dump - Tasks{taskSummary.total > 0 ? ` (${taskSummary.done}/${taskSummary.total})` : ''}
-        </Text>
-      </GlassButton>
+      <View style={styles.bottomButtons}>
+        {/* Weight Tracker */}
+        <HomeButton
+          icon="scale-outline"
+          label="Weight Tracker"
+          onPress={() => navigation.navigate('WeightTrackerScreen')}
+        />
+
+        {/* Today's tasks (Mind Dump) — full width, with how many are done */}
+        <HomeButton
+          icon="pencil"
+          label={`Mind Dump - Tasks${taskSummary.total > 0 ? ` (${taskSummary.done}/${taskSummary.total})` : ''}`}
+          onPress={() => setMindDumpVisible(true)}
+        />
+      </View>
 
 
       <AddTodayPlanModal
@@ -273,6 +315,72 @@ const [updatePlanVisible, setUpdatePlanVisible] = useState(false);
         }}
       />
 
+      {/* Today's Plan popup — on app open */}
+      <Modal transparent animationType="fade" visible={welcomeVisible} onRequestClose={() => setWelcomeVisible(false)}>
+        <View style={ms.overlay}>
+          <View style={ms.card}>
+            <View style={ms.header}>
+              <View style={ms.headerLeft}>
+                <View style={ms.badge}>
+                  <Text style={ms.badgeText}>{todayName.toUpperCase()}</Text>
+                </View>
+                <Text style={ms.title}>Today's Plan</Text>
+              </View>
+              <TouchableOpacity onPress={() => setWelcomeVisible(false)} style={ms.closeBtn} hitSlop={10}>
+                <Ionicons name="close" size={20} color={M.INK} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.welcomeList}>
+              {RING_ORDER.map((title) => goals.find((g) => g.title === title)).map((goal) => (
+                <View key={goal.title} style={ms.inputRow}>
+                  <View style={styles.welcomeRowLeft}>
+                    <View style={[ms.inputIcon, { backgroundColor: goal.offToday ? M.MUTED : goal.color }]}>
+                      <Ionicons name={goal.icon} size={16} color={M.WHITE} />
+                    </View>
+                    <Text style={ms.inputLabel}>{goal.title}</Text>
+                  </View>
+                  <Text style={[styles.welcomeValue, { color: goal.offToday ? M.MUTED : M.INK }]}>
+                    {goal.offToday ? OFF_LABEL : goal.value}
+                  </Text>
+                </View>
+              ))}
+            </View>
+
+            <View style={styles.welcomeNote}>
+              <Ionicons name="restaurant" size={16} color={M.INK} />
+              <Text style={styles.welcomeNoteText}>
+                Check out your Nutrition Plan on the Home overview.
+              </Text>
+            </View>
+
+            <View style={[styles.welcomeNote, styles.welcomeNoteFollow]}>
+              <Ionicons name="scale-outline" size={16} color={M.INK} />
+              <Text style={styles.welcomeNoteText}>
+                Remember to log your weight in the Weight Tracker.
+              </Text>
+            </View>
+
+            {/* Weight Tracker — closes the popup and opens the screen */}
+            <TouchableOpacity
+              style={[ms.secondaryButton, styles.welcomeWeightButton]}
+              onPress={() => {
+                setWelcomeVisible(false);
+                navigation.navigate('WeightTrackerScreen');
+              }}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="scale-outline" size={18} color={M.INK} />
+              <Text style={ms.secondaryButtonText}>Weight Tracker</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity style={ms.saveButton} onPress={() => setWelcomeVisible(false)} activeOpacity={0.85}>
+              <Text style={ms.saveButtonText}>Let's go</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
       <XPRewardSuccessModal
         visible={levelUp !== null}
         level={levelUp}
@@ -295,26 +403,29 @@ const [updatePlanVisible, setUpdatePlanVisible] = useState(false);
 
 // Today's rings — order shown left → right, and ring size
 const RING_ORDER = ['Steps', 'Cardio', 'Workout'];
+const REST_DAY_COLOR = '#FFFFFF'; // grey — nothing planned for this today
 const RING_SIZE = 76;
 
 const styles = StyleSheet.create({
-
-  // ── Today's rings (WHOOP-style, top of Home) ──
-  ringsContainer: {
-    paddingVertical: 4,
-  },
-  tasksButton: {
+  // Today's Plan popup
+  welcomeList: { gap: 10, marginTop: 8 },
+  welcomeRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  welcomeValue: { fontSize: 15, ...font('700') },
+  welcomeNote: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
+    gap: 8,
+    marginTop: 14,
+    marginBottom: 14,
   },
-  tasksButtonText: {
-    color: GLASS_BUTTON_TEXT,
-    fontSize: 13,
-    fontWeight: '800',
-  },
+  welcomeNoteFollow: { marginTop: 0 },
+  welcomeWeightButton: { marginBottom: 10 },
+  welcomeNoteText: { flex: 1, color: M.INK, fontSize: 14, ...font('600') },
+
+
+  // ── Today's rings (WHOOP-style, top of Home) ──
+  ringsContainer: {},
+  ringLabel: { fontWeight: '700' },
   smallButtonRow: {
     flexDirection: 'row',
     justifyContent: 'flex-start', // Mind Dump on the left
@@ -322,59 +433,39 @@ const styles = StyleSheet.create({
   headingLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
-  updatePlanIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
+    gap: space(2),
   },
   headingRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: space(5),
   },
-  ringsHeading: {
-    color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: '700',
-    letterSpacing: 0.3,
-  },
-  mindDumpButton: {
+  bottomButtons: { gap: space(2) }, // Weight Tracker + Mind Dump
+  actionButton: { width: 38, height: 38 }, // between sm (32) and md (44)
+  // Container around Update + Record — a tray inside the card
+  actionGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingVertical: 6,
-    paddingHorizontal: 11,
-  },
-  mindDumpText: {
-    color: GLASS_BUTTON_TEXT,
-    fontSize: 12,
-    fontWeight: '800',
+    gap: space(1),
+    padding: space(1),
+    borderRadius: 999,
+    backgroundColor: color.surface,
+    borderWidth: 1,
+    borderColor: color.lineStrong,
   },
   ringsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 16,
+    marginBottom: space(5),
   },
   ringItem: {
     flex: 1,
     alignItems: 'center',
-    gap: 4,
+    gap: space(1),
   },
   ringTitle: {
-    marginTop: 6,
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1,
-  },
-  ringValue: {
-    fontSize: 14,
-    fontWeight: '700',
+    marginTop: space(2),
   },
 
   // ── Main Card ─────────────────────────────
@@ -421,7 +512,7 @@ const styles = StyleSheet.create({
   },
 
   recordButtonText: {
-    color: GLASS_BUTTON_TEXT,
+    color: color.onAccent,
     fontSize: 12,
     ...font('800'),
     letterSpacing: 0.3,
@@ -488,7 +579,7 @@ const styles = StyleSheet.create({
   },
 
   actionTextOutline: {
-    color: GLASS_BUTTON_TEXT,
+    color: color.onAccent,
     fontSize: 12,
     ...font('800'),
     letterSpacing: 0.2,

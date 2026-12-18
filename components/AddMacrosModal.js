@@ -15,10 +15,10 @@ const MUTED       = '#8C8C8C';   // secondary text
 const PLACEHOLDER = '#BABABA';
 
 // Macro colours — same as the Nutrition card on Home
-const MACRO_CALORIES = '#EF4444';
-const MACRO_PROTEIN  = '#5669FF';
-const MACRO_CARBS    = '#16A34A';
-const MACRO_FAT      = '#8B5CF6';
+const MACRO_CALORIES = '#30D158'; // bright green — same as Home's Nutrition card (was orange '#FF9F0A')
+const MACRO_PROTEIN  = '#BF5AF2'; // bright purple
+const MACRO_CARBS    = '#FFD60A'; // bright yellow
+const MACRO_FAT      = '#FF2D92'; // bright pink
 
 
 
@@ -212,7 +212,7 @@ const MacroInput = ({ label, color, value, onChange, unit, icon }) => {
     <View style={[styles.inputWrapper, focused && styles.inputWrapperFocused]}>
       <View style={styles.inputLabel}>
         <View style={[styles.inputIcon, { backgroundColor: color }]}>
-          <Ionicons name={icon} size={16} color={WHITE} />
+          <Ionicons name={icon} size={16} color={INK} />{/* dark icon — readable on the bright macro colours */}
         </View>
         <Text style={styles.label}>{label}</Text>
       </View>
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
   closeBtn: {
       width: 32,
       height: 32,
-      borderRadius: 16,
+      borderRadius: 999,
       backgroundColor: SURFACE,
       justifyContent: 'center',
       alignItems: 'center',
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
       gap: 8,
       backgroundColor: INK,
       paddingVertical: 16,
-      borderRadius: 14,
+      borderRadius: 999,
       shadowColor: '#000000',
       shadowOffset: { width: 0, height: 6 },
       shadowOpacity: 0.2,

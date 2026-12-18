@@ -37,6 +37,7 @@ const TopActionBar = ({ navigation: navigationProp, name, left, actions = [] }) 
           {actions.map((a) => (
             <GlassButton
               key={a.key}
+              gradient={ICON_BUTTON_FILL}
               style={[styles.iconButton, styles.iconButtonSmall]}
               onPress={a.onPress}
               accessibilityLabel={a.label}
@@ -46,6 +47,7 @@ const TopActionBar = ({ navigation: navigationProp, name, left, actions = [] }) 
           ))}
 
           <GlassButton
+            gradient={ICON_BUTTON_FILL}
             style={[styles.iconButton, actions.length > 0 && styles.iconButtonSmall]}
             onPress={() => navigation.navigate('SettingsScreen')}
           >
@@ -60,6 +62,7 @@ const TopActionBar = ({ navigation: navigationProp, name, left, actions = [] }) 
 };
 export default TopActionBar;
 
+const ICON_BUTTON_FILL = ['#1E1730', '#1E1730']; // dark purple (was the blue-purple glass gradient)
 const INK = '#111111';
 const WHITE = '#FFFFFF';
 const MUTED = '#8C8C8C';
@@ -140,6 +143,8 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
+    borderWidth: 1,
+    borderColor: '#3D3350',
     justifyContent: 'center',
     alignItems: 'center',
   },

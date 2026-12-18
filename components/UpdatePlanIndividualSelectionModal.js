@@ -263,26 +263,18 @@ const UpdatePlanIndividualSelectionModal = ({ visible, onClose, onSave }) => {
             {/* Selection menu */}
             {updateActivitySelection === '' && (
               <View>
-                <Text style={ms.subtitle}>Which Goal would like to update?</Text>
+                <Text style={ms.subtitle}>What would you like to update?</Text>
 
-                <View style={styles.list}>
+                <View style={styles.optionRow}>
                   {Object.entries(GOALS).map(([name, goal]) => (
                     <TouchableOpacity
                       key={name}
-                      style={ms.inputRow}
+                      style={[styles.optionButton, { backgroundColor: goal.color }]}
                       onPress={() => setUpdateActivitySelection(name)}
-                      activeOpacity={0.8}
+                      activeOpacity={0.85}
                     >
-                      <View style={styles.rowLeft}>
-                        <View style={[ms.inputIcon, { backgroundColor: goal.color }]}>
-                          <Ionicons name={goal.icon} size={16} color={M.WHITE} />
-                        </View>
-                        <Text style={ms.inputLabel}>{name}</Text>
-                      </View>
-                      <View style={styles.rowRight}>
-                        <Text style={styles.rowValue}>{goal.current}</Text>
-                        <Ionicons name="chevron-forward" size={18} color={M.MUTED} />
-                      </View>
+                      <Ionicons name={goal.icon} size={24} color={M.WHITE} />
+                      <Text style={styles.optionText}>{name}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -355,14 +347,31 @@ const GoalInput = ({ label, value, onChange }) => {
 };
 
 // Goal colours — same as Home
-const CARDIO_COLOR = '#F43F5E';
-const STEPS_COLOR = '#06B6D4';
-const WORKOUT_COLOR = '#F59E0B';
+const CARDIO_COLOR = '#FF3B30'; // bright red
+const STEPS_COLOR = '#30D158'; // bright green
+const WORKOUT_COLOR = '#5AC8FA'; // light blue
 
 // Layout-only styles; colours/type come from modalTheme
 const styles = StyleSheet.create({
   list: {
     gap: 10,
+  },
+  optionRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  optionButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 18,
+    borderRadius: 999,
+  },
+  optionText: {
+    color: M.WHITE,
+    fontSize: 14,
+    ...font('700'),
   },
   rowLeft: {
     flexDirection: 'row',

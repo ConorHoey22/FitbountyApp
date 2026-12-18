@@ -20,7 +20,9 @@ import useTabBarSpace from '../utils/useTabBarSpace';
 import { LinearGradient } from 'expo-linear-gradient';
 import { font } from '../utils/fonts';
 import { CardFill } from '../components/GlassCard';
+import { color, border } from '../components/homeDesign';
 import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
+import ScreenLogo from '../components/ScreenLogo';
 
 export default function RewardSystemScreen() {
   const tabSpace = useTabBarSpace(); // room for the floating tab bar
@@ -256,8 +258,8 @@ export default function RewardSystemScreen() {
         <CardFill />
         <View style={styles.cardTopRow}>
           {/* Icon */}
-          <View style={[styles.iconCircle, { backgroundColor: (item.redeemed || unlocked ? READY_COLOR : XP_COLOR) + 'CC' }]}>
-            <Ionicons name={item.redeemed ? 'checkmark' : unlocked ? 'gift' : 'lock-closed'} size={18} color={WHITE} />
+          <View style={styles.iconCircle}>
+            <Ionicons name={item.redeemed ? 'checkmark' : unlocked ? 'gift' : 'lock-closed'} size={18} color={item.redeemed || unlocked ? READY_COLOR : WHITE} />
           </View>
 
           {/* Name + XP */}
@@ -304,8 +306,8 @@ export default function RewardSystemScreen() {
             disabled={!unlocked}
             activeOpacity={0.8}
           >
-            <Ionicons name={unlocked ? 'gift' : 'lock-closed'} size={15} color={WHITE} />
-            <Text style={styles.redeemBtnText}>
+            <Ionicons name={unlocked ? 'gift' : 'lock-closed'} size={15} color={unlocked ? color.onAccent : WHITE} />
+            <Text style={[styles.redeemBtnText, unlocked && { color: color.onAccent }]}>
               {unlocked ? 'REDEEM' : `${(item.xp_required - currentXP).toLocaleString()} XP TO GO`}
             </Text>
           </TouchableOpacity>
@@ -327,6 +329,9 @@ export default function RewardSystemScreen() {
       <StatusBar barStyle="light-content" />
       <LinearGradient colors={BG_GRADIENT} style={StyleSheet.absoluteFill} pointerEvents="none" />
 
+      {/* FitBounty logo */}
+      <ScreenLogo style={styles.logo} />
+
       {/* ── Header ── */}
       <View style={styles.header}>
         <Text style={styles.title}>Your Rewards</Text>
@@ -346,7 +351,7 @@ export default function RewardSystemScreen() {
       {/* ── Create button ── */}
       <View style={styles.createWrapper}>
         <TouchableOpacity style={styles.fab} onPress={() => setShowCreateModal(true)} activeOpacity={0.85}>
-          <Ionicons name="add" size={20} color={INK} />
+          <Ionicons name="add" size={20} color={color.onAccent} />
           <Text style={styles.fabText}>CREATE REWARD</Text>
         </TouchableOpacity>
       </View>
@@ -361,7 +366,7 @@ export default function RewardSystemScreen() {
         ListEmptyComponent={
           <View style={styles.emptyBox}>
             <View style={[styles.iconCircle, styles.emptyIcon]}>
-              <Ionicons name="gift" size={26} color={WHITE} />
+              <Ionicons name="gift" size={26} color={XP_COLOR} />
             </View>
             <Text style={styles.emptyTitle}>No rewards yet</Text>
             <Text style={styles.emptySubtitle}>Create your first reward to get motivated!</Text>
@@ -531,25 +536,26 @@ export default function RewardSystemScreen() {
 // Other versions tried: purple → blue ['#2E1065', '#0B1F4D'];
 // warm off-white '#FAF7F2' (with black header text)
 const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.js
-const BG          = '#000000';                  // shown while loading / behind the gradient
+const BG          = color.bg;                  // shown while loading / behind the gradient
 const INK         = '#111111';                  // primary text
 const WHITE       = '#FFFFFF';
-const CARD_BG     = '#22222E';                  // grey-black cards — same as the Workouts list (was '#1C1C1E')
+const CARD_BG     = color.surface;                  // grey-black cards — same as the Workouts list (was '#1C1C1E')
 // Card blue tint removed — cards are plain grey-black. Was: ['rgba(37,99,235,0.30)', 'rgba(37,99,235,0.12)', 'rgba(37,99,235,0.04)']
-const BORDER      = 'rgba(255,255,255,0.16)';   // edges of pills on the page
-const CARD_BORDER = '#42425A';                  // card edge — same as the Workouts list
-const CARD_ROW_BG = 'rgba(255,255,255,0.08)';   // inner rows / track / small buttons inside dark cards
-const XP_COLOR    = '#FF7722';                  // orange — same as the XP level ring on Home
+const BORDER      = color.lineStrong;   // edges of pills on the page
+const CARD_BORDER = color.line;                  // card edge — same as the Workouts list
+const CARD_ROW_BG = color.surfaceRaised;   // inner rows / track / small buttons inside dark cards
+const XP_COLOR    = color.accent;               // lime — same as the XP level ring on Home (was orange '#FF7722')
 const READY_COLOR = '#16A34A';                  // green — enough XP / redeemed (Home's goal reached)
-const DANGER      = '#EF4444';
-const ROW_BG      = 'rgba(255,255,255,0.10)';   // pills on the page
+const DANGER      = color.danger;
+const ROW_BG      = 'transparent';           // pills on the page — 1px outline only   // pills on the page
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BG },
   center:    { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: BG },
 
   // Header
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 64, paddingBottom: 12 },
+  logo:   { marginTop: 64 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 12 },
   title:  { fontSize: 28, ...font('800'), color: WHITE, letterSpacing: -0.5 },
 
   xpPill:     { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: ROW_BG, borderWidth: 1, borderColor: BORDER, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
@@ -562,11 +568,11 @@ const styles = StyleSheet.create({
   listContent: { paddingHorizontal: 20 },
 
   // Reward card
-  card:         { backgroundColor: CARD_BG, borderRadius: 22, borderWidth: 1, borderColor: CARD_BORDER, padding: 16, marginBottom: 14, overflow: 'hidden', shadowColor: '#000000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.15, shadowRadius: 12, elevation: 4 },
+  card:         { backgroundColor: CARD_BG, borderRadius: 16, borderWidth: 1.5, borderColor: color.cardBorder, padding: 16, marginBottom: 12, overflow: 'hidden' },
   cardRedeemed: { opacity: 0.6 },
 
   cardTopRow:   { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
-  iconCircle:   { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  iconCircle:   { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surfaceRaised, borderWidth: border.width, borderColor: color.line },
   cardTitleRow: { flex: 1, gap: 3 },
   rewardName:   { fontSize: 17, ...font('700'), color: WHITE },
   xpRow:        { flexDirection: 'row', alignItems: 'center', gap: 4 },
@@ -574,7 +580,7 @@ const styles = StyleSheet.create({
   redeemedText: { fontSize: 13, color: READY_COLOR, ...font('700') },
 
   cardActions: { flexDirection: 'row', gap: 8 },
-  iconBtn:     { width: 34, height: 34, borderRadius: 17, backgroundColor: CARD_ROW_BG, borderWidth: 1, borderColor: CARD_BORDER, alignItems: 'center', justifyContent: 'center' },
+  iconBtn:     { width: 34, height: 34, borderRadius: 999, backgroundColor: CARD_ROW_BG, borderWidth: 1, borderColor: CARD_BORDER, alignItems: 'center', justifyContent: 'center' },
 
   // Progress
   progressLabelRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
@@ -583,20 +589,20 @@ const styles = StyleSheet.create({
   progressFill:     { height: '100%', borderRadius: 3 },
 
   // Redeem
-  redeemBtn:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: READY_COLOR, paddingVertical: 12, borderRadius: 999, gap: 7 },
-  redeemBtnLocked: { backgroundColor: CARD_ROW_BG, borderWidth: 1, borderColor: CARD_BORDER },
+  redeemBtn:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: color.accent, paddingVertical: 12, borderRadius: 999, gap: 8 },
+  redeemBtnLocked: { backgroundColor: 'transparent', borderWidth: border.width, borderColor: color.lineStrong },
   redeemBtnText:   { color: WHITE, fontSize: 12, ...font('800'), letterSpacing: 1.2 },
 
   // Empty state
   emptyBox:      { alignItems: 'center', paddingTop: 60, gap: 10 },
-  emptyIcon:     { width: 60, height: 60, borderRadius: 30, backgroundColor: XP_COLOR + 'CC', marginBottom: 4 },
+  emptyIcon:     { width: 60, height: 60, borderRadius: 30, marginBottom: 4 },
   emptyTitle:    { fontSize: 18, ...font('700'), color: WHITE },
   emptySubtitle: { fontSize: 14, color: WHITE, ...font('400'), textAlign: 'center' },
 
   // Create button
   createWrapper: { paddingHorizontal: 20, marginBottom: 18 },
-  fab:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: WHITE, borderRadius: 999, paddingVertical: 15, gap: 8 },
-  fabText:    { color: INK, fontSize: 13, ...font('800'), letterSpacing: 1.5 },
+  fab:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: color.accent, borderRadius: 999, paddingVertical: 16, gap: 8 },
+  fabText:    { color: color.onAccent, fontSize: 13, ...font('800'), letterSpacing: 1.5 },
 
   fieldWrapper: { marginBottom: 16 },
 });

@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   rowName: { flex: 1, fontSize: 15, color: M.INK, ...font('700') },
   rowControls: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
   stepper: { flexDirection: 'row', alignItems: 'center', backgroundColor: M.WHITE, borderRadius: 10, paddingHorizontal: 6, paddingVertical: 4, gap: 6 },
-  stepBtn: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: M.SURFACE },
+  stepBtn: { width: 28, height: 28, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: M.SURFACE },
   stepValue: { minWidth: 52, textAlign: 'center', fontSize: 14, color: M.INK, ...font('700') },
   inputLabel: { fontSize: 10, color: M.INK, letterSpacing: 0.8, marginBottom: 4, ...font('700') },
   labelled: { flex: 1 },

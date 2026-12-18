@@ -1,5 +1,8 @@
 DEV ACCOUNT - conorhoey133@icloud.com - Test flight Build 
 eas build --platform ios --profile production
+
+
+eas build --platform ios --profile preview
 ----
 CHECK Notes App - For Priority and organsied 
 ------
@@ -11,7 +14,7 @@ remove Glass Buttons effect
 
 
 
-
+ANimations - KInda like Duolingo , SOUNDS x - THis can be done with figma and Rive.app 
 
 
 MY health Screen- this will be a sub or add on ? ( PAY wall some of it )
@@ -28,7 +31,6 @@ Friends / Community
  -- Feed - salutes ( these are LIKES but different name )
 
 
-ANimations - KInda like Duolingo , SOUNDS x
 
 
 

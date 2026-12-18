@@ -19,11 +19,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
 import AuthBackground from '../components/AuthBackground';
 import GlassCard from '../components/GlassCard';
-import GlassButton, { GLASS_BUTTON_TEXT } from '../components/GlassButton';
+import GlassButton from '../components/GlassButton';
 import { font } from '../utils/fonts';
+import { color, border } from '../components/homeDesign';
 import { REPLAN_MODE_KEY } from '../utils/replanMode';
 import useTabBarSpace from '../utils/useTabBarSpace';
 import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
+import ScreenLogo from '../components/ScreenLogo';
 
 const daysOfWeek = [
   'Monday',
@@ -38,18 +40,18 @@ const daysOfWeek = [
 // ─── Palette — matches Login / Home (navy, white, black) ─────────
 // Black + glass card + soft lime (matches Home)
 const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.js
-const CARD_GRADIENT = ['rgba(139,92,246,0.20)', 'rgba(37,99,235,0.06)', 'rgba(37,99,235,0)']; // purple → blue → clear (same as Home cards)
 const TEXT = '#FFFFFF';
 const WHITE = '#FFFFFF';
-const MUTED = '#9A9A9E';        // secondary text
+const MUTED = '#FFFFFF';        // secondary text
 const PLACEHOLDER = '#6E6E73';
-const TILE_BG = 'rgba(255,255,255,0.06)';      // unselected days / rows
-const TILE_BORDER = 'rgba(255,255,255,0.10)';
-const TILE_ACTIVE_BG = 'rgba(255,255,255,0.09)';
-const ACCENT = '#E4F15F';       // soft lime — selected days, badge, focus
-const ON_ACCENT = '#1A1A1C';    // text on lime
-const WORKOUT_COLOR = '#F59E0B'; // same as Home
-const CARDIO_COLOR = '#F43F5E';  // same as Home
+const TILE_BG = color.surfaceRaised;      // unselected days / rows
+const TILE_BORDER = color.line;
+const TILE_ACTIVE_BG = color.pressed;
+const ACCENT = color.accent;       // lime — same as the rest of the app (was soft lime '#E4F15F')
+const BUTTON_LIME = [ACCENT, ACCENT]; // solid lime buttons, like Home
+const ON_ACCENT = color.onAccent;    // text on lime
+const WORKOUT_COLOR = '#5AC8FA'; // light blue — same as Home
+const CARDIO_COLOR = '#FF3B30';  // bright red — same as Home
 const DONE_COLOR = '#4ADE80';    // cardio total reached
 
 // weeklyPlan[day] = { workout: boolean, cardio: minutes, type } — a day can have
@@ -289,6 +291,9 @@ export default function PlanYourWeekScreen({ navigation }) {
           keyboardShouldPersistTaps="handled"
         >
 
+          {/* FitBounty logo */}
+          <ScreenLogo />
+
           {/* Header */}
           <View style={styles.header}>
 
@@ -327,13 +332,13 @@ export default function PlanYourWeekScreen({ navigation }) {
           </View>
 
           {/* Main Card */}
-          <GlassCard style={styles.cardContainer} gradient={CARD_GRADIENT}>
+          <GlassCard style={styles.cardContainer}>
 
             {/* Step Header */}
             <View style={styles.cardHeader}>
 
               <View style={styles.cardHeaderLeft}>
-                <View style={[styles.cardHeaderIcon, { backgroundColor: stepColor }]}>
+                <View style={styles.cardHeaderIcon}>
                   <Ionicons
                     name={
                       step === 0
@@ -341,7 +346,7 @@ export default function PlanYourWeekScreen({ navigation }) {
                         : 'heart-outline'
                     }
                     size={16}
-                    color={WHITE}
+                    color={stepColor}
                   />
                 </View>
 
@@ -406,7 +411,7 @@ export default function PlanYourWeekScreen({ navigation }) {
                       <Ionicons
                         name={selected ? 'checkmark-circle' : 'ellipse-outline'}
                         size={18}
-                        color={selected ? ON_ACCENT : PLACEHOLDER}
+                        color={selected ? ON_ACCENT : TEXT}
                       />
 
                     </TouchableOpacity>
@@ -515,6 +520,7 @@ export default function PlanYourWeekScreen({ navigation }) {
           {step === 1 && !cardioOnly && (
 
             <GlassButton
+              gradient={BUTTON_LIME}
               style={styles.backButton}
               onPress={() => setStep(0)}
             >
@@ -522,7 +528,7 @@ export default function PlanYourWeekScreen({ navigation }) {
               <Ionicons
                 name="arrow-back-outline"
                 size={20}
-                color={GLASS_BUTTON_TEXT}
+                color={ON_ACCENT}
               />
 
             </GlassButton>
@@ -531,6 +537,7 @@ export default function PlanYourWeekScreen({ navigation }) {
           {step === 0 && (
 
             <GlassButton
+              gradient={BUTTON_LIME}
               style={[
                 styles.primaryButton,
                 !gymDaysComplete &&
@@ -546,7 +553,7 @@ export default function PlanYourWeekScreen({ navigation }) {
               <Ionicons
                 name={workoutsOnly ? 'checkmark-outline' : 'arrow-forward-outline'}
                 size={18}
-                color={GLASS_BUTTON_TEXT}
+                color={ON_ACCENT}
               />
 
             </GlassButton>
@@ -555,6 +562,7 @@ export default function PlanYourWeekScreen({ navigation }) {
           {step === 1 && (
 
             <GlassButton
+              gradient={BUTTON_LIME}
               style={[
                 styles.primaryButton,
                 !cardioComplete &&
@@ -567,7 +575,7 @@ export default function PlanYourWeekScreen({ navigation }) {
               <Text style={styles.primaryText}>
                 Save Plan
               </Text>
-              <Ionicons name="checkmark-outline" size={18} color={GLASS_BUTTON_TEXT} />
+              <Ionicons name="checkmark-outline" size={18} color={ON_ACCENT} />
 
             </GlassButton>
           )}
@@ -602,7 +610,7 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: color.bg,
   },
 
   scrollContent: {
@@ -628,7 +636,7 @@ const styles = StyleSheet.create({
 
   title: {
     fontSize: 28,
-    ...font('900'),
+    ...font('800'),
     color: WHITE,
     letterSpacing: -0.7,
     marginBottom: 4,
@@ -656,7 +664,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#FFFFFF4D',
+    backgroundColor: color.lineStrong,
   },
 
   progressSegmentDone: {
@@ -690,10 +698,14 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
 
+  // Neutral circle + 1px border (Home's design) — colour only on the icon
   cardHeaderIcon: {
     width: 32,
     height: 32,
-    borderRadius: 10,
+    borderRadius: 16,
+    backgroundColor: color.surfaceRaised,
+    borderWidth: border.width,
+    borderColor: color.line,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -738,9 +750,9 @@ const styles = StyleSheet.create({
   dayTile: {
     width: '31%',
     aspectRatio: 1,
-    borderRadius: 18,
+    borderRadius: 16,
     backgroundColor: TILE_BG,
-    borderWidth: 1.5,
+    borderWidth: border.width,
     borderColor: TILE_BORDER,
     marginBottom: 10,
     justifyContent: 'center',
@@ -775,17 +787,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: TILE_BG,
-    borderRadius: 14,
+    borderWidth: border.width,
+    borderColor: TILE_BORDER,
+    borderRadius: 12,
     padding: 6,
     paddingRight: 8,
   },
 
   cardioRowActive: {
     backgroundColor: TILE_ACTIVE_BG,
-    borderWidth: 1.5,
-    borderColor: ACCENT,
-    padding: 4.5,
-    paddingRight: 6.5,
+    borderWidth: border.width,
+    borderColor: ACCENT, // focus / active — lime edge
   },
 
   dayChip: {
@@ -858,7 +870,7 @@ const styles = StyleSheet.create({
   summaryValue: {
     color: WHITE,
     fontSize: 22,
-    ...font('900'),
+    ...font('800'),
   },
 
   summaryValueDone: {
@@ -869,7 +881,9 @@ const styles = StyleSheet.create({
   accessoryBar: {
     position: 'absolute',
     right: 16,
-    backgroundColor: '#2C2C2F',
+    backgroundColor: color.surfaceRaised,
+    borderWidth: border.width,
+    borderColor: color.line,
     borderRadius: 40,
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -902,9 +916,9 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     paddingBottom: 30,
 
-    backgroundColor: 'rgba(0,0,0,0.85)',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: color.bg,
+    borderTopWidth: border.width,
+    borderTopColor: color.line,
   },
 
   // Glass look comes from GlassButton
@@ -930,7 +944,7 @@ const styles = StyleSheet.create({
   },
 
   primaryText: {
-    color: GLASS_BUTTON_TEXT,
+    color: ON_ACCENT, // dark text on the lime button
     fontSize: 15,
     ...font('800'),
     letterSpacing: 0.3,

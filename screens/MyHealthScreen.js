@@ -7,7 +7,9 @@ import AuthBackground from '../components/AuthBackground';
 import GlassCard from '../components/GlassCard';
 import ProgressRing from '../components/ProgressRing';
 import { font } from '../utils/fonts';
+import { color, border } from '../components/homeDesign';
 import useTabBarSpace from '../utils/useTabBarSpace';
+import ScreenLogo from '../components/ScreenLogo';
 
 // My Health — dashboard for health metrics (HRV, resting heart rate, recovery,
 // sleep, water intake, VO₂ max).
@@ -50,6 +52,9 @@ export default function MyHealthScreen() {
         contentContainerStyle={[styles.scrollContent, { paddingBottom: 40 + tabSpace }]}
         showsVerticalScrollIndicator={false}
       >
+        {/* FitBounty logo */}
+        <ScreenLogo />
+
         {/* Header */}
         <View style={styles.header}>
 
@@ -58,12 +63,12 @@ export default function MyHealthScreen() {
         </View>
 
         {/* Recovery */}
-        <GlassCard style={styles.card} gradient={CARD_GRADIENT}>
+        <GlassCard style={styles.card}>
           <View style={styles.recoveryRow}>
             <View style={styles.recoveryInfo}>
               <View style={styles.cardHeader}>
-                <View style={[styles.iconCircle, { backgroundColor: RECOVERY_COLOR + 'CC' }]}>
-                  <Ionicons name="battery-charging" size={18} color={WHITE} />
+                <View style={styles.iconCircle}>
+                  <Ionicons name="battery-charging" size={18} color={RECOVERY_COLOR} />
                 </View>
                 <Text style={styles.cardTitle}>Recovery</Text>
               </View>
@@ -78,7 +83,8 @@ export default function MyHealthScreen() {
               progress={hasValue(recovery) ? recovery / 100 : 0}
               color={RECOVERY_COLOR}
               size={96}
-              stroke={9}
+              stroke={8}
+              trackAlpha="59"
               label={hasValue(recovery) ? `${recovery}%` : '—'}
             />
           </View>
@@ -91,9 +97,9 @@ export default function MyHealthScreen() {
             const goal = m.goalKey ? health[m.goalKey] : null;
 
             return (
-              <GlassCard key={m.key} style={styles.tile} gradient={CARD_GRADIENT}>
-                <View style={[styles.iconCircle, { backgroundColor: m.color + 'CC' }]}>
-                  <Ionicons name={m.icon} size={18} color={WHITE} />
+              <GlassCard key={m.key} style={styles.tile}>
+                <View style={styles.iconCircle}>
+                  <Ionicons name={m.icon} size={18} color={m.color} />
                 </View>
 
                 <Text style={styles.tileLabel}>{m.label}</Text>
@@ -121,16 +127,15 @@ export default function MyHealthScreen() {
 
 // ─── Palette — matches Home ──────────────────────────────────────────────────
 const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.js
-const CARD_GRADIENT = ['rgba(139,92,246,0.20)', 'rgba(37,99,235,0.06)', 'rgba(37,99,235,0)']; // purple → blue → clear
 const TEXT = '#FFFFFF';
 const WHITE = '#FFFFFF';
-const MUTED = '#9A9A9E';
-const RECOVERY_COLOR = '#16A34A'; // green
+const MUTED = '#FFFFFF';
+const RECOVERY_COLOR = color.done; // green
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: color.bg,
   },
   scrollContent: {
     paddingTop: 64,
@@ -204,12 +209,16 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     gap: 6,
   },
+  // Neutral circle + 1px border (Home's design) — colour only on the icon
   iconCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: color.surfaceRaised,
+    borderWidth: border.width,
+    borderColor: color.line,
   },
   tileLabel: {
     color: MUTED,
