@@ -1,40 +1,42 @@
-import React, { useRef, useEffect, useState } from 'react';
-import ScreenBackground from '../components/ScreenBackground';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  TextInput,
-  StatusBar,
-  Modal,
   ActivityIndicator,
   Alert,
   Keyboard,
+  Modal,
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { supabase } from '../lib/supabase';
-import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import RestTimer from '../components/RestTimer';
-import Timer from '../components/Timer';
-import useTabBarSpace from '../utils/useTabBarSpace';
-import { M, modalStyles as ms } from '../components/modalTheme';
+import { Ionicons } from '@expo/vector-icons';
+
+import { supabase } from '../lib/supabase';
 import { font } from '../utils/fonts';
-import { color } from '../components/homeDesign';
+import useTabBarSpace from '../utils/useTabBarSpace';
 import { getActivityDateKey } from '../utils/activityHistory';
-import { getCachedSetPRs, mergeSetPRs, getCachedPersonalRecords, mergePersonalRecords, saveFinishedWorkout, syncPendingWorkouts } from '../utils/offlineWorkouts';
 import { getActiveWorkout, saveActiveWorkout, clearActiveWorkout } from '../utils/activeWorkout';
 import { updateCustomWorkoutExercises } from '../utils/customWorkouts';
+import { getCachedSetPRs, mergeSetPRs, getCachedPersonalRecords, mergePersonalRecords, saveFinishedWorkout, syncPendingWorkouts } from '../utils/offlineWorkouts';
 import { scheduleRestNotification, cancelRestNotification } from '../utils/restNotifications';
+import { cardSurface } from '../components/home/Card';
+import { HomeButton, color, radius, space, type } from '../components/homeDesign';
+import { M, modalStyles as ms } from '../components/modalTheme';
 import EditWorkoutModal from '../components/EditWorkoutModal';
 import { NumpadDoneBar, numpadDoneProps } from '../components/NumpadDone';
+import RestTimer from '../components/RestTimer';
+import ScreenBackground from '../components/ScreenBackground';
 import ScreenLogo from '../components/ScreenLogo';
+import Timer from '../components/Timer';
 
 const PR_COLOR = '#F59E0B'; // amber — new personal record
-const CURRENT_SET_COLOR = '#C6F135'; // lime — border on the set the user is on
 const NOTES_MAX_LENGTH = 100;
 const NOTES_MAX_LINES = 3;
 const NOTES_STORAGE_KEY = 'exerciseNotes'; // AsyncStorage: { [exercise id]: note } — kept on this device
@@ -45,6 +47,7 @@ const beatsPR = (a, b) =>
   !b || a.weight > b.weight || (a.weight === b.weight && a.reps > b.reps);
 
 export default function WorkoutModeScreen() {
+  const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace(); // room for the floating tab bar
 
   const navigation = useNavigation();
@@ -101,10 +104,6 @@ export default function WorkoutModeScreen() {
   const [isSaving, setIsSaving] = useState(false);
   const [defaultXPRewardAmount, setDefaultXPRewardAmount] = useState();
   const [showEditModal, setShowEditModal] = useState(false); // Edit Workout (custom workouts only)
-  const [headerWidths, setHeaderWidths] = useState({ timer: 0, rest: 0, exit: 0 }); // measured header sides
-  // Read the width straight away (the layout event is recycled before a state updater runs)
-  const setHeaderWidth = (key, width) =>
-    setHeaderWidths((w) => (w[key] === width ? w : { ...w, [key]: width }));
 
   // Count total completed sets for progress
   const totalCompleted = Object.values(completedSets).reduce((acc, sets) => {
@@ -475,10 +474,23 @@ export default function WorkoutModeScreen() {
     }
   };
 
+  // Handlers that never change, so typing in one set only redraws that set
+  const latest = useRef({});
+  latest.current = { workouts, toggleSetCompletion, updateNote };
+  const on = useMemo(() => ({
+    focus: setFocusedInput,
+    blur: () => setFocusedInput(null),
+    reps: (key, val) => setEnteredReps((prev) => ({ ...prev, [key]: val })),
+    weight: (key, val) => setEnteredWeight((prev) => ({ ...prev, [key]: val })),
+    note: (id, text) => latest.current.updateNote(id, text),
+    toggle: (id, index) => latest.current.toggleSetCompletion(latest.current.workouts.find((w) => w.id === id), index),
+  }), []);
+
   if (!profile) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={ACCENT} />
+      <View style={[styles.container, styles.center]}>
+        <ScreenBackground />
+        <ActivityIndicator size="large" color={color.accent} />
       </View>
     );
   }
@@ -501,217 +513,112 @@ export default function WorkoutModeScreen() {
   }
   const currentSetKey = focusedRowKey ?? nextSetKey;
 
-  // Header — inset the centred workout name past whichever side is wider, on both
-  // sides so it stays in the exact centre (18 = topBar padding, 8 = gap)
-  const leftWidth = isResting ? headerWidths.rest : headerWidths.timer;
-  const titleInset = 18 + Math.max(leftWidth, headerWidths.exit) + 8;
-
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
       <ScreenBackground />
 
-      {/* FitBounty logo */}
-      <ScreenLogo style={styles.logo} />
+      {/* ── Stays on screen: timer, exit, workout name and progress ── */}
+      <View style={[styles.header, { paddingTop: insets.top + space(1) }]}>
+        <View style={styles.topRow}>
+          <ScreenLogo style={styles.logo} />
+          {isResting ? (
+            // Tap it to end the rest early
+            <Pressable style={({ pressed }) => [styles.pill, pressed && styles.pressed]} onPress={skipRest} hitSlop={6} accessibilityRole="button" accessibilityHint="Ends the rest">
+              <RestTimer endsAt={restEndsAt} onTimerComplete={() => setRestEndsAt(null)} />
+            </Pressable>
+          ) : (
+            <Timer
+              startedAt={startedAt}
+              pausedAt={pausedAt}
+              pausedMs={pausedMs}
+              onStart={() => setStartedAt(Date.now())}
+              onPause={pauseWorkoutTimer}
+              onResume={resumeWorkoutTimer}
+            />
+          )}
+          <Pressable style={({ pressed }) => [styles.pill, pressed && styles.pressed]} onPress={handleExit} hitSlop={6} accessibilityRole="button">
+            <Ionicons name="close" size={16} color={color.danger} />
+            <Text style={styles.exitText}>Exit</Text>
+          </Pressable>
+        </View>
 
-      {/* ── Header: workout timer · workout name · rest timer ── */}
-      <View style={styles.topBar}>
-        {/* Name is laid over the full row so it sits in the exact centre of the screen */}
-        {/* …kept clear of the widest side (the rest timer is wider than the workout timer) */}
-        <View style={[styles.titleWrap, { left: titleInset, right: titleInset }]} pointerEvents="none">
-          <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+        <View style={styles.titleRow}>
+          <Text style={styles.title} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7} accessibilityRole="header">
             {workoutName ?? 'Workout'}
           </Text>
+          {customWorkoutId && (
+            <HomeButton size="sm" icon="create-outline" label="Edit Workout" style={styles.quiet} onPress={() => setShowEditModal(true)} />
+          )}
         </View>
 
-        {/* Workout timer — hidden (but still running) while resting */}
-        <View
-          style={[styles.topSide, isResting && styles.hidden]}
-          onLayout={(e) => setHeaderWidth('timer', e.nativeEvent.layout.width)}
-        >
-          <Timer
-            startedAt={startedAt}
-            pausedAt={pausedAt}
-            pausedMs={pausedMs}
-            onStart={() => setStartedAt(Date.now())}
-            onPause={pauseWorkoutTimer}
-            onResume={resumeWorkoutTimer}
-          />
+        <View style={styles.progress} accessible accessibilityLabel={`Progress ${progressPct}%`}>
+          <Text style={type.label}>Progress</Text>
+          <View style={styles.track}>
+            <View style={[styles.fill, { width: `${progressPct}%` }]} />
+          </View>
+          <Text style={styles.percent}>{progressPct}%</Text>
         </View>
-
-        {/* Rest timer — only shown after a set is completed. Tap it to end the rest early. */}
-        <View
-          style={[styles.topSide, !isResting && styles.hidden]}
-          onLayout={(e) => setHeaderWidth('rest', e.nativeEvent.layout.width)}
-        >
-          <TouchableOpacity style={styles.timerPill} onPress={skipRest} activeOpacity={0.8} hitSlop={6}>
-            <RestTimer endsAt={restEndsAt} onTimerComplete={() => setRestEndsAt(null)} />
-          </TouchableOpacity>
-        </View>
-
-        {/* Exit — discards this workout */}
-        <TouchableOpacity
-          style={styles.exitPill}
-          onPress={handleExit}
-          activeOpacity={0.8}
-          onLayout={(e) => setHeaderWidth('exit', e.nativeEvent.layout.width)}
-        >
-          <Ionicons name="close" size={14} color={EXIT_COLOR} />
-          <Text style={styles.exitText}>Exit</Text>
-        </TouchableOpacity>
       </View>
 
-      {/* ── Progress bar ── */}
-      <View style={styles.progressSection}>
-        <View style={styles.progressLabelRow}>
-          <Text style={styles.progressLabel}>Progress</Text>
-          <Text style={styles.progressPct}>{progressPct}%</Text>
-        </View>
-        <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${progressPct}%` }]} />
-        </View>
-
-        {customWorkoutId && (
-          <TouchableOpacity style={styles.editPill} onPress={() => setShowEditModal(true)} activeOpacity={0.8}>
-            <Ionicons name="create-outline" size={14} color={CARD_INK} />
-            <Text style={styles.editPillText}>Edit Workout</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {/* ── Exercise list ── */}
       <ScrollView
-        style={styles.workoutList}
+        style={styles.list}
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingBottom: 40 + tabSpace, paddingHorizontal: 18 }}
+        contentContainerStyle={[styles.content, { paddingBottom: space(8) + tabSpace }]}
         showsVerticalScrollIndicator={false}
       >
-        {workouts.length === 0 && (
-          <Text style={styles.emptyText}>No exercises found for this workout.</Text>
-        )}
+        {workouts.length === 0 && <Text style={[type.body, styles.none]}>No exercises found for this workout.</Text>}
 
         {workouts.map((workout) => (
-          <LinearGradient key={workout.id} colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.workoutCard}>
+          <View key={workout.id} style={[cardSurface, styles.card]}>
+            <View>
+              <Text style={type.heading}>{workout.name}</Text>
+              <Text style={type.label}>{workout.sets} sets  ·  {workout.reps} reps</Text>
+            </View>
 
-            {/* Exercise header */}
-            <View style={styles.exerciseHeader}>
-              <Text style={styles.workoutName}>{workout.name}</Text>
-              <View style={styles.repsBadge}>
-                <Text style={styles.repsBadgeText}>{workout.sets} Sets : {workout.reps} Reps</Text>
+            <NoteInput
+              id={workout.id}
+              name={workout.name}
+              value={notes[workout.id] ?? ''}
+              focused={focusedInput === `${workout.id}-notes`}
+              on={on}
+            />
+
+            <View style={styles.sets}>
+              <View style={styles.columns}>
+                <View style={styles.setNumber} />
+                <Text style={styles.column}>Reps</Text>
+                <Text style={styles.column}>Weight</Text>
+                <Text style={[styles.column, styles.doneColumn]}>Done</Text>
               </View>
+              {Array.from({ length: workout.sets }, (_, index) => {
+                const key = `${workout.id}-${index}`;
+                const best = setPRs[workout.name]?.[index + 1];
+                return (
+                  <SetRow
+                    key={index}
+                    id={workout.id}
+                    name={workout.name}
+                    index={index}
+                    done={!!completedSets[workout.id]?.[index]}
+                    current={currentSetKey === key}
+                    reps={enteredReps[key] ?? ''}
+                    weight={enteredWeight[key] ?? ''}
+                    repsHint={best ? String(best.reps) : 'Reps'}
+                    weightHint={best ? `${best.weight}${profileUnitMeasurement}` : profileUnitMeasurement}
+                    repsFocused={focusedInput === `${key}-reps`}
+                    weightFocused={focusedInput === `${key}-weight`}
+                    on={on}
+                  />
+                );
+              })}
             </View>
-
-            {workout.pr != null && (
-              <View style={styles.prRow}>
-                <Ionicons name="trophy-outline" size={13} color={PR_COLOR} />
-                <Text style={styles.prText}>PR — {workout.pr} {profileUnitMeasurement}</Text>
-              </View>
-            )}
-
-            {/* Notes */}
-            <Text style={styles.notesLabel}>NOTES</Text>
-            <View style={[
-              styles.inputWrap,
-              styles.notesWrap,
-              focusedInput === `${workout.id}-notes` && styles.inputWrapFocused,
-            ]}>
-              <TextInput
-                style={styles.notesInput}
-                placeholder="Add a note"
-                placeholderTextColor="#9A9A9E"
-                maxLength={NOTES_MAX_LENGTH}
-                multiline
-                numberOfLines={NOTES_MAX_LINES}
-                value={notes[workout.id] ?? ''}
-                onFocus={() => setFocusedInput(`${workout.id}-notes`)}
-                onBlur={() => setFocusedInput(null)}
-                onChangeText={(val) => updateNote(workout.id, val)}
-              />
-            </View>
-
-            {/* Set rows */}
-            {/* Titles line up with the columns below: set number · reps · weight · done */}
-            <View style={styles.setHeaderRow}>
-              <View style={styles.setHeaderSpacer} />
-              <Text style={[styles.setHeaderCell, styles.setHeaderCellHighlight]} numberOfLines={1}>REPS</Text>
-              <Text style={[styles.setHeaderCell, styles.setHeaderCellHighlight]} numberOfLines={1}>WEIGHT</Text>
-              <Text style={[styles.setHeaderCell, styles.setHeaderCellHighlight, styles.setHeaderDone]} numberOfLines={1} adjustsFontSizeToFit>DONE</Text>
-            </View>
-
-            {Array.from({ length: workout.sets }).map((_, index) => {
-              const done = completedSets[workout.id]?.[index];
-              return (
-                <View
-                  key={index}
-                  style={[styles.setRow, done && styles.setRowCompleted, currentSetKey === `${workout.id}-${index}` && styles.setRowCurrent]}
-                >
-                  <Text style={[styles.setLabel, done && styles.setLabelDone]}>{index + 1}</Text>
-
-                  <View style={[
-                    styles.inputWrap,
-                    focusedInput === `${workout.id}-${index}-reps` && styles.inputWrapFocused,
-                  ]}>
-                    <TextInput
-                      style={styles.input}
-                      placeholder={setPRs[workout.name]?.[index + 1] ? String(setPRs[workout.name][index + 1].reps) : 'Reps'}
-                      placeholderTextColor="#9A9A9E"
-                      keyboardType="numeric"
-                      {...numpadDoneProps}
-                      value={enteredReps[`${workout.id}-${index}`] ?? ''}
-                      onFocus={() => setFocusedInput(`${workout.id}-${index}-reps`)}
-                      onBlur={() => setFocusedInput(null)}
-                      onChangeText={(val) =>
-                        setEnteredReps(prev => ({ ...prev, [`${workout.id}-${index}`]: val }))
-                      }
-                    />
-                  </View>
-
-                  <View style={[
-                    styles.inputWrap,
-                    focusedInput === `${workout.id}-${index}-weight` && styles.inputWrapFocused,
-                  ]}>
-                    <TextInput
-                      style={styles.input}
-                      placeholder={setPRs[workout.name]?.[index + 1] ? `${setPRs[workout.name][index + 1].weight}${profileUnitMeasurement}` : profileUnitMeasurement}
-                      placeholderTextColor="#9A9A9E"
-                      keyboardType="numeric"
-                      {...numpadDoneProps}
-                      value={enteredWeight[`${workout.id}-${index}`] ?? ''}
-                      onFocus={() => setFocusedInput(`${workout.id}-${index}-weight`)}
-                      onBlur={() => setFocusedInput(null)}
-                      onChangeText={(val) =>
-                        setEnteredWeight(prev => ({ ...prev, [`${workout.id}-${index}`]: val }))
-                      }
-                    />
-                  </View>
-
-                  <TouchableOpacity
-                    style={styles.checkBtn}
-                    onPress={() => toggleSetCompletion(workout, index)}
-                  >
-                    <Ionicons
-                      name={done ? 'checkmark-circle' : 'checkmark-circle-outline'}
-                      size={28}
-                      color={done ? DONE_COLOR : MUTED}
-                    />
-                  </TouchableOpacity>
-                </View>
-              );
-            })}
-          </LinearGradient>
+          </View>
         ))}
 
-        {/* ── Finish button — end of the list ── */}
-        {/* Primary action — solid lime (Home's design) */}
-        <TouchableOpacity activeOpacity={0.8} onPress={toggleWorkoutComplete} style={styles.finishButtonWrap}>
-          <LinearGradient colors={FINISH_FILL} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.finishButton}>
-            <Ionicons name="checkmark-done-outline" size={20} color={color.onAccent} />
-            <Text style={styles.finishButtonText}>FINISH WORKOUT</Text>
-          </LinearGradient>
-        </TouchableOpacity>
+        <HomeButton variant="primary" icon="checkmark-done" iconSize={20} label="Finish Workout" onPress={toggleWorkoutComplete} />
       </ScrollView>
 
-      {/* ── Summary Modal ── */}
       {/* "Done" above the number pad (components/NumpadDone.js) */}
       <NumpadDoneBar />
 
@@ -726,6 +633,7 @@ export default function WorkoutModeScreen() {
         />
       )}
 
+      {/* ── Summary ── */}
       <Modal
         visible={showSummaryModal}
         animationType="slide"
@@ -820,98 +728,111 @@ export default function WorkoutModeScreen() {
   );
 }
 
-// ─── Palette — matches Home ──────────────────────────────────────────────────
-const ACCENT   = color.accent;               // lime — Home's accent (was amber '#F59E0B')
-const EXIT_COLOR = color.danger;                // red — discard workout
-const DONE_COLOR = '#16A34A';                // green — set done (Home's goal reached)
-const BG       = color.bg;                        // black page background
-const CARD     = color.surface;              // pills on the page
-const SURFACE2 = color.line;                 // progress track
-const BORDER   = color.line;                 // 1px edge
-const WHITE    = '#FFFFFF';
-const MUTED    = '#FFFFFF';                  // secondary text
-// Exercise cards — dark purple to match the page background (components/ScreenBackground.js),
-// dark input boxes (no white), white text.
-// Tried: grey '#3A3A3C' with white inputs; graphite slate '#1E293B' + cyan '#22D3EE';
-// midnight blue '#191970' + lime '#C6F135'; black; white
-// Same grey-black as the Workouts list cards (WorkoutsScreen: CARD '#22222E', SURFACE2 '#2C2C3C', BORDER '#42425A')
-const CARD_GRADIENT = [color.surface, color.surface]; // flat card (Home's design). Was ['#2C2A48', '#222036', '#19182A']; // dark grey with a midnight blue / purple tint. Tried: grey-blue ['#4B5D78', '#2C3A50', '#161D2A'], purple → black ['#3A2470', '#1A0F33', '#000000']
-// Tried: purple → blue → navy → black ['#3A2470', '#1E3A8A', '#0B1530', '#000000']; blue → navy → black ['#1E3A8A', '#0B1530', '#000000']; purple gradient ['#3A2470', '#24134A']; flat dark purple '#160A2B'
-const HEADER_COLOR = '#FFFFFF';              // exercise name + Sets / Reps text
-const CARD_INK    = '#FFFFFF';               // text on the card
-const CARD_ROW    = color.surfaceRaised;               // set rows / badges inside the card (was black tint 'rgba(0,0,0,0.30)')
-const CARD_INPUT  = color.bg;     // input boxes — dark (was white '#FFFFFF')
-const INPUT_INK   = '#FFFFFF';               // text typed in the input boxes
-const FINISH_FILL = [color.accent, color.accent]; // Finish Workout — primary lime
-const CARD_BORDER = color.line;               // row / badge / input edges (was faint purple 'rgba(167,139,250,0.22)')
+const PLACEHOLDER = '#9A9A9E';
+
+const NoteInput = memo(function NoteInput({ id, name, value, focused, on }) {
+  return (
+    <TextInput
+      style={[styles.input, styles.note, focused && styles.inputFocused]}
+      placeholder="Add a note"
+      placeholderTextColor={PLACEHOLDER}
+      accessibilityLabel={`Note for ${name}`}
+      maxLength={NOTES_MAX_LENGTH}
+      multiline
+      numberOfLines={NOTES_MAX_LINES}
+      value={value}
+      onFocus={() => on.focus(`${id}-notes`)}
+      onBlur={on.blur}
+      onChangeText={(text) => on.note(id, text)}
+    />
+  );
+});
+
+const SetRow = memo(function SetRow({ id, name, index, done, current, reps, weight, repsHint, weightHint, repsFocused, weightFocused, on }) {
+  const key = `${id}-${index}`;
+  const label = `${name}, set ${index + 1}`;
+  return (
+    <View style={[styles.set, current && styles.setCurrent, done && styles.setDone]}>
+      <Text style={[type.value, styles.setNumber]}>{index + 1}</Text>
+      <TextInput
+        style={[styles.input, styles.number, repsFocused && styles.inputFocused]}
+        placeholder={repsHint}
+        placeholderTextColor={PLACEHOLDER}
+        accessibilityLabel={`${label}, reps`}
+        keyboardType="numeric"
+        {...numpadDoneProps}
+        value={reps}
+        onFocus={() => on.focus(`${key}-reps`)}
+        onBlur={on.blur}
+        onChangeText={(val) => on.reps(key, val)}
+      />
+      <TextInput
+        style={[styles.input, styles.number, weightFocused && styles.inputFocused]}
+        placeholder={weightHint}
+        placeholderTextColor={PLACEHOLDER}
+        accessibilityLabel={`${label}, weight`}
+        keyboardType="numeric"
+        {...numpadDoneProps}
+        value={weight}
+        onFocus={() => on.focus(`${key}-weight`)}
+        onBlur={on.blur}
+        onChangeText={(val) => on.weight(key, val)}
+      />
+      <Pressable
+        style={({ pressed }) => [styles.tick, pressed && styles.pressed]}
+        onPress={() => on.toggle(id, index)}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: done }}
+        accessibilityLabel={`${label}, done`}
+      >
+        <Ionicons name={done ? 'checkmark-circle' : 'ellipse-outline'} size={30} color={color.text} />
+      </Pressable>
+    </View>
+  );
+});
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BG },
-  center:    { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: BG },
+  container: { flex: 1, backgroundColor: color.bg },
+  center: { justifyContent: 'center', alignItems: 'center' },
+  pressed: { opacity: 0.6 },
 
-  // Top bar
-  logo:   { marginTop: 60, marginBottom: 8 },
-  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, paddingTop: 0, paddingBottom: 16, gap: 10 },
-  topSide:      { flexDirection: 'row' },
-  hidden:       { display: 'none' },
-  exitPill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: CARD, borderWidth: 1, borderColor: EXIT_COLOR, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  exitText: { color: EXIT_COLOR, fontSize: 14, fontWeight: '800' },
-  timerPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  titleWrap:   { position: 'absolute', left: 0, right: 0, top: 0, bottom: 16, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 22, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.5, textAlign: 'center' },
+  // Header
+  header: { paddingHorizontal: space(4), paddingBottom: space(3), gap: space(2) },
+  topRow: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  logo: { position: 'absolute', left: 0, right: 0, marginBottom: 0 },
+  pill: { height: 38, flexDirection: 'row', alignItems: 'center', gap: space(1), paddingHorizontal: space(3), borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.10)' },
+  exitText: { ...type.button, color: color.danger },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
+  title: { ...type.display, fontSize: 28, lineHeight: 34, flex: 1 },
+  quiet: { backgroundColor: 'rgba(255,255,255,0.10)', borderColor: 'transparent' },
+  progress: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
+  track: { flex: 1, height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.14)' },
+  fill: { height: '100%', borderRadius: 3, backgroundColor: color.accent },
+  percent: { ...type.label, minWidth: 34, textAlign: 'right', fontVariant: ['tabular-nums'] },
 
-  // Progress
-  progressSection:  { paddingHorizontal: 18, marginBottom: 16 },
-  progressLabelRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  progressLabel:    { fontSize: 11, fontWeight: '700', color: WHITE, letterSpacing: 1 },
-  progressPct:      { fontSize: 11, fontWeight: '700', color: WHITE },
-  progressTrack:    { height: 4, backgroundColor: SURFACE2, borderRadius: 2, overflow: 'hidden' },
-  editPill:         { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-end', marginTop: 10, backgroundColor: CARD, borderWidth: 1, borderColor: BORDER, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
-  editPillText:     { color: CARD_INK, fontSize: 12, fontWeight: '700' },
-  progressFill:     { height: '100%', backgroundColor: ACCENT, borderRadius: 2 },
+  // Exercises
+  list: { flex: 1 },
+  content: { paddingHorizontal: space(4), gap: space(3) },
+  none: { textAlign: 'center', marginVertical: space(8) },
+  card: { padding: space(3), gap: space(3) },
 
-  // List
-  workoutList: { flex: 1 },
-  emptyText:   { color: WHITE, textAlign: 'center', marginTop: 40, fontSize: 15 },
+  // Sets — the column titles use the same widths as the rows
+  sets: { gap: space(2) },
+  columns: { flexDirection: 'row', gap: space(2), paddingLeft: space(2) + 1, paddingRight: 1 },
+  column: { ...type.label, flex: 1, textAlign: 'center', color: color.accent },
+  doneColumn: { flex: 0, width: 48 },
+  set: { flexDirection: 'row', alignItems: 'center', gap: space(2), paddingLeft: space(2), borderRadius: 14, borderWidth: 1, borderColor: 'transparent', backgroundColor: 'rgba(255,255,255,0.06)' },
+  setCurrent: { borderColor: color.accent },
+  setDone: { backgroundColor: color.done + '59', borderColor: color.done + 'B3' },
+  setNumber: { width: 20, textAlign: 'center' },
+  tick: { width: 48, height: 54, alignItems: 'center', justifyContent: 'center' },
 
-  // Exercise card
-  workoutCard:    { padding: 16, marginBottom: 12, overflow: 'hidden', borderRadius: 16, borderWidth: 1.5, borderColor: color.cardBorder }, // 1px card edge (was lime)
-  exerciseHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  workoutName:    { fontSize: 16, fontWeight: '800', color: HEADER_COLOR, flex: 1 },
-  repsBadge:      { backgroundColor: CARD_ROW, borderWidth: 1, borderColor: CARD_BORDER, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
-  repsBadgeText:  { color: HEADER_COLOR, fontSize: 12, fontWeight: '700' },
-  prRow:  { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 10 },
-  prText: { color: CARD_INK, fontSize: 12, fontWeight: '600' },
-
-  // Notes
-  notesLabel: { fontSize: 9, fontWeight: '700', color: CARD_INK, letterSpacing: 1, marginTop: 6, marginBottom: 6 },
-  notesWrap:  { flex: 0, marginBottom: 12 },
-  // 3 lines tall at most (lineHeight 20 × 3 + padding)
-  notesInput: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10, fontSize: 14, lineHeight: 20, maxHeight: 20 * NOTES_MAX_LINES + 20, color: INPUT_INK, fontWeight: '500', textAlignVertical: 'top' },
-
-  // Set header row
-  // Same widths as a set row (padding 10 + 1px border, gap 8, set number 20, inputs flex 1, tick 32)
-  setHeaderRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 11, gap: 8, marginBottom: 6 },
-  setHeaderSpacer: { width: 20 },
-  setHeaderDone: { flex: 0, width: 32 },
-  setHeaderCell: { flex: 1, fontSize: 9, fontWeight: '700', color: CARD_INK, letterSpacing: 1, textAlign: 'center' },
-  setHeaderCellHighlight: { color: CURRENT_SET_COLOR, fontSize: 11 }, // REPS / WEIGHT — lime, slightly larger
-
-  // Set rows
-  setRow:          { flexDirection: 'row', alignItems: 'center', backgroundColor: CARD_ROW, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10, marginBottom: 8, borderWidth: 1, borderColor: CARD_BORDER, gap: 8 },
-  setRowCurrent:   { borderColor: CURRENT_SET_COLOR }, // current set — lime edge
-  setRowCompleted: { backgroundColor: DONE_COLOR + '59', borderColor: DONE_COLOR + 'B3' }, // 35% fill, 70% edge (was 12% / 40%)
-  setLabel:        { fontSize: 14, fontWeight: '800', color: CARD_INK, width: 20, textAlign: 'center' },
-  setLabelDone:    { color: CARD_INK },
-  inputWrap:        { flex: 1, backgroundColor: CARD_INPUT, borderRadius: 8, borderWidth: 1, borderColor: CARD_BORDER },
-  inputWrapFocused: { borderColor: ACCENT }, // focus — lime edge
-  input:            { paddingHorizontal: 8, paddingVertical: 8, fontSize: 14, color: INPUT_INK, textAlign: 'center', fontWeight: '600' },
-  checkBtn: { padding: 2 },
-
-  // Finish
-  finishButtonWrap: { marginTop: 8, borderRadius: 999, overflow: 'hidden' },
-  finishButton:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, gap: 8 },
-  finishButtonText: { color: color.onAccent, fontSize: 14, fontWeight: '800', letterSpacing: 1.5 },
+  // Inputs
+  input: { borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', backgroundColor: 'rgba(0,0,0,0.40)', color: color.text },
+  inputFocused: { borderColor: color.accent },
+  number: { flex: 1, height: 42, paddingHorizontal: space(2), paddingVertical: 0, fontSize: 17, fontWeight: '700', textAlign: 'center' },
+  // NOTES_MAX_LINES tall at most (line height + padding)
+  note: { paddingHorizontal: space(3), paddingTop: 10, paddingBottom: 10, fontSize: 14, lineHeight: 20, fontWeight: '500', maxHeight: 20 * NOTES_MAX_LINES + 22, textAlignVertical: 'top' },
 
   // Modal — Add Food design (white bottom sheet), see components/modalTheme.js
   modalOverlay:   { ...ms.sheetOverlay },

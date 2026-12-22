@@ -1,30 +1,33 @@
-import React, { useState, useEffect } from 'react';
-import { APP_BG_GRADIENT } from '../components/ScreenBackground';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
-  StatusBar,
   ActivityIndicator,
   Alert,
+  FlatList,
   Modal,
+  Pressable,
+  StatusBar,
+  StyleSheet,
+  Text,
   TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+
 import { supabase } from '../lib/supabase';
-import { M, modalStyles as ms } from '../components/modalTheme';
 import useTabBarSpace from '../utils/useTabBarSpace';
-import { LinearGradient } from 'expo-linear-gradient';
-import { font } from '../utils/fonts';
-import { CardFill } from '../components/GlassCard';
-import { color, border } from '../components/homeDesign';
+import { IconButton, cardSurface } from '../components/home/Card';
+import { HomeButton, color, space, type } from '../components/homeDesign';
+import { M, modalStyles as ms } from '../components/modalTheme';
 import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
+import ProgressRing from '../components/ProgressRing';
+import ScreenBackground from '../components/ScreenBackground';
 import ScreenLogo from '../components/ScreenLogo';
 
 export default function RewardSystemScreen() {
+  const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace(); // room for the floating tab bar
 
   const navigation = useNavigation();
@@ -248,361 +251,227 @@ export default function RewardSystemScreen() {
     );
   };
 
-  // ── Render individual reward card ─────────────────────────────────────────
-  const renderReward = ({ item }) => {
-    const unlocked = currentXP >= item.xp_required;
-    const pct = Math.min((currentXP / item.xp_required) * 100, 100);
-
-    return (
-      <View style={[styles.card, item.redeemed && styles.cardRedeemed]}>
-        <CardFill />
-        <View style={styles.cardTopRow}>
-          {/* Icon */}
-          <View style={styles.iconCircle}>
-            <Ionicons name={item.redeemed ? 'checkmark' : unlocked ? 'gift' : 'lock-closed'} size={18} color={item.redeemed || unlocked ? READY_COLOR : WHITE} />
-          </View>
-
-          {/* Name + XP */}
-          <View style={styles.cardTitleRow}>
-            <Text style={styles.rewardName} numberOfLines={2}>{item.reward_name}</Text>
-            <View style={styles.xpRow}>
-              <Ionicons name="flash" size={12} color={XP_COLOR} />
-              <Text style={styles.xpText}>{item.xp_required.toLocaleString()} XP</Text>
-              {item.redeemed && <Text style={styles.redeemedText}> · Redeemed</Text>}
+  // Kept between renders, so typing in a pop-up doesn't redraw every reward
+  const list = useMemo(() => (
+    <FlatList
+      data={rewards}
+      keyExtractor={(item) => item.id.toString()}
+      renderItem={({ item }) => (
+        <RewardCard reward={item} currentXP={currentXP} onEdit={handleEditReward} onDelete={deleteReward} onRedeem={redeemReward} />
+      )}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + space(1), paddingBottom: space(8) + tabSpace }]}
+      showsVerticalScrollIndicator={false}
+      ListHeaderComponent={
+        <View style={styles.header}>
+          <ScreenLogo style={styles.logo} />
+          <View style={styles.titleRow}>
+            <Text style={styles.title} accessibilityRole="header">Your Rewards</Text>
+            <View style={styles.xp}>
+              <Ionicons name="flash" size={16} color={color.accent} />
+              <Text style={type.heading}>{currentXP.toLocaleString()} XP</Text>
             </View>
           </View>
-
-          {/* Edit / delete */}
-          <View style={styles.cardActions}>
-            <TouchableOpacity onPress={() => handleEditReward(item)} style={styles.iconBtn} hitSlop={6}>
-              <Ionicons name="create-outline" size={17} color={WHITE} />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => deleteReward(item)} style={styles.iconBtn} hitSlop={6}>
-              <Ionicons name="trash-outline" size={16} color={DANGER} />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* XP progress */}
-        {!item.redeemed && (
-          <>
-            <View style={styles.progressLabelRow}>
-              <Text style={styles.progressLabel}>
-                {Math.min(currentXP, item.xp_required).toLocaleString()} / {item.xp_required.toLocaleString()} XP
-              </Text>
-              <Text style={styles.progressLabel}>{Math.round(pct)}%</Text>
-            </View>
-            <View style={styles.progressTrack}>
-              <View style={[styles.progressFill, { width: `${pct}%`, backgroundColor: unlocked ? READY_COLOR : XP_COLOR }]} />
-            </View>
-          </>
-        )}
-
-        {/* Action */}
-        {item.redeemed ? null : (
-          <TouchableOpacity
-            style={[styles.redeemBtn, !unlocked && styles.redeemBtnLocked]}
-            onPress={() => redeemReward(item)}
-            disabled={!unlocked}
-            activeOpacity={0.8}
+          <Pressable
+            style={({ pressed }) => [styles.info, pressed && styles.pressed]}
+            onPress={() => setShowInfoModal(true)}
+            hitSlop={6}
+            accessibilityRole="button"
           >
-            <Ionicons name={unlocked ? 'gift' : 'lock-closed'} size={15} color={unlocked ? color.onAccent : WHITE} />
-            <Text style={[styles.redeemBtnText, unlocked && { color: color.onAccent }]}>
-              {unlocked ? 'REDEEM' : `${(item.xp_required - currentXP).toLocaleString()} XP TO GO`}
-            </Text>
-          </TouchableOpacity>
-        )}
-      </View>
-    );
-  };
-
-  if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={WHITE} />
-      </View>
-    );
-  }
+            <Ionicons name="information-circle-outline" size={18} color={color.text} />
+            <Text style={type.label}>Why have a Reward System?</Text>
+          </Pressable>
+          <HomeButton variant="primary" icon="add" iconSize={20} label="Create Reward" onPress={() => setShowCreateModal(true)} />
+        </View>
+      }
+      ListEmptyComponent={
+        <View style={[cardSurface, styles.empty]}>
+          <Ionicons name="gift" size={32} color={color.accent} />
+          <Text style={type.heading}>No rewards yet</Text>
+          <Text style={[type.body, styles.centred]}>Create your first reward to get motivated!</Text>
+        </View>
+      }
+    />
+  ), [rewards, currentXP, userId, insets.top, tabSpace]);
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
-      <LinearGradient colors={BG_GRADIENT} style={StyleSheet.absoluteFill} pointerEvents="none" />
+      <ScreenBackground />
 
-      {/* FitBounty logo */}
-      <ScreenLogo style={styles.logo} />
+      {loading ? <ActivityIndicator style={styles.loading} size="large" color={color.text} /> : list}
 
-      {/* ── Header ── */}
-      <View style={styles.header}>
-        <Text style={styles.title}>Your Rewards</Text>
+      <Popup visible={showInfoModal} title="Why have a Reward System?" onClose={() => setShowInfoModal(false)}>
+        <Text style={styles.infoBody}>
+          The brain’s reward system is a network of regions and pathways that drives how we feel pleasure, form habits, and motivate behavior.
+        </Text>
+        <Text style={styles.infoBody}>
+          It works by releasing chemicals (like dopamine) in response to rewarding activities, whether it’s eating, socializing, or achieving a goal. This evolved mechanism reinforces behaviors that are beneficial or enjoyable by making us feel good when we do them.
+        </Text>
+      </Popup>
 
-        {/* XP pill */}
-        <View style={styles.xpPill}>
-          <Ionicons name="flash" size={14} color={XP_COLOR} />
-          <Text style={styles.xpPillText}>{currentXP.toLocaleString()} XP</Text>
-        </View>
-      </View>
-
-      <TouchableOpacity style={styles.infoRow} activeOpacity={0.7} onPress={() => setShowInfoModal(true)}>
-        <Ionicons name="information-circle-outline" size={18} color={WHITE} />
-        <Text style={styles.infoText}>Why have a Reward System?</Text>
-      </TouchableOpacity>
-
-      {/* ── Create button ── */}
-      <View style={styles.createWrapper}>
-        <TouchableOpacity style={styles.fab} onPress={() => setShowCreateModal(true)} activeOpacity={0.85}>
-          <Ionicons name="add" size={20} color={color.onAccent} />
-          <Text style={styles.fabText}>CREATE REWARD</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* ── List ── */}
-      <FlatList
-        data={rewards}
-        renderItem={renderReward}
-        keyExtractor={(item) => item.id.toString()}
-        contentContainerStyle={[styles.listContent, { paddingBottom: 30 + tabSpace }]}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <View style={styles.emptyBox}>
-            <View style={[styles.iconCircle, styles.emptyIcon]}>
-              <Ionicons name="gift" size={26} color={XP_COLOR} />
-            </View>
-            <Text style={styles.emptyTitle}>No rewards yet</Text>
-            <Text style={styles.emptySubtitle}>Create your first reward to get motivated!</Text>
-          </View>
-        }
-      />
-
-      {/* ── Why have a Reward System? Modal ── */}
-      <Modal
-        visible={showInfoModal}
-        animationType="fade"
-        transparent
-        onRequestClose={() => setShowInfoModal(false)}
-      >
-        <View style={ms.overlay}>
-          <View style={ms.card}>
-            <View style={[ms.header, { marginBottom: 16 }]}>
-              <View style={ms.headerLeft}>
-                <Text style={ms.title}>Why have a Reward System?</Text>
-              </View>
-              <TouchableOpacity onPress={() => setShowInfoModal(false)} style={ms.closeBtn} hitSlop={10}>
-                <Ionicons name="close" size={20} color={M.INK} />
-              </TouchableOpacity>
-            </View>
-
-            <Text style={styles.infoBody}>
-              The brain’s reward system is a network of regions and pathways that drives how we feel pleasure, form habits, and motivate behavior.
-            </Text>
-            <Text style={[styles.infoBody, { marginBottom: 0 }]}>
-              It works by releasing chemicals (like dopamine) in response to rewarding activities, whether it’s eating, socializing, or achieving a goal. This evolved mechanism reinforces behaviors that are beneficial or enjoyable by making us feel good when we do them.
-            </Text>
-          </View>
-        </View>
-      </Modal>
-
-      {/* ── Create Reward Modal ── */}
-      <Modal
+      <RewardForm
         visible={showCreateModal}
-        animationType="fade"
-        transparent
-        onRequestClose={() => setShowCreateModal(false)}
-      >
-        <View style={ms.overlay}>
-          <View style={ms.card}>
-
-            <View style={[ms.header, { marginBottom: 16 }]}>
-              <View style={ms.headerLeft}>
-                <View style={ms.badge}>
-                  <Text style={ms.badgeText}>NEW REWARD</Text>
-                </View>
-                <Text style={ms.title}>Create Reward</Text>
-              </View>
-              <TouchableOpacity onPress={() => setShowCreateModal(false)} style={ms.closeBtn} hitSlop={10}>
-                <Ionicons name="close" size={20} color={M.INK} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.fieldWrapper}>
-              <Text style={ms.fieldLabel}>REWARD NAME</Text>
-              <TextInput
-                style={ms.textInput}
-                placeholder="e.g. New Shoes"
-                placeholderTextColor={M.PLACEHOLDER}
-                value={newRewardName}
-                onChangeText={setNewRewardName}
-              />
-            </View>
-
-            <View style={styles.fieldWrapper}>
-              <Text style={ms.fieldLabel}>XP REQUIRED</Text>
-              <TextInput
-                style={ms.textInput}
-                placeholder="e.g. 500"
-                placeholderTextColor={M.PLACEHOLDER}
-                keyboardType="number-pad" {...numpadDoneProps}
-                value={newRewardXP}
-                onChangeText={setNewRewardXP}
-              />
-            </View>
-
-            <TouchableOpacity
-              style={[ms.saveButton, { marginTop: 4 }, saving && ms.saveButtonDisabled]}
-              onPress={handleCreateReward}
-              disabled={saving}
-              activeOpacity={0.85}
-            >
-              {saving ? (
-                <ActivityIndicator color={M.WHITE} size="small" />
-              ) : (
-                <Text style={ms.saveButtonText}>Save Reward</Text>
-              )}
-            </TouchableOpacity>
-
-          </View>
-        </View>
-      <NumpadDoneBar />
-      </Modal>
-
-      {/* ── Edit Reward Modal ── */}
-      <Modal
+        badge="NEW REWARD"
+        title="Create Reward"
+        saveLabel="Save Reward"
+        name={newRewardName}
+        onChangeName={setNewRewardName}
+        xp={newRewardXP}
+        onChangeXP={setNewRewardXP}
+        saving={saving}
+        onSave={handleCreateReward}
+        onClose={() => setShowCreateModal(false)}
+      />
+      <RewardForm
         visible={showEditModal}
-        animationType="fade"
-        transparent
-        onRequestClose={() => setShowEditModal(false)}
-      >
-        <View style={ms.overlay}>
-          <View style={ms.card}>
-
-            <View style={[ms.header, { marginBottom: 16 }]}>
-              <View style={ms.headerLeft}>
-                <View style={ms.badge}>
-                  <Text style={ms.badgeText}>EDIT REWARD</Text>
-                </View>
-                <Text style={ms.title}>Edit Reward</Text>
-              </View>
-              <TouchableOpacity onPress={() => setShowEditModal(false)} style={ms.closeBtn} hitSlop={10}>
-                <Ionicons name="close" size={20} color={M.INK} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.fieldWrapper}>
-              <Text style={ms.fieldLabel}>REWARD NAME</Text>
-              <TextInput
-                style={ms.textInput}
-                placeholder="e.g. New Shoes"
-                placeholderTextColor={M.PLACEHOLDER}
-                value={editRewardName}
-                onChangeText={setEditRewardName}
-              />
-            </View>
-
-            <View style={styles.fieldWrapper}>
-              <Text style={ms.fieldLabel}>XP REQUIRED</Text>
-              <TextInput
-                style={ms.textInput}
-                placeholder="e.g. 500"
-                placeholderTextColor={M.PLACEHOLDER}
-                keyboardType="number-pad" {...numpadDoneProps}
-                value={editRewardXP}
-                onChangeText={setEditRewardXP}
-              />
-            </View>
-
-            <TouchableOpacity
-              style={[ms.saveButton, { marginTop: 4 }, savingEdit && ms.saveButtonDisabled]}
-              onPress={handleSaveEdit}
-              disabled={savingEdit}
-              activeOpacity={0.85}
-            >
-              {savingEdit ? (
-                <ActivityIndicator color={M.WHITE} size="small" />
-              ) : (
-                <Text style={ms.saveButtonText}>Update Reward</Text>
-              )}
-            </TouchableOpacity>
-
-          </View>
-        </View>
-      <NumpadDoneBar />
-      </Modal>
-
+        badge="EDIT REWARD"
+        title="Edit Reward"
+        saveLabel="Update Reward"
+        name={editRewardName}
+        onChangeName={setEditRewardName}
+        xp={editRewardXP}
+        onChangeXP={setEditRewardXP}
+        saving={savingEdit}
+        onSave={handleSaveEdit}
+        onClose={() => setShowEditModal(false)}
+      />
     </View>
   );
 }
 
-// ─── Palette — dark purple → black page, dark cards ──────────────────────────
-// Other versions tried: purple → blue ['#2E1065', '#0B1F4D'];
-// warm off-white '#FAF7F2' (with black header text)
-const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.js
-const BG          = color.bg;                  // shown while loading / behind the gradient
-const INK         = '#111111';                  // primary text
-const WHITE       = '#FFFFFF';
-const CARD_BG     = color.surface;                  // grey-black cards — same as the Workouts list (was '#1C1C1E')
-// Card blue tint removed — cards are plain grey-black. Was: ['rgba(37,99,235,0.30)', 'rgba(37,99,235,0.12)', 'rgba(37,99,235,0.04)']
-const BORDER      = color.lineStrong;   // edges of pills on the page
-const CARD_BORDER = color.line;                  // card edge — same as the Workouts list
-const CARD_ROW_BG = color.surfaceRaised;   // inner rows / track / small buttons inside dark cards
-const XP_COLOR    = color.accent;               // lime — same as the XP level ring on Home (was orange '#FF7722')
-const READY_COLOR = '#16A34A';                  // green — enough XP / redeemed (Home's goal reached)
-const DANGER      = color.danger;
-const ROW_BG      = 'transparent';           // pills on the page — 1px outline only   // pills on the page
+function RewardCard({ reward, currentXP, onEdit, onDelete, onRedeem }) {
+  const { reward_name: name, xp_required: cost, redeemed } = reward;
+  const unlocked = currentXP >= cost;
+  const ready = unlocked && !redeemed;
+  const progress = redeemed ? 1 : Math.min(currentXP / cost, 1);
+
+  return (
+    <View style={[cardSurface, styles.card, redeemed && styles.redeemed]}>
+      <View style={styles.cardRow}>
+        <View>
+          <ProgressRing
+            progress={progress}
+            color={redeemed || unlocked ? color.done : color.accent}
+            size={52}
+            stroke={5}
+            label={redeemed || unlocked ? undefined : `${Math.floor(progress * 100)}%`}
+            labelSize={13}
+            labelStyle={styles.percent}
+          />
+          {(redeemed || unlocked) && (
+            <View style={styles.ringIcon} pointerEvents="none">
+              <Ionicons name={redeemed ? 'checkmark' : 'gift'} size={20} color={color.text} />
+            </View>
+          )}
+        </View>
+
+        <View style={styles.cardText}>
+          <Text style={type.heading} numberOfLines={2}>{name}</Text>
+          <Text style={type.label}>
+            {redeemed
+              ? `${cost.toLocaleString()} XP · Redeemed`
+              : `${Math.min(currentXP, cost).toLocaleString()}/${cost.toLocaleString()} XP`}
+          </Text>
+          {!redeemed && !unlocked && <Text style={type.label}>{(cost - currentXP).toLocaleString()} XP to go</Text>}
+        </View>
+
+        <IconButton icon="create-outline" label={`Edit ${name}`} onPress={() => onEdit(reward)} />
+        <IconButton icon="trash-outline" label={`Delete ${name}`} tint={color.danger} onPress={() => onDelete(reward)} />
+      </View>
+
+      {ready && <HomeButton variant="primary" icon="gift" label="Redeem" accessibilityLabel={`Redeem ${name}`} onPress={() => onRedeem(reward)} />}
+    </View>
+  );
+}
+
+function Popup({ visible, badge, title, onClose, children }) {
+  return (
+    <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
+      <View style={ms.overlay}>
+        <View style={ms.card}>
+          <View style={[ms.header, styles.popupHeader]}>
+            <View style={ms.headerLeft}>
+              {badge && (
+                <View style={ms.badge}>
+                  <Text style={ms.badgeText}>{badge}</Text>
+                </View>
+              )}
+              <Text style={ms.title}>{title}</Text>
+            </View>
+            <TouchableOpacity onPress={onClose} style={ms.closeBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close">
+              <Ionicons name="close" size={20} color={M.INK} />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.popupBody}>{children}</View>
+        </View>
+      </View>
+      <NumpadDoneBar />
+    </Modal>
+  );
+}
+
+// Create and Edit share this form
+function RewardForm({ visible, badge, title, saveLabel, name, onChangeName, xp, onChangeXP, saving, onSave, onClose }) {
+  return (
+    <Popup visible={visible} badge={badge} title={title} onClose={onClose}>
+      <View>
+        <Text style={ms.fieldLabel}>REWARD NAME</Text>
+        <TextInput
+          style={ms.textInput}
+          placeholder="e.g. New Shoes"
+          placeholderTextColor={M.PLACEHOLDER}
+          value={name}
+          onChangeText={onChangeName}
+        />
+      </View>
+      <View>
+        <Text style={ms.fieldLabel}>XP REQUIRED</Text>
+        <TextInput
+          style={ms.textInput}
+          placeholder="e.g. 500"
+          placeholderTextColor={M.PLACEHOLDER}
+          keyboardType="number-pad"
+          {...numpadDoneProps}
+          value={xp}
+          onChangeText={onChangeXP}
+        />
+      </View>
+      <TouchableOpacity
+        style={[ms.saveButton, saving && ms.saveButtonDisabled]}
+        onPress={onSave}
+        disabled={saving}
+        activeOpacity={0.85}
+        accessibilityRole="button"
+      >
+        {saving ? <ActivityIndicator color={M.WHITE} size="small" /> : <Text style={ms.saveButtonText}>{saveLabel}</Text>}
+      </TouchableOpacity>
+    </Popup>
+  );
+}
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BG },
-  center:    { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: BG },
+  container: { flex: 1, backgroundColor: color.bg },
+  loading: { flex: 1 },
+  content: { paddingHorizontal: space(4), gap: space(3) },
+  pressed: { opacity: 0.6 },
+  centred: { textAlign: 'center' },
 
-  // Header
-  logo:   { marginTop: 64 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 12 },
-  title:  { fontSize: 28, ...font('800'), color: WHITE, letterSpacing: -0.5 },
+  header: { gap: space(3) },
+  logo: { marginBottom: 0 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3) },
+  title: { ...type.display, fontSize: 28, lineHeight: 34, flexShrink: 1 },
+  xp: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
+  info: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: space(2), minHeight: 32 },
+  empty: { alignItems: 'center', gap: space(2), paddingVertical: space(8) },
 
-  xpPill:     { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: ROW_BG, borderWidth: 1, borderColor: BORDER, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
-  xpPillText: { color: WHITE, fontSize: 15, ...font('800') },
+  card: { gap: space(4) },
+  redeemed: { opacity: 0.6 },
+  cardRow: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
+  cardText: { flex: 1, gap: 2, marginLeft: space(1) },
+  percent: { fontWeight: '700' },
+  ringIcon: { position: 'absolute', width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
 
-  infoRow:  { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginHorizontal: 20, marginBottom: 18, backgroundColor: ROW_BG, borderWidth: 1, borderColor: BORDER, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 7 },
-  infoText: { color: WHITE, fontSize: 13, ...font('600') },
-  infoBody: { color: INK, fontSize: 15, lineHeight: 22, ...font('400'), marginBottom: 12 },
-
-  listContent: { paddingHorizontal: 20 },
-
-  // Reward card
-  card:         { backgroundColor: CARD_BG, borderRadius: 16, borderWidth: 1.5, borderColor: color.cardBorder, padding: 16, marginBottom: 12, overflow: 'hidden' },
-  cardRedeemed: { opacity: 0.6 },
-
-  cardTopRow:   { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
-  iconCircle:   { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surfaceRaised, borderWidth: border.width, borderColor: color.line },
-  cardTitleRow: { flex: 1, gap: 3 },
-  rewardName:   { fontSize: 17, ...font('700'), color: WHITE },
-  xpRow:        { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  xpText:       { fontSize: 13, color: WHITE, ...font('600') },
-  redeemedText: { fontSize: 13, color: READY_COLOR, ...font('700') },
-
-  cardActions: { flexDirection: 'row', gap: 8 },
-  iconBtn:     { width: 34, height: 34, borderRadius: 999, backgroundColor: CARD_ROW_BG, borderWidth: 1, borderColor: CARD_BORDER, alignItems: 'center', justifyContent: 'center' },
-
-  // Progress
-  progressLabelRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  progressLabel:    { fontSize: 12, color: WHITE, ...font('600') },
-  progressTrack:    { height: 6, backgroundColor: CARD_ROW_BG, borderRadius: 3, marginBottom: 14, overflow: 'hidden' },
-  progressFill:     { height: '100%', borderRadius: 3 },
-
-  // Redeem
-  redeemBtn:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: color.accent, paddingVertical: 12, borderRadius: 999, gap: 8 },
-  redeemBtnLocked: { backgroundColor: 'transparent', borderWidth: border.width, borderColor: color.lineStrong },
-  redeemBtnText:   { color: WHITE, fontSize: 12, ...font('800'), letterSpacing: 1.2 },
-
-  // Empty state
-  emptyBox:      { alignItems: 'center', paddingTop: 60, gap: 10 },
-  emptyIcon:     { width: 60, height: 60, borderRadius: 30, marginBottom: 4 },
-  emptyTitle:    { fontSize: 18, ...font('700'), color: WHITE },
-  emptySubtitle: { fontSize: 14, color: WHITE, ...font('400'), textAlign: 'center' },
-
-  // Create button
-  createWrapper: { paddingHorizontal: 20, marginBottom: 18 },
-  fab:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: color.accent, borderRadius: 999, paddingVertical: 16, gap: 8 },
-  fabText:    { color: color.onAccent, fontSize: 13, ...font('800'), letterSpacing: 1.5 },
-
-  fieldWrapper: { marginBottom: 16 },
+  popupHeader: { marginBottom: space(4) },
+  popupBody: { gap: space(4) },
+  infoBody: { ...type.body, color: M.INK, lineHeight: 22 },
 });

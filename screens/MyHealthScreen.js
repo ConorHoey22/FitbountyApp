@@ -1,15 +1,14 @@
 import React from 'react';
-import { APP_BG_GRADIENT } from '../components/ScreenBackground';
-import { View, Text, StyleSheet, ScrollView, StatusBar } from 'react-native';
+import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
-import AuthBackground from '../components/AuthBackground';
-import GlassCard from '../components/GlassCard';
 import ProgressRing from '../components/ProgressRing';
-import { font } from '../utils/fonts';
-import { color, border } from '../components/homeDesign';
-import useTabBarSpace from '../utils/useTabBarSpace';
+import ScreenBackground from '../components/ScreenBackground';
 import ScreenLogo from '../components/ScreenLogo';
+import { cardSurface, progressOf } from '../components/home/Card';
+import { color, space, type } from '../components/homeDesign';
+import useTabBarSpace from '../utils/useTabBarSpace';
 
 // My Health — dashboard for health metrics (HRV, resting heart rate, recovery,
 // sleep, water intake, VO₂ max).
@@ -28,96 +27,96 @@ const health = {
   waterGoal: 2.5,      // litres
 };
 
-const METRICS = [
-  { key: 'hrv',              label: 'HRV',          icon: 'pulse',       unit: 'ms',        color: '#8B5CF6' },
-  { key: 'restingHeartRate', label: 'Resting HR',   icon: 'heart',       unit: 'bpm',       color: '#F43F5E' },
-  { key: 'sleepHours',       label: 'Sleep',        icon: 'moon',        unit: 'hrs',       color: '#818CF8', goalKey: 'sleepGoal' },
-  { key: 'vo2Max',           label: 'VO₂ Max',      icon: 'speedometer', unit: 'ml/kg/min', color: '#F59E0B' },
-  { key: 'waterLitres',      label: 'Water Intake', icon: 'water',       unit: 'L',         color: '#06B6D4', goalKey: 'waterGoal' },
+// Metrics with a daily goal — shown as rings
+const GOALS = [
+  { key: 'sleepHours',  goalKey: 'sleepGoal', label: 'Sleep',        icon: 'moon',  unit: 'hrs', color: '#818CF8' },
+  { key: 'waterLitres', goalKey: 'waterGoal', label: 'Water Intake', icon: 'water', unit: 'L',   color: '#06B6D4' },
+];
+
+// Latest readings — just a number
+const READINGS = [
+  { key: 'hrv',              label: 'HRV',        icon: 'pulse',       unit: 'ms',        color: '#8B5CF6' },
+  { key: 'restingHeartRate', label: 'Resting HR', icon: 'heart',       unit: 'bpm',       color: '#F43F5E' },
+  { key: 'vo2Max',           label: 'VO₂ Max',    icon: 'speedometer', unit: 'ml/kg/min', color: '#F59E0B' },
 ];
 
 const hasValue = (v) => v !== null && v !== undefined;
+const show = (v) => (hasValue(v) ? String(v) : '—');
+
+const recoveryCaption = (recovery) => {
+  if (!hasValue(recovery)) return 'No data yet';
+  if (recovery >= 67) return 'Ready to train hard';
+  return recovery >= 34 ? 'Train moderately' : 'Prioritise rest';
+};
+
+const spoken = (label, value, unit) => `${label}, ${hasValue(value) ? `${value} ${unit}` : 'no data yet'}`;
 
 export default function MyHealthScreen() {
+  const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace(); // room for the floating tab bar
-
-  const recovery = health.recovery;
+  const { recovery } = health;
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
-      <AuthBackground colors={BG_GRADIENT} />
+      <ScreenBackground />
 
       <ScrollView
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: 40 + tabSpace }]}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + space(1), paddingBottom: space(8) + tabSpace }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* FitBounty logo */}
-        <ScreenLogo />
+        <ScreenLogo style={styles.logo} />
 
-        {/* Header */}
         <View style={styles.header}>
-
-          <Text style={styles.title}>Your Health</Text>
-          <Text style={styles.subtitle}>Recovery, heart, sleep and hydration at a glance.</Text>
+          <Text style={styles.title} accessibilityRole="header">Your Health</Text>
+          <Text style={type.body}>Recovery, heart, sleep and hydration at a glance.</Text>
         </View>
 
-        {/* Recovery */}
-        <GlassCard style={styles.card}>
-          <View style={styles.recoveryRow}>
-            <View style={styles.recoveryInfo}>
-              <View style={styles.cardHeader}>
-                <View style={styles.iconCircle}>
-                  <Ionicons name="battery-charging" size={18} color={RECOVERY_COLOR} />
-                </View>
-                <Text style={styles.cardTitle}>Recovery</Text>
-              </View>
-              <Text style={styles.recoveryCaption}>
-                {hasValue(recovery)
-                  ? recovery >= 67 ? 'Ready to train hard' : recovery >= 34 ? 'Train moderately' : 'Prioritise rest'
-                  : 'No data yet'}
-              </Text>
-            </View>
-
-            <ProgressRing
-              progress={hasValue(recovery) ? recovery / 100 : 0}
-              color={RECOVERY_COLOR}
-              size={96}
-              stroke={8}
-              trackAlpha="59"
-              label={hasValue(recovery) ? `${recovery}%` : '—'}
-            />
+        <View style={[cardSurface, styles.recovery]} accessible accessibilityLabel={spoken('Recovery', recovery, '%')}>
+          <View style={styles.recoveryText}>
+            <MetricLabel icon="battery-charging" tint={color.done} label="Recovery" textStyle={type.title} />
+            <Text style={type.body}>{recoveryCaption(recovery)}</Text>
           </View>
-        </GlassCard>
-
-        {/* Metric tiles */}
-        <View style={styles.grid}>
-          {METRICS.map((m) => {
-            const value = health[m.key];
-            const goal = m.goalKey ? health[m.goalKey] : null;
-
-            return (
-              <GlassCard key={m.key} style={styles.tile}>
-                <View style={styles.iconCircle}>
-                  <Ionicons name={m.icon} size={18} color={m.color} />
-                </View>
-
-                <Text style={styles.tileLabel}>{m.label}</Text>
-
-                <View style={styles.valueRow}>
-                  <Text style={styles.tileValue}>{hasValue(value) ? value : '—'}</Text>
-                  <Text style={styles.tileUnit}>{m.unit}</Text>
-                </View>
-
-                <Text style={styles.tileCaption}>
-                  {hasValue(value) ? (goal ? `Goal ${goal} ${m.unit}` : 'Latest reading') : 'No data yet'}
-                </Text>
-              </GlassCard>
-            );
-          })}
+          <ProgressRing
+            progress={progressOf(recovery, 100)}
+            color={color.done}
+            size={104}
+            stroke={9}
+            trackAlpha="59"
+            label={hasValue(recovery) ? `${recovery}%` : '—'}
+            labelStyle={styles.ringNumber}
+          />
         </View>
 
-        <Text style={styles.footnote}>
+        <View style={styles.row}>
+          {GOALS.map((m) => (
+            <View key={m.key} style={[cardSurface, styles.tile, styles.goal]} accessible accessibilityLabel={`${spoken(m.label, health[m.key], m.unit)}, goal ${health[m.goalKey]} ${m.unit}`}>
+              <MetricLabel icon={m.icon} tint={m.color} label={m.label} />
+              <ProgressRing
+                progress={progressOf(health[m.key], health[m.goalKey])}
+                color={m.color}
+                size={88}
+                stroke={8}
+                label={show(health[m.key])}
+                labelStyle={styles.ringNumber}
+              />
+              <Text style={type.label}>Goal {health[m.goalKey]} {m.unit}</Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.row}>
+          {READINGS.map((m) => (
+            <View key={m.key} style={[cardSurface, styles.tile, styles.reading]} accessible accessibilityLabel={spoken(m.label, health[m.key], m.unit)}>
+              <Ionicons name={m.icon} size={20} color={m.color} />
+              <Text style={type.label} numberOfLines={1} adjustsFontSizeToFit>{m.label}</Text>
+              <Text style={styles.number} numberOfLines={1} adjustsFontSizeToFit>{show(health[m.key])}</Text>
+              <Text style={styles.small} numberOfLines={1}>{m.unit}</Text>
+            </View>
+          ))}
+        </View>
+
+        <Text style={[styles.small, styles.footnote]}>
           Health data will appear here once a data source is connected.
         </Text>
       </ScrollView>
@@ -125,135 +124,31 @@ export default function MyHealthScreen() {
   );
 }
 
-// ─── Palette — matches Home ──────────────────────────────────────────────────
-const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.js
-const TEXT = '#FFFFFF';
-const WHITE = '#FFFFFF';
-const MUTED = '#FFFFFF';
-const RECOVERY_COLOR = color.done; // green
+const MetricLabel = ({ icon, tint, label, textStyle = type.label }) => (
+  <View style={styles.metricLabel}>
+    <Ionicons name={icon} size={18} color={tint} />
+    <Text style={[textStyle, styles.shrink]} numberOfLines={1}>{label}</Text>
+  </View>
+);
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: color.bg,
-  },
-  scrollContent: {
-    paddingTop: 64,
-    paddingHorizontal: 20,
-  },
+  container: { flex: 1, backgroundColor: color.bg },
+  content: { paddingHorizontal: space(4), gap: space(3) },
+  logo: { marginBottom: 0 },
+  header: { gap: space(1), marginBottom: space(1) },
+  title: { ...type.display, fontSize: 28, lineHeight: 34 },
 
-  // Header
-  header: {
-    marginBottom: 20,
-  },
-  eyebrow: {
-    color: MUTED,
-    fontSize: 11,
-    ...font('700'),
-    letterSpacing: 2,
-    marginBottom: 4,
-  },
-  title: {
-    color: TEXT,
-    fontSize: 28,
-    ...font('800'),
-    letterSpacing: -0.5,
-  },
-  subtitle: {
-    color: MUTED,
-    fontSize: 14,
-    ...font('400'),
-    marginTop: 4,
-  },
+  recovery: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
+  recoveryText: { flex: 1, gap: space(2) },
+  metricLabel: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
+  shrink: { flexShrink: 1 },
+  ringNumber: { fontWeight: '800' },
 
-  // Recovery card
-  card: {
-    padding: 16,
-    marginBottom: 14,
-  },
-  recoveryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  recoveryInfo: {
-    flex: 1,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 10,
-  },
-  cardTitle: {
-    color: TEXT,
-    fontSize: 18,
-    ...font('700'),
-  },
-  recoveryCaption: {
-    color: MUTED,
-    fontSize: 14,
-    ...font('500'),
-  },
-
-  // Tiles
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  tile: {
-    width: '48%',
-    padding: 14,
-    marginBottom: 14,
-    gap: 6,
-  },
-  // Neutral circle + 1px border (Home's design) — colour only on the icon
-  iconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: color.surfaceRaised,
-    borderWidth: border.width,
-    borderColor: color.line,
-  },
-  tileLabel: {
-    color: MUTED,
-    fontSize: 13,
-    ...font('600'),
-    marginTop: 4,
-  },
-  valueRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 4,
-  },
-  tileValue: {
-    color: TEXT,
-    fontSize: 26,
-    ...font('800'),
-    letterSpacing: -0.5,
-  },
-  tileUnit: {
-    color: MUTED,
-    fontSize: 12,
-    ...font('600'),
-    flexShrink: 1,
-  },
-  tileCaption: {
-    color: MUTED,
-    fontSize: 12,
-    ...font('400'),
-  },
-
-  footnote: {
-    color: MUTED,
-    fontSize: 12,
-    ...font('400'),
-    textAlign: 'center',
-    marginTop: 6,
-  },
+  row: { flexDirection: 'row', gap: space(3) },
+  tile: { flex: 1 },
+  goal: { alignItems: 'center', gap: space(3) },
+  reading: { paddingHorizontal: space(3), gap: space(1) },
+  number: { ...type.display, fontSize: 26, lineHeight: 32, fontVariant: ['tabular-nums'] },
+  small: { ...type.label, fontSize: 12 },
+  footnote: { textAlign: 'center', marginTop: space(1) },
 });

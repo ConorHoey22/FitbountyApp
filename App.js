@@ -2,6 +2,11 @@ import 'react-native-gesture-handler';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, StatusBar, AppState } from 'react-native';
 import { syncPendingWorkouts } from './utils/offlineWorkouts';
+import { startHealthBackgroundSync } from './utils/healthSync';
+
+// Apple Health background updates — started as soon as the app's code loads, including
+// when iOS wakes FitBounty in the background because Health got new steps / food
+startHealthBackgroundSync().catch((err) => console.error('Apple Health listener failed:', err.message));
 import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 
 import { createNativeStackNavigator } from '@react-navigation/native-stack';

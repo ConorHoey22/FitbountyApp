@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Modal, StyleSheet, View, Text, Pressable, TextInput, TouchableOpacity, Keyboard, Platform } from "react-native";
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getLocalDateKey } from '../utils/dailyMacros';
+import { getLocalDateKey, setTodayMacrosTotals } from '../utils/dailyMacros';
 import { numpadDoneProps, NumpadDoneBar } from './NumpadDone';
 
 
@@ -44,6 +44,29 @@ const AddMacrosModal = ({
 
   const [saving, setSaving] = useState(false);
 
+  // 'add' = add on top of today's totals · 'set' = override today's totals
+  const [mode, setMode] = useState('add');
+  const switchMode = (next) => {
+    setMode(next);
+    if (next === 'set') {
+      // Start from today's current totals, so only the ones changed are changed
+      setCaloriesInputValue(String(caloriesConsumed || 0));
+      setProteinInputValue(String(proteinConsumed || 0));
+      setCarbsInputValue(String(carbohydratesConsumed || 0));
+      setFatsInputValue(String(fatsConsumed || 0));
+    } else {
+      setCaloriesInputValue('');
+      setProteinInputValue('');
+      setCarbsInputValue('');
+      setFatsInputValue('');
+    }
+  };
+
+  // Always open on "Add"
+  useEffect(() => {
+    if (visible) switchMode('add');
+  }, [visible]);
+
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
@@ -76,15 +99,16 @@ const AddMacrosModal = ({
     const carbs = parseInt(carbsInputValue) || 0;
     const fats = parseInt(fatsInputValue) || 0;
 
-    const newCalories = caloriesConsumed + cals;
-    const newProtein = proteinConsumed + protein;
-    const newCarbs = carbohydratesConsumed + carbs;
-    const newFats = fatsConsumed + fats;
+    const isSet = mode === 'set';
+    // Set total: the numbers entered ARE today's totals (empty = 0). Add: added on top.
+    const newCalories = isSet ? cals : caloriesConsumed + cals;
+    const newProtein = isSet ? protein : proteinConsumed + protein;
+    const newCarbs = isSet ? carbs : carbohydratesConsumed + carbs;
+    const newFats = isSet ? fats : fatsConsumed + fats;
 
     try {
       setSaving(true);
 
-      // ADD to existing totals, stored locally only — no Supabase write
       const todayMacros = {
         calories: newCalories,
         protein: newProtein,
@@ -92,11 +116,16 @@ const AddMacrosModal = ({
         fats: newFats,
       };
 
-
-      await AsyncStorage.multiSet([
-          ['todayMacros', JSON.stringify(todayMacros)],
-          ['todayMacrosDate', getLocalDateKey()],
-      ]);
+      if (isSet) {
+        // Override — also marks today's Apple Health food as already counted (utils/dailyMacros.js)
+        await setTodayMacrosTotals(todayMacros);
+      } else {
+        // ADD to existing totals, stored locally only — no Supabase write
+        await AsyncStorage.multiSet([
+            ['todayMacros', JSON.stringify(todayMacros)],
+            ['todayMacrosDate', getLocalDateKey()],
+        ]);
+      }
 
       // Update local state (passed down from Home.js)
       setCaloriesConsumed(newCalories);
@@ -136,15 +165,35 @@ const AddMacrosModal = ({
                           <View style={styles.badge}>
                             <Text style={styles.badgeText}>NUTRITION</Text>
                           </View>
-                          <Text style={styles.title}>Add Food</Text>
+                          <Text style={styles.title}>{mode === 'set' ? 'Set Totals' : 'Add Food'}</Text>
                         </View>
                         <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={10}>
                             <Ionicons name="close" size={20} color={INK} />
                         </Pressable>
                     </View>
 
+                    {/* Add on top / Set (override) today's totals */}
+                    <View style={styles.modeToggle}>
+                      {[
+                        { key: 'add', label: 'Add Food' },
+                        { key: 'set', label: 'Set Totals' },
+                      ].map((m) => (
+                        <Pressable
+                          key={m.key}
+                          onPress={() => switchMode(m.key)}
+                          style={[styles.modeButton, mode === m.key && styles.modeButtonActive]}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: mode === m.key }}
+                        >
+                          <Text style={[styles.modeText, mode === m.key && styles.modeTextActive]}>{m.label}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+
                     <Text style={styles.subtitle}>
-                      Added on top of today's totals · Nutrition tracker integrations coming soon
+                      {mode === 'set'
+                        ? "Replaces today's totals with these numbers · Food already in Apple Health counts as included"
+                        : "Added on top of today's totals · Nutrition tracker integrations coming soon"}
                     </Text>
 
                     {/* Today so far */}
@@ -181,7 +230,7 @@ const AddMacrosModal = ({
                       activeOpacity={0.85}
                       disabled={saving}
                     >
-                        <Text style={styles.saveButtonText}>{saving ? 'Saving…' : 'Save Progress'}</Text>
+                        <Text style={styles.saveButtonText}>{saving ? 'Saving…' : mode === 'set' ? 'Save Totals' : 'Save Progress'}</Text>
                         {!saving && <Ionicons name="checkmark-outline" size={18} color={WHITE} />}
                     </TouchableOpacity>
                 </View>
@@ -289,6 +338,31 @@ const styles = StyleSheet.create({
       justifyContent: 'center',
       alignItems: 'center',
       marginTop: 4,
+  },
+  // Add / Set toggle
+  modeToggle: {
+      flexDirection: 'row',
+      backgroundColor: SURFACE,
+      borderRadius: 999,
+      padding: 4,
+      marginBottom: 12,
+  },
+  modeButton: {
+      flex: 1,
+      paddingVertical: 8,
+      borderRadius: 999,
+      alignItems: 'center',
+  },
+  modeButtonActive: {
+      backgroundColor: INK,
+  },
+  modeText: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: INK,
+  },
+  modeTextActive: {
+      color: WHITE,
   },
   subtitle: {
       fontSize: 12,

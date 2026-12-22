@@ -3,16 +3,21 @@ eas build --platform ios --profile production
 
 
 eas build --platform ios --profile preview
+
+eas update --branch preview --message "what changed" 
+
+NEw command 
+
+
+
+
 ----
 CHECK Notes App - For Priority and organsied 
 ------
 
-Currently Working on  -  Daily Login Screen , First Screen u see should be daily . Too much on home 
-
-
-remove Glass Buttons effect 
-
-
+Currently Working on   - Done buttons are all over the plave and not visisble
+My fitness pal and steps only set up for APPLE HEALTH NEED TO TEST Android
+-- Bug possible rounding issue with nutrition
 
 ANimations - KInda like Duolingo , SOUNDS x - THis can be done with figma and Rive.app 
 

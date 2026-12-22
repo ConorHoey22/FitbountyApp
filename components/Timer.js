@@ -59,7 +59,7 @@ const Timer = ({ startedAt, pausedAt = null, pausedMs = 0, onStart, onPause, onR
 
 export default Timer;
 
-const ACCENT = '#228B22';
+const ACCENT = '#C6F135'; // lime
 const WHITE = '#FFFFFF';
 const LIME = '#C6F135';       // Start button — same lime as Workout Mode's borders
 const START_TEXT = '#000000'; // dark text so it reads on lime
@@ -68,18 +68,14 @@ const styles = StyleSheet.create({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'flex-start',
     gap: 6,
-    backgroundColor: 'rgba(44,44,47,0.55)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    height: 38,
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    borderRadius: 19,
+    paddingHorizontal: 12,
   },
   startPill: {
     backgroundColor: LIME,
-    borderColor: LIME,
   },
   startText: {
     color: START_TEXT,

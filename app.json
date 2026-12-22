@@ -5,7 +5,8 @@
     "version": "1.0.1",
     "orientation": "portrait",
     "updates": {
-      "fallbackToCacheTimeout": 0
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/0d836de9-1778-4836-bbd7-74950b6c1db9"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -36,7 +37,18 @@
           "imageWidth": 400,
           "resizeMode": "contain"
         }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "FitBounty reads your steps (including from your Apple Watch) and the calories, protein, carbs and fat you log in apps like MyFitnessPal, to fill in your Today's Plan and Nutrition Plan.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": true
+        }
       ]
-    ]
+    ],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    }
   }
 }

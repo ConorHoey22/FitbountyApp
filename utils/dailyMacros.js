@@ -1,8 +1,10 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getTodayNutritionFromHealth } from './appleHealth';
 
 const MACROS_KEY = 'todayMacros';
 const MACROS_DATE_KEY = 'todayMacrosDate';
+const HEALTH_ADDED_KEY = 'todayHealthMacrosAdded'; // { date, macros } — Health amounts already added today
 
 export const getLocalDateKey = (date = new Date()) => {
   const year = date.getFullYear();
@@ -12,12 +14,25 @@ export const getLocalDateKey = (date = new Date()) => {
   return `${year}-${month}-${day}`;
 };
 
+// Several places can ask at the same moment, so a check already running is shared —
+// both then show the same totals.
+let macrosCheck = null;
 export const checkAndResetDailyMacros = async ({
   setCaloriesConsumed,
   setProteinConsumed,
   setCarbohydratesConsumed,
   setFatsConsumed,
 }) => {
+  if (!macrosCheck) macrosCheck = loadTodayMacros().finally(() => { macrosCheck = null; });
+  const macros = await macrosCheck;
+
+  setCaloriesConsumed(Number(macros.calories) || 0);
+  setProteinConsumed(Number(macros.protein) || 0);
+  setCarbohydratesConsumed(Number(macros.carbohydrates) || 0);
+  setFatsConsumed(Number(macros.fats) || 0);
+};
+
+const loadTodayMacros = async () => {
   const today = getLocalDateKey();
 
   const [savedDate, savedMacros] = await Promise.all([
@@ -25,8 +40,10 @@ export const checkAndResetDailyMacros = async ({
     AsyncStorage.getItem(MACROS_KEY),
   ]);
 
+  let macros;
   if (savedDate !== today) {
-    const emptyMacros = {
+    // New day — start from 0 (Apple Health food, if any, is added below)
+    macros = {
       calories: 0,
       protein: 0,
       carbohydrates: 0,
@@ -34,22 +51,68 @@ export const checkAndResetDailyMacros = async ({
     };
 
     await AsyncStorage.multiSet([
-      [MACROS_KEY, JSON.stringify(emptyMacros)],
+      [MACROS_KEY, JSON.stringify(macros)],
       [MACROS_DATE_KEY, today],
     ]);
-
-    setCaloriesConsumed(0);
-    setProteinConsumed(0);
-    setCarbohydratesConsumed(0);
-    setFatsConsumed(0);
-
-    return;
+  } else {
+    macros = savedMacros ? JSON.parse(savedMacros) : {};
   }
 
-  const macros = savedMacros ? JSON.parse(savedMacros) : {};
+  // Apple Health (e.g. food logged in MyFitnessPal) is ADDED on top of FitBounty's
+  // total — FitBounty's total stays the master. Only what's new in Health since the last
+  // check is added (HEALTH_ADDED_KEY remembers how much has already gone in today), so
+  // nothing is counted twice. If something is deleted in MyFitnessPal, it comes off again.
+  try {
+    const health = await getTodayNutritionFromHealth();
+    if (health) {
+      const savedAdded = JSON.parse((await AsyncStorage.getItem(HEALTH_ADDED_KEY)) || 'null');
+      const added = savedAdded?.date === today ? savedAdded.macros : {};
+      let changed = false;
+      for (const key of ['calories', 'protein', 'carbohydrates', 'fats']) {
+        const delta = (health[key] || 0) - (Number(added[key]) || 0);
+        if (delta !== 0) {
+          macros[key] = Math.max(0, (Number(macros[key]) || 0) + delta);
+          added[key] = health[key] || 0;
+          changed = true;
+        }
+      }
+      if (changed) {
+        await AsyncStorage.multiSet([
+          [MACROS_KEY, JSON.stringify(macros)],
+          [HEALTH_ADDED_KEY, JSON.stringify({ date: today, macros: added })],
+        ]);
+      }
+    }
+  } catch (err) {
+    console.error('Apple Health nutrition sync failed:', err.message);
+  }
 
-  setCaloriesConsumed(Number(macros.calories) || 0);
-  setProteinConsumed(Number(macros.protein) || 0);
-  setCarbohydratesConsumed(Number(macros.carbohydrates) || 0);
-  setFatsConsumed(Number(macros.fats) || 0);
+  return macros;
+};
+
+// Override today's totals (Add Food → "Set total"). Whatever is in Apple Health right now
+// (e.g. MyFitnessPal) is marked as already counted, so only food logged in Health AFTER
+// this is added on top — the totals stay exactly what was entered.
+export const setTodayMacrosTotals = async (totals) => {
+  const today = getLocalDateKey();
+  const macros = {
+    calories: Math.max(0, Number(totals.calories) || 0),
+    protein: Math.max(0, Number(totals.protein) || 0),
+    carbohydrates: Math.max(0, Number(totals.carbohydrates) || 0),
+    fats: Math.max(0, Number(totals.fats) || 0),
+  };
+
+  const entries = [
+    [MACROS_KEY, JSON.stringify(macros)],
+    [MACROS_DATE_KEY, today],
+  ];
+  try {
+    const health = await getTodayNutritionFromHealth();
+    if (health) entries.push([HEALTH_ADDED_KEY, JSON.stringify({ date: today, macros: health })]);
+  } catch (err) {
+    console.error('Apple Health read failed while setting totals:', err.message);
+  }
+
+  await AsyncStorage.multiSet(entries);
+  return macros;
 };

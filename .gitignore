@@ -11,10 +11,6 @@ node_modules/
 .env
 .env.*
 
-# iOS
-ios/Pods/
-ios/build/
-
-# Android
-android/.gradle/
-android/build/
+# Native folders — generated from app.json by EAS / `npx expo prebuild` (Continuous Native Generation)
+/ios
+/android

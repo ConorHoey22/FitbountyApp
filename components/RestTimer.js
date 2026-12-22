@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, AppState } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 
 // Rest timer for Workout Mode (red) — counts down after a set is completed.
 //
@@ -45,7 +44,6 @@ export default function RestTimer({ endsAt, onTimerComplete }) {
 
   return (
     <View style={styles.row}>
-      <Ionicons name="hourglass-outline" size={14} color={RED} />
       <Text style={styles.label}>Rest</Text>
       <Text style={styles.time}>{formatTime(secondsLeft)}</Text>
     </View>

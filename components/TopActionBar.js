@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Image, Animated, Easing } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import GlassButton from './GlassButton';
@@ -13,7 +13,9 @@ const LOGO_SIZE = 230;
 const LOGO_SLOT = 64;
 const LOGO_SIZE_COMPACT = 200; // used when `actions` are shown
 
-// `actions` (optional): extra round icon buttons left of settings — [{ key, icon, onPress, label }].
+// `actions` (optional): extra round icon buttons left of settings — [{ key, icon, onPress, label, spinning }].
+// `spinning: true` rotates the icon and turns it lime (e.g. sync in progress).
+// `afterSettings: true` puts the button to the right of settings instead of the left.
 // With extras, all the round buttons shrink a little so they fit beside the logo.
 const TopActionBar = ({ navigation: navigationProp, name, left, actions = [] }) => {
   const fallbackNavigation = useNavigation();
@@ -34,7 +36,7 @@ const TopActionBar = ({ navigation: navigationProp, name, left, actions = [] }) 
         {/* Right — Actions */}
         <View style={[styles.side, styles.sideRight]}>
 
-          {actions.map((a) => (
+          {actions.filter((a) => !a.afterSettings).map((a) => (
             <GlassButton
               key={a.key}
               gradient={ICON_BUTTON_FILL}
@@ -42,7 +44,7 @@ const TopActionBar = ({ navigation: navigationProp, name, left, actions = [] }) 
               onPress={a.onPress}
               accessibilityLabel={a.label}
             >
-              <Ionicons name={a.icon} size={16} color={WHITE} />
+              <SpinIcon name={a.icon} size={16} color={a.spinning ? LIME : WHITE} spinning={a.spinning} />
             </GlassButton>
           ))}
 
@@ -53,6 +55,19 @@ const TopActionBar = ({ navigation: navigationProp, name, left, actions = [] }) 
           >
             <Ionicons name="settings-outline" size={actions.length > 0 ? 16 : 22} color={WHITE} />
           </GlassButton>
+
+          {/* Actions with afterSettings: true — right of settings */}
+          {actions.filter((a) => a.afterSettings).map((a) => (
+            <GlassButton
+              key={a.key}
+              gradient={ICON_BUTTON_FILL}
+              style={[styles.iconButton, styles.iconButtonSmall]}
+              onPress={a.onPress}
+              accessibilityLabel={a.label}
+            >
+              <SpinIcon name={a.icon} size={16} color={a.spinning ? LIME : WHITE} spinning={a.spinning} />
+            </GlassButton>
+          ))}
         </View>
       </View>
 
@@ -62,9 +77,32 @@ const TopActionBar = ({ navigation: navigationProp, name, left, actions = [] }) 
 };
 export default TopActionBar;
 
+// Icon that rotates continuously while `spinning`
+const SpinIcon = ({ spinning, ...iconProps }) => {
+  const spin = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!spinning) return undefined;
+    spin.setValue(0);
+    const loop = Animated.loop(
+      Animated.timing(spin, { toValue: 1, duration: 800, easing: Easing.linear, useNativeDriver: true })
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [spinning, spin]);
+
+  const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  return (
+    <Animated.View style={spinning ? { transform: [{ rotate }] } : null}>
+      <Ionicons {...iconProps} />
+    </Animated.View>
+  );
+};
+
 const ICON_BUTTON_FILL = ['#1E1730', '#1E1730']; // dark purple (was the blue-purple glass gradient)
 const INK = '#111111';
 const WHITE = '#FFFFFF';
+const LIME = '#C6F135'; // accent — icon colour while spinning
 const MUTED = '#8C8C8C';
 const BLUE = '#2563EB';
 const BLUE_SOFT = '#E7F0FF';
