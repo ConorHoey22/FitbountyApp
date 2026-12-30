@@ -44,13 +44,13 @@ CHANGES
                     screens/RegisterScreen.js line 437: same change.
                     screens/WeightTrackerScreen.js line 102: "kg down" text and
                     its arrow, red to white.
+                    screens/WeightTrackerScreen.js line 103: "kg up" text and
+                    its arrow, red to white. You made this one yourself.
   Why             : Red made them look like errors. You chose white for both.
   Bugs            : None found from this change. Already there before it:
                     - Login: the icon inside the box still turns red when you
                       type, because its colour is set separately (lines 153
                       and 182).
-                    - Weight Tracker: "kg up" uses the same red as errors
-                      (line 103).
                     - Weight Tracker: the text always says "kg", even if lbs
                       or st is chosen, because "kg" is fixed in the code
                       (lines 102-103).
@@ -58,12 +58,14 @@ CHANGES
                       read (line 401). It also does nothing (number 2).
                     - iPhone: the "Done" button above the keyboard is red
                       (components/NumpadDone.js lines 40 and 46).
-  Suggestion      : Make the Login icons and "kg up" white too. Fix the size of
+  Suggestion      : Make the Login icons white too. Fix the size of
                     "Forgot Password?" as part of number 2.
   Tested          : All three files compile, and the code-reviewer agent
-                    approved them. Real error borders stay red, from reading
+                    approved them (all except line 103, which was changed
+                    after its review). Real error borders stay red, from reading
                     the code. Not yet seen on a phone.
-  Commit          : Not committed yet. On branch fix/confusing-reds.
+  Commit          : 98b2c56a, then a second commit for line 103 and this log.
+                    On branch fix/confusing-reds.
 
 30 Dec 2026 - DEV branch brought up to date
   Files and lines : No app code changed. main was merged into your existing DEV
