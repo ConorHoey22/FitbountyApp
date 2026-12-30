@@ -38,6 +38,20 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+30 Dec 2026 - DEV branch brought up to date
+  Files and lines : No app code changed. main was merged into your existing DEV
+                    branch, so both have the same app files. In this log: this
+                    entry, and the "Commit" line of the entry below.
+  Why             : main is for released work and DEV is for day-to-day work.
+                    Each feature or fix gets its own branch from DEV.
+  Bugs            : None known. Claude first made a new branch called "dev"
+                    without checking that DEV existed. It had no work in it
+                    and was removed.
+  Suggestion      : Always write DEV in capitals. Macs can confuse dev and DEV.
+  Tested          : Compared the two branches: no differences. The app itself
+                    was not run.
+  Commit          : 85d02d88 "Merge branch 'main' into DEV".
+
 30 Dec 2026 - Your recent work committed
   Files and lines : All your changed and new files since 22 Dec 2026, plus this
                     log. To see them: git log --oneline, then git show CODE.
@@ -46,7 +60,8 @@ CHANGES
                     reviewed or tested by Claude.
   Suggestion      : Push it when you are ready, so there is a copy off this Mac.
   Tested          : Only searched for passwords and private keys (see below).
-  Commit          : "Save work in progress across the app". Not pushed.
+  Commit          : 938d3d1d "Save work in progress across the app".
+                    Pushed to GitHub (main) on 30 Dec 2026.
 
 30 Dec 2026 - Change log started
   Files and lines : changelog.txt (new file, all lines).
@@ -69,6 +84,11 @@ CHANGES
 OUTSIDE THE APP
 ------------------------------------------------------------------------------
 Files on this Mac that are not part of the app:
+
+30 Dec 2026 - Branch rule added to your values skill
+  ~/.claude/skills/our-values/SKILL.md : one line added under rule 3
+  Why    : So every feature or fix gets its own branch, in all your apps.
+  Tested : Not yet tried on a real task.
 
 30 Dec 2026 - Your values saved as a skill
   ~/.claude/skills/our-values/SKILL.md : your values and working rules (new)
