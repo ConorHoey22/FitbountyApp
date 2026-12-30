@@ -1,25 +1,34 @@
 import React, { useState } from 'react';
+import { APP_BG_GRADIENT } from '../components/ScreenBackground';
 import { useNavigation } from '@react-navigation/native';
 import { 
   View, 
   Text, 
   StyleSheet, 
-  TouchableOpacity, 
-  TextInput, 
+  TouchableOpacity,  
   StatusBar,
   ScrollView,
   KeyboardAvoidingView,
   Platform
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
+import AuthBackground from '../components/AuthBackground';
+import useTabBarSpace from '../utils/useTabBarSpace';
+import DoneInput from '../components/NumpadDone';
+import { color, border } from '../components/homeDesign';
+import ScreenLogo from '../components/ScreenLogo';
 
 // This is used to update the users Macros Plan 
 
 export default function UpdateMacrosPlan() {
+  const tabSpace = useTabBarSpace(); // room for the floating tab bar
+
   const navigation = useNavigation();
   const [step, setStep] = useState(0);
+
+    const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const [answers, setAnswers] = useState({
     calories: '',
@@ -29,14 +38,32 @@ export default function UpdateMacrosPlan() {
   });
 
   const questions = [
-    { key: 'healthWarning', label: 'What are Macros', type: 'info' },
-    { key: 'calories', label: 'Set your Calories intake', required: true, type: 'text', icon: 'flame-outline', color: '#f59e0b' },
-    { key: 'protein', label: 'Set your Protein intake', required: true, type: 'text', icon: 'fish-outline', color: '#10b981' },
-    { key: 'carbohydrates', label: 'Set your Carbohydrates intake', required: true, type: 'text', icon: 'nutrition-outline', color: '#14b8a6' },
-    { key: 'fats', label: 'Set your Fats intake', required: true, type: 'text', icon: 'water-outline', color: '#3b82f6' },
+    { key: 'healthWarning', label: 'What are Macros', type: 'info', icon: 'restaurant-outline', color: WHITE },
+    {
+      key: 'calories', label: 'Set your Calories intake', required: true, type: 'text',
+      icon: 'flame-outline', color: CALORIES_COLOR, unit: 'kcal',
+      description: 'Calories are units of energy that fuel your body and affect weight change.',
+      tip: 'Tip: Research Calorie Deficit or Surplus',
+    },
+    {
+      key: 'protein', label: 'Set your Protein intake', required: true, type: 'text',
+      icon: 'fish-outline', color: PROTEIN_COLOR, unit: 'grams',
+      description: 'Protein builds and repairs muscle, helping you get stronger and recover faster.',
+    },
+    {
+      key: 'carbohydrates', label: 'Set your Carbohydrates intake', required: true, type: 'text',
+      icon: 'nutrition-outline', color: CARBS_COLOR, unit: 'grams',
+      description: 'Carbohydrates provide energy for workouts and daily activity, fueling performance and recovery.',
+    },
+    {
+      key: 'fats', label: 'Set your Fats intake', required: true, type: 'text',
+      icon: 'water-outline', color: FAT_COLOR, unit: 'grams',
+      description: 'Support hormones, brain function, joint health, and help absorb vitamins.',
+    },
   ];
 
   const [validationError, setValidationError] = useState('');
+  const [inputFocused, setInputFocused] = useState(false);
 
   const currentQ = questions[step];
 
@@ -51,7 +78,6 @@ export default function UpdateMacrosPlan() {
       }
     }
 
-    // clear error if valid
     setValidationError('');
 
     if (step < questions.length - 1) {
@@ -108,251 +134,184 @@ export default function UpdateMacrosPlan() {
     }
   };
 
+  const isLast = step === questions.length - 1;
+  const accent = currentQ.color;
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
-      
-      {/* Natural Gradient Background */}
-      <LinearGradient
-        colors={['#1e3a8a', '#0f766e', '#065f46']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.gradientBackground}
+
+      {/* Background — matches Login / Home */}
+      <AuthBackground colors={BG_GRADIENT} />
+
+      <KeyboardAvoidingView
+        style={styles.keyboardView}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <KeyboardAvoidingView 
-          style={styles.keyboardView}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        <ScrollView
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: 40 + tabSpace }]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
-          <ScrollView 
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-          >
-            <View style={styles.content}>
-              
-              {/* Progress Bar */}
-              <View style={styles.progressContainer}>
-                <View style={styles.progressBar}>
-                  <View style={[styles.progressFill, { width: `${((step + 1) / questions.length) * 100}%` }]} />
-                </View>
-                <Text style={styles.progressText}>
-                  Step {step + 1} of {questions.length}
-                </Text>
+          <View style={styles.content}>
+
+            {/* FitBounty logo */}
+            <ScreenLogo />
+
+            {/* Header */}
+            <View style={styles.header}>
+              <Text style={styles.headerEyebrow}>MACROS PLAN</Text>
+              <Text style={styles.headerTitle}>Fuel your goals</Text>
+            </View>
+
+            {/* Progress — one segment per step */}
+            <View style={styles.progressContainer}>
+              <View style={styles.progressRow}>
+                {questions.map((q, i) => (
+                  <View
+                    key={q.key}
+                    style={[styles.progressSegment, i <= step && styles.progressSegmentDone]}
+                  />
+                ))}
+              </View>
+              <Text style={styles.progressText}>
+                Step {step + 1} of {questions.length}
+              </Text>
+            </View>
+
+            {/* Card */}
+            <View style={styles.card}>
+
+              {/* Icon */}
+              <View style={[styles.iconContainer, { backgroundColor: accent + '1A' }]}>
+                <Ionicons name={currentQ.icon} size={34} color={accent} />
               </View>
 
-              {/* Card Container */}
-              <LinearGradient
-                colors={['#1E293B', '#1E293B']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.cardOuter}
-              >
-                <LinearGradient
-                  colors={['#0F172A', '#0F172A']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.cardInner}
-                >
-                  {/* Icon */}
-                  {currentQ.icon && (
-                    <View style={[styles.iconContainer, { backgroundColor: currentQ.color + '20' }]}>
-                      <Ionicons name={currentQ.icon} size={40} color={currentQ.color} />
-                    </View>
-                  )}
+              {/* Question */}
+              <Text style={styles.question}>{currentQ.label}</Text>
 
-                  {/* Question */}
-                  <Text style={styles.question}>{currentQ.label}</Text>
-
-                  {/* Health Warning */}
-                  {currentQ.key === 'healthWarning' && (
-                    <View style={styles.infoContainer}>
-                      <View style={styles.warningBox}>
-                        <Ionicons name="warning-outline" size={24} color="#ef4444" />
-                        <Text style={styles.healthWarningText}>
-                          Before setting your Macros, we recommend that you contact your Doctor for advice or speak to a Professional.
-                        </Text>
-                      </View>
-                      
-                      <View style={styles.infoBox}>
-                        <Ionicons name="information-circle-outline" size={24} color="#10b981" />
-                        <Text style={styles.infoText}>
-                          Macros (macronutrients) are protein, carbohydrates, and fats - the building blocks of your nutrition plan.
-                        </Text>
-                      </View>
-                    </View>
-                  )}
-
-                  {/* Calories Input */}
-                  {currentQ.key === 'calories' && (
-                    <View style={styles.inputSection}>
-                      <View style={styles.descriptionBox}>
-                        <Text style={styles.descriptionText}>
-                          Calories are units of energy that fuel your body and affect weight change.
-                        </Text>
-                      </View>
-
-                      <View style={styles.tipBox}>
-                        <Ionicons name="bulb-outline" size={18} color="#f59e0b" />
-                        <Text style={styles.tipText}>
-                          Tip: Research Calorie Deficit or Surplus
-                        </Text>
-                      </View>
-
-                      <View style={styles.inputWrapper}>
-                        <Ionicons name="flame-outline" size={20} color="#f59e0b" style={styles.inputIcon} />
-                        <TextInput
-                          style={styles.input}
-                          placeholder="Enter calories (e.g. 2000)"
-                          placeholderTextColor="#6B7280"
-                          keyboardType="decimal-pad"
-                          value={answers.calories}
-                          onChangeText={(val) => {
-                            const numeric = val
-                              .replace(/[^0-9.]/g, '')
-                              .replace(/(\..*)\./g, '$1');
-                            handleChange('calories', numeric);
-                          }}
-                        />
-                      </View>
-                    </View>
-                  )}
-
-                  {/* Protein Input */}
-                  {currentQ.key === 'protein' && (
-                    <View style={styles.inputSection}>
-                      <View style={styles.descriptionBox}>
-                        <Text style={styles.descriptionText}>
-                          Protein builds and repairs muscle, helping you get stronger and recover faster.
-                        </Text>
-                      </View>
-
-                      <View style={styles.inputWrapper}>
-                        <Ionicons name="fish-outline" size={20} color="#10b981" style={styles.inputIcon} />
-                        <TextInput
-                          style={styles.input}
-                          placeholder="Enter protein in grams (e.g. 150)"
-                          placeholderTextColor="#6B7280"
-                          keyboardType="decimal-pad"
-                          value={answers.protein}
-                          onChangeText={(val) => {
-                            const numeric = val
-                              .replace(/[^0-9.]/g, '')
-                              .replace(/(\..*)\./g, '$1');
-                            handleChange('protein', numeric);
-                          }}
-                        />
-                      </View>
-                    </View>
-                  )}
-
-                  {/* Carbohydrates Input */}
-                  {currentQ.key === 'carbohydrates' && (
-                    <View style={styles.inputSection}>
-                      <View style={styles.descriptionBox}>
-                        <Text style={styles.descriptionText}>
-                          Carbohydrates provide energy for workouts and daily activity, fueling performance and recovery.
-                        </Text>
-                      </View>
-
-                      <View style={styles.inputWrapper}>
-                        <Ionicons name="nutrition-outline" size={20} color="#14b8a6" style={styles.inputIcon} />
-                        <TextInput
-                          style={styles.input}
-                          placeholder="Enter carbs in grams (e.g 200)"
-                          placeholderTextColor="#6B7280"
-                          keyboardType="decimal-pad"
-                          value={answers.carbohydrates}
-                          onChangeText={(val) => {
-                            const numeric = val
-                              .replace(/[^0-9.]/g, '')
-                              .replace(/(\..*)\./g, '$1');
-                            handleChange('carbohydrates', numeric);
-                          }}
-                        />
-                      </View>
-                    </View>
-                  )}
-
-                  {/* Fats Input */}
-                  {currentQ.key === 'fats' && (
-                    <View style={styles.inputSection}>
-                      <View style={styles.descriptionBox}>
-                        <Text style={styles.descriptionText}>
-                          Support hormones, brain function, joint health, and help absorb vitamins.
-                        </Text>
-                      </View>
-
-                      <View style={styles.inputWrapper}>
-                        <Ionicons name="water-outline" size={20} color="#3b82f6" style={styles.inputIcon} />
-                        <TextInput
-                          style={styles.input}
-                          placeholder="Enter fats in grams (e.g. 60)"
-                          placeholderTextColor="#6B7280"
-                          keyboardType="decimal-pad"
-                          value={answers.fats}
-                          onChangeText={(val) => {
-                            const numeric = val
-                              .replace(/[^0-9.]/g, '')
-                              .replace(/(\..*)\./g, '$1');
-                            handleChange('fats', numeric);
-                          }}
-                        />
-                      </View>
-                    </View>
-                  )}
-
-                  {/* Validation Error */}
-                  {validationError ? (
-                    <View style={styles.errorContainer}>
-                      <Ionicons name="alert-circle-outline" size={18} color="#ef4444" />
-                      <Text style={styles.errorText}>{validationError}</Text>
-                    </View>
-                  ) : null}
-
-                  {/* Buttons */}
-                  <View style={styles.buttonContainer}>
-                    {step > 0 && (
-                      <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-                        <Ionicons name="arrow-back-outline" size={20} color="#FFFFFF" />
-                        <Text style={styles.backButtonText}>Back</Text>
-                      </TouchableOpacity>
-                    )}
-
-                    <TouchableOpacity 
-                      style={[styles.nextButton, step === 0 && styles.nextButtonFull]} 
-                      onPress={handleNext}
-                    >
-                      <LinearGradient
-                        colors={['#10b981', '#059669']}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 0 }}
-                        style={styles.nextButtonGradient}
-                      >
-                        <Text style={styles.nextButtonText}>
-                          {step === questions.length - 1 ? 'Finish' : 'Next'}
-                        </Text>
-                        <Ionicons name="arrow-forward-outline" size={20} color="#FFFFFF" />
-                      </LinearGradient>
-                    </TouchableOpacity>
+              {/* Health Warning */}
+              {currentQ.key === 'healthWarning' && (
+                <View style={styles.infoContainer}>
+                  <View style={styles.warningBox}>
+                    <Ionicons name="warning-outline" size={22} color={DANGER} />
+                    <Text style={styles.healthWarningText}>
+                      Before setting your Macros, we recommend that you contact your Doctor for advice or speak to a Professional.
+                    </Text>
                   </View>
 
-                </LinearGradient>
-              </LinearGradient>
+                  <View style={styles.infoBox}>
+                    <Ionicons name="information-circle-outline" size={22} color={WHITE} />
+                    <Text style={styles.infoText}>
+                      Macros (macronutrients) are protein, carbohydrates, and fats - the building blocks of your nutrition plan.
+                    </Text>
+                  </View>
+                </View>
+              )}
+
+              {/* Macro Input */}
+              {currentQ.type === 'text' && (
+                <View style={styles.inputSection}>
+                  <Text style={styles.descriptionText}>{currentQ.description}</Text>
+
+                  {currentQ.tip && (
+                    <View style={styles.tipBox}>
+                      <Ionicons name="bulb-outline" size={16} color={WORKOUT_COLOR} />
+                      <Text style={styles.tipText}>{currentQ.tip}</Text>
+                    </View>
+                  )}
+
+                  <View
+                    style={[
+                      styles.inputWrapper,
+                      inputFocused && { borderColor: accent, backgroundColor: color.pressed }, // focus — metric-colour edge
+                      validationError && styles.inputError,
+                    ]}
+                  >
+                    <DoneInput
+                      key={currentQ.key}
+                      style={styles.input}
+                      placeholder="0"
+                      placeholderTextColor={PLACEHOLDER}
+                      keyboardType="decimal-pad"
+                      value={answers[currentQ.key]}
+                      onFocus={() => setInputFocused(true)}
+                      onBlur={() => setInputFocused(false)}
+                      onChangeText={(val) => {
+                        const numeric = val
+                          .replace(',', '.') // some regions type decimals with a comma
+                          .replace(/[^0-9.]/g, '')
+                          .replace(/(\..*)\./g, '$1');
+                        handleChange(currentQ.key, numeric);
+                      }}
+                    />
+                    <View style={[styles.unitPill, { backgroundColor: accent + '1A' }]}>
+                      <Text style={[styles.inputUnit, { color: accent }]}>{currentQ.unit}</Text>
+                    </View>
+                  </View>
+                </View>
+              )}
+
+              {/* Validation Error */}
+              {validationError ? (
+                <View style={styles.errorContainer}>
+                  <Ionicons name="alert-circle-outline" size={18} color={DANGER} />
+                  <Text style={styles.errorText}>{validationError}</Text>
+                </View>
+              ) : null}
+
+              {/* Buttons */}
+              <View style={styles.buttonContainer}>
+                {step > 0 && (
+                  <TouchableOpacity style={styles.backButton} onPress={handleBack} activeOpacity={0.7}>
+                    <Ionicons name="arrow-back-outline" size={20} color={INK} />
+                    <Text style={styles.backButtonText}>Back</Text>
+                  </TouchableOpacity>
+                )}
+
+                <TouchableOpacity
+                  style={styles.nextButton}
+                  onPress={handleNext}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.nextButtonText}>{isLast ? 'Finish' : 'Next'}</Text>
+                  <Ionicons name={isLast ? 'checkmark-outline' : 'arrow-forward-outline'} size={20} color={color.onButton} />
+                </TouchableOpacity>
+              </View>
 
             </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </LinearGradient>
+
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
 
+// ─── Palette — matches Login / Home ─────────────────────────────
+const NAVY        = '#0B1F4D';   // page background
+const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.js
+// Home's design: dark card, 1px borders, white primary button.
+// (Before: white card '#FFFFFF', inputs '#F2F2F2', black '#111111' buttons.)
+const INK         = color.text;          // primary text (white on the dark card)
+const WHITE       = '#FFFFFF';
+const CARD        = color.surface;       // card
+const SURFACE     = color.surfaceRaised; // inner panels / inputs
+const BORDER      = color.line;
+const MUTED       = color.textSecondary; // secondary text
+const PLACEHOLDER = color.placeholder;
+const DANGER      = color.danger;
+// Same macro colours as Home's Nutrition card
+const CALORIES_COLOR = color.calories;
+const PROTEIN_COLOR  = color.protein;
+const CARBS_COLOR    = color.carbs;
+const FAT_COLOR      = color.fat;
+const WORKOUT_COLOR  = color.workout;
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  gradientBackground: {
-    flex: 1,
+    backgroundColor: color.bg,
   },
   keyboardView: {
     flex: 1,
@@ -367,103 +326,118 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
-  progressContainer: {
-    marginBottom: 24,
+
+  header: {
+    alignItems: 'center',
+    marginBottom: 20,
   },
-  progressBar: {
-    height: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: 3,
-    overflow: 'hidden',
+  headerEyebrow: {
+    color: WHITE,
+    opacity: 0.8,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 2,
+    marginBottom: 4,
+  },
+  headerTitle: {
+    color: WHITE,
+    fontSize: 26,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+  },
+
+  progressContainer: {
+    marginBottom: 20,
+  },
+  progressRow: {
+    flexDirection: 'row',
+    gap: 6,
     marginBottom: 8,
   },
-  progressFill: {
-    height: '100%',
-    backgroundColor: '#10b981',
+  progressSegment: {
+    flex: 1,
+    height: 6,
     borderRadius: 3,
+    backgroundColor: color.lineStrong,
+  },
+  progressSegmentDone: {
+    backgroundColor: WHITE,
   },
   progressText: {
-    color: 'rgba(255, 255, 255, 0.9)',
-    fontSize: 14,
+    color: WHITE,
+    fontSize: 13,
     fontWeight: '600',
     textAlign: 'center',
   },
-  cardOuter: {
-    borderRadius: 24,
-    padding: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 15 },
-    shadowOpacity: 0.4,
-    shadowRadius: 25,
-    elevation: 15,
-  },
-  cardInner: {
-    borderRadius: 22,
-    padding: 28,
-    backgroundColor: '#0F172A',
+
+  card: {
+    borderRadius: 16,
+    padding: 24,
+    backgroundColor: CARD,
+    borderWidth: 1.5,
+    borderColor: color.cardBorder,
     minHeight: 400,
   },
+
   iconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
-    marginBottom: 20,
+    marginBottom: 18,
   },
+
   question: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-    marginBottom: 20,
+    fontSize: 22,
+    fontWeight: '800',
+    color: INK,
+    marginBottom: 18,
     textAlign: 'center',
+    letterSpacing: -0.4,
   },
+
   infoContainer: {
-    gap: 16,
+    gap: 12,
   },
   warningBox: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    borderWidth: border.width,
+    borderColor: DANGER,
     padding: 16,
     borderRadius: 12,
-    borderLeftWidth: 4,
-    borderLeftColor: '#ef4444',
     gap: 12,
   },
   healthWarningText: {
     flex: 1,
-    color: '#fca5a5',
+    color: WHITE,
     fontSize: 14,
     fontWeight: '500',
-    lineHeight: 20,
+    lineHeight: 19,
   },
   infoBox: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    backgroundColor: SURFACE,
+    borderWidth: border.width,
+    borderColor: BORDER,
     padding: 16,
     borderRadius: 12,
-    borderLeftWidth: 4,
-    borderLeftColor: '#10b981',
     gap: 12,
   },
   infoText: {
     flex: 1,
-    color: '#6ee7b7',
+    color: WHITE,
     fontSize: 14,
     fontWeight: '500',
-    lineHeight: 20,
+    lineHeight: 19,
   },
+
   inputSection: {
-    gap: 16,
-  },
-  descriptionBox: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    padding: 14,
-    borderRadius: 10,
+    gap: 14,
   },
   descriptionText: {
-    color: '#cbd5e1',
+    color: MUTED,
     fontSize: 14,
     lineHeight: 20,
     textAlign: 'center',
@@ -471,46 +445,68 @@ const styles = StyleSheet.create({
   tipBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    alignSelf: 'center',
+    gap: 6,
+    borderWidth: border.width,
+    borderColor: BORDER,
     paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
   },
   tipText: {
-    color: '#fcd34d',
-    fontSize: 13,
-    fontStyle: 'italic',
+    color: WHITE,
+    fontSize: 12.5,
+    fontWeight: '600',
   },
+
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1C1F26',
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.05)',
-    paddingHorizontal: 16,
+    backgroundColor: SURFACE,
+    borderRadius: 12,
+    borderWidth: border.width,
+    borderColor: BORDER,
+    paddingLeft: 20,
+    paddingRight: 10,
+    marginTop: 4,
   },
-  inputIcon: {
-    marginRight: 10,
+  inputError: {
+    borderColor: DANGER,
   },
   input: {
     flex: 1,
-    paddingVertical: 14,
-    fontSize: 15,
-    color: '#FFFFFF',
+    paddingVertical: 16,
+    fontSize: 30,
+    color: INK,
+    fontWeight: '800',
+    letterSpacing: -0.5,
   },
+  unitPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  inputUnit: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+
   errorContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    borderWidth: border.width,
+    borderColor: DANGER,
     padding: 12,
-    borderRadius: 10,
+    borderRadius: 12,
     marginTop: 12,
     gap: 8,
   },
   errorText: {
-    color: '#ef4444',
+    color: DANGER,
     fontSize: 14,
     fontWeight: '500',
   },
+
   buttonContainer: {
     flexDirection: 'row',
     gap: 12,
@@ -521,38 +517,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#374151',
+    backgroundColor: 'transparent', // secondary — 1px outline
     paddingVertical: 16,
-    borderRadius: 12,
+    borderRadius: 999,
     gap: 8,
+    borderWidth: border.width,
+    borderColor: color.lineStrong,
   },
   backButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
+    color: INK,
+    fontSize: 15,
+    fontWeight: '700',
   },
   nextButton: {
     flex: 1,
-  },
-  nextButtonFull: {
-    flex: 1,
-  },
-  nextButtonGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: color.button, // primary — white
     paddingVertical: 16,
-    borderRadius: 12,
+    borderRadius: 999,
     gap: 8,
-    shadowColor: '#10b981',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
-    elevation: 8,
   },
   nextButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
+    color: color.onButton,
+    fontSize: 15,
+    fontWeight: '800',
+    letterSpacing: 0.3,
   },
 });

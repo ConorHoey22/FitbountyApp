@@ -1,8 +1,8 @@
+
 import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   KeyboardAvoidingView,
@@ -11,12 +11,21 @@ import {
   StatusBar,
   ScrollView,
   Animated,
-  Image
+  Image,
+  Dimensions
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { supabase } from '../lib/supabase';
 import { getProfile } from '../lib/GetProfile';
 import { Ionicons } from '@expo/vector-icons';
+import AuthBackground from '../components/AuthBackground';
+import DoneInput from '../components/NumpadDone';
+import { APP_BG_GRADIENT } from '../components/ScreenBackground';
+import GlassCard from '../components/GlassCard';
+import { font } from '../utils/fonts';
+import { color, border } from '../components/homeDesign';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function LoginScreen() {
   const navigation = useNavigation();
@@ -96,9 +105,16 @@ export default function LoginScreen() {
     >
       <StatusBar barStyle="light-content" />
 
-      {/* Background blobs */}
-      <View style={styles.blobTopRight} />
-      <View style={styles.blobBottomLeft} />
+      {/* Background */}
+      <AuthBackground colors={BG_GRADIENT} />
+
+      {/* Top bar: badge + sign up link */}
+      <View style={styles.topBar}>
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>BETA</Text>
+        </View>
+    
+      </View>
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -110,21 +126,20 @@ export default function LoginScreen() {
         >
           {/* Header */}
           <View style={styles.header}>
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>BETA</Text>
-            </View>
-           
             <Image
-              source={require('../lib/assets/FBLogo.png')}
+              source={require('../lib/assets/FBLogoFull.png')}
               style={styles.image}
             />
-
-            <Text style={styles.subtitle}>Sign in to continue your journey</Text>
           </View>
 
           {/* Form Card */}
-          <View style={styles.card}>
+          <GlassCard style={styles.card}>
             {/* Email */}
+          
+ 
+            <TouchableOpacity onPress={() => navigation.navigate('Register')} disabled={loading}>
+
+        </TouchableOpacity>
             <View style={styles.fieldWrapper}>
               <Text style={styles.label}>EMAIL</Text>
               <View style={[
@@ -135,13 +150,13 @@ export default function LoginScreen() {
                 <Ionicons
                   name="mail-outline"
                   size={18}
-                  color={emailFocused ? ACCENT : '#4a4a5a'}
+                  color={emailFocused ? ACCENT : WHITE}
                   style={styles.inputIcon}
                 />
-                <TextInput
+                <DoneInput
                   style={styles.input}
-                  placeholder="you@example.com"
-                  placeholderTextColor="#4a4a5a"
+                  placeholder="Enter your email"
+                  placeholderTextColor={PLACEHOLDER}
                   autoCapitalize="none"
                   keyboardType="email-address"
                   value={email}
@@ -164,13 +179,13 @@ export default function LoginScreen() {
                 <Ionicons
                   name="lock-closed-outline"
                   size={18}
-                  color={passwordFocused ? ACCENT : '#4a4a5a'}
+                  color={passwordFocused ? ACCENT : WHITE}
                   style={styles.inputIcon}
                 />
-                <TextInput
+                <DoneInput
                   style={[styles.input, { flex: 1 }]}
                   placeholder="Enter your password"
-                  placeholderTextColor="#4a4a5a"
+                  placeholderTextColor={PLACEHOLDER}
                   secureTextEntry={!showPassword}
                   value={password}
                   onChangeText={(t) => { setPassword(t); setError(''); }}
@@ -185,7 +200,7 @@ export default function LoginScreen() {
                   <Ionicons
                     name={showPassword ? 'eye-outline' : 'eye-off-outline'}
                     size={18}
-                    color="#4a4a5a"
+                    color={WHITE}
                   />
                 </TouchableOpacity>
               </View>
@@ -215,7 +230,7 @@ export default function LoginScreen() {
                 activeOpacity={1}
               >
                 {loading ? (
-                  <ActivityIndicator color="#0E0E12" size="small" />
+                  <ActivityIndicator color={ON_ACCENT} size="small" />
                 ) : (
                   <Text style={styles.buttonText}>SIGN IN →</Text>
                 )}
@@ -225,120 +240,104 @@ export default function LoginScreen() {
             {/* Divider */}
             <View style={styles.divider}>
               <View style={styles.dividerLine} />
-              <Text style={styles.subtitle}>or continue with</Text>
+              <Text style={styles.topBarLink} onPress={() => navigation.navigate('Register')}>
+                Don't have an account? <Text style={styles.footerLink} onPress={() => navigation.navigate('Register')}>Register here!</Text>
+              </Text>
               <View style={styles.dividerLine} />
             </View>
 
-            {/* Social Buttons */}
-            <View style={styles.socialRow}>
-              {[
-                { icon: 'logo-google', label: 'G' },
-                { icon: 'logo-apple', label: 'A' },
-              ].map(({ icon, label }) => (
-                <TouchableOpacity key={icon} style={styles.socialButton} activeOpacity={0.75}>
-                  <Ionicons name={icon} size={20} color="#FFFFFF" />
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-
-          {/* Footer */}
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>Don't have an account? </Text>
-            <TouchableOpacity onPress={() => navigation.navigate('Register')} disabled={loading}>
-              <Text style={styles.footerLink}>Sign Up</Text>
-            </TouchableOpacity>
-          </View>
+        
+          </GlassCard>
         </Animated.View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
-const ACCENT = '#C6F135';
-const BG = '#0E0E12';
-const SURFACE = '#18181F';
-const BORDER = '#2a2a35';
-const BORDER_FOCUS = '#C6F135';
-const BORDER_ERROR = '#FF4D6D';
+// ─── Palette — black + glass card + soft lime (matches Home) ─────
+const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.js
+const TEXT = '#FFFFFF';                      // headings / labels / input text
+const WHITE = '#FFFFFF';
+const MUTED = '#FFFFFF';                     // secondary text / icons
+const PLACEHOLDER = color.placeholder;              // placeholder text — light grey
+const INPUT_BG = color.surfaceRaised;   // translucent input fill
+const INPUT_BORDER = color.line;
+const INPUT_FOCUS_BG = color.pressed;
+const DIVIDER = color.line;
+const ACCENT = color.accent;                    // red — focus, links
+const ON_ACCENT = color.onButton;                 // text on the white button
+const BORDER_ERROR = color.danger;
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: BG,
+    backgroundColor: color.bg,
   },
-  header: {
-    marginBottom: 36,
-    marginTop: 10,
-  },
-  
+
   image: {
-    width: 320,
-    height: 220,
+    width: SCREEN_WIDTH * 1.2,
+    height: SCREEN_WIDTH * 1,
     resizeMode: 'contain',
     alignSelf: 'center',
-    marginBottom: 18,
   },
-  
+
   subtitle: {
     fontSize: 15,
-    color: '#ffffff',
+    ...font('400'),
+    color: WHITE,
     letterSpacing: 0.2,
-    // marginTop: 10,
-  },
-  blobTopRight: {
-    position: 'absolute',
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    backgroundColor: ACCENT,
-    opacity: 0.06,
-    top: -80,
-    right: -80,
-  },
-  blobBottomLeft: {
-    position: 'absolute',
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: '#5B4FE8',
-    opacity: 0.07,
-    bottom: 60,
-    left: -80,
+    textAlign: 'center',
+    marginTop: 4,
   },
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingVertical: 48,
+    paddingVertical: 24,
   },
   container: {
     paddingHorizontal: 28,
   },
 
+  // Top bar
+  topBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 28,
+    paddingTop: Platform.OS === 'ios' ? 54 : 24,
+  },
+  topBarLink: {
+    color: MUTED,
+    fontSize: 13,
+    ...font('400'),
+    letterSpacing: 0.2,
+  },
+
   // Header
   header: {
-    marginBottom: 36,
+    alignItems: 'center',
+    marginBottom: -SCREEN_WIDTH * 0.30,
+    marginTop: -120,
   },
   badge: {
     alignSelf: 'flex-start',
-    backgroundColor: ACCENT + '22',
+    backgroundColor: WHITE + '26',
     borderWidth: 1,
-    borderColor: ACCENT + '55',
+    borderColor: WHITE + '66',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 4,
-    marginBottom: 16,
+    borderRadius: 8,
   },
   badgeText: {
-    color: ACCENT,
+    color: WHITE,
     fontSize: 10,
-    fontWeight: '700',
+    ...font('700'),
     letterSpacing: 2,
   },
   title: {
     fontSize: 44,
-    fontWeight: '900',
-    color: '#FFFFFF',
+    ...font('800'),
+    color: WHITE,
     lineHeight: 50,
     letterSpacing: -1,
     marginBottom: 10,
@@ -346,39 +345,37 @@ const styles = StyleSheet.create({
   
 
   // Card
+  // Glass look + edge come from GlassCard
   card: {
-    backgroundColor: SURFACE,
-    borderRadius: 20,
     padding: 24,
-    borderWidth: 1,
-    borderColor: BORDER,
   },
   fieldWrapper: {
     marginBottom: 18,
   },
   label: {
-    color: '#ffffff',
+    color: TEXT,
     fontSize: 12,
-    fontWeight: '700',
+    ...font('700'),
     letterSpacing: 1.5,
     marginBottom: 8,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0E0E12',
-    borderWidth: 1.5,
-    borderColor: BORDER,
+    backgroundColor: INPUT_BG,
+    borderWidth: border.width,
+    borderColor: INPUT_BORDER,
     borderRadius: 12,
     paddingHorizontal: 14,
   },
   inputFocused: {
-    borderColor: BORDER_FOCUS,
-    backgroundColor: '#13131a',
+    borderColor: ACCENT,
+    backgroundColor: INPUT_FOCUS_BG,
   },
   inputError: {
     borderColor: BORDER_ERROR,
   },
+  // No colour here — it would override the icon's color prop (white / lime when focused)
   inputIcon: {
     marginRight: 10,
   },
@@ -386,7 +383,8 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 15,
     fontSize: 15,
-    color: '#FFFFFF',
+    ...font('400'),
+    color: TEXT,
     letterSpacing: 0.3,
   },
   eyeIcon: {
@@ -400,13 +398,10 @@ const styles = StyleSheet.create({
     marginTop: -6,
   },
   forgotText: {
-    color: ACCENT,
-    // fontSize: 13,
-    // fontWeight: '600',
     fontSize: 1,
-    color: '#ffffff',
+    color: MUTED,
     letterSpacing: 0.2,
-    fontWeight: '600',
+    ...font('600'),
   },
 
   // Error
@@ -424,29 +419,24 @@ const styles = StyleSheet.create({
   errorText: {
     color: BORDER_ERROR,
     fontSize: 13,
-    fontWeight: '500',
+    ...font('500'),
     flex: 1,
   },
 
   // Button
   button: {
-    backgroundColor: ACCENT,
+    backgroundColor: color.button,
     paddingVertical: 18,
-    borderRadius: 14,
+    borderRadius: 999,
     alignItems: 'center',
-    shadowColor: ACCENT,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.35,
-    shadowRadius: 20,
-    elevation: 8,
   },
   buttonLoading: {
     opacity: 0.7,
   },
   buttonText: {
-    color: '#0E0E12',
+    color: ON_ACCENT,
     fontSize: 14,
-    fontWeight: '900',
+    ...font('800'),
     letterSpacing: 2,
   },
 
@@ -460,11 +450,12 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: BORDER,
+    backgroundColor: DIVIDER,
   },
   dividerText: {
-    color: '#ffffff',
+    color: MUTED,
     fontSize: 12,
+    ...font('400'),
     letterSpacing: 0.5,
   },
 
@@ -477,27 +468,18 @@ const styles = StyleSheet.create({
   socialButton: {
     width: 56,
     height: 56,
-    borderRadius: 14,
-    backgroundColor: '#0E0E12',
-    borderWidth: 1.5,
-    borderColor: BORDER,
+    borderRadius: 999,
+    backgroundColor: INPUT_BG,
+    borderWidth: border.width,
+    borderColor: INPUT_BORDER,
     justifyContent: 'center',
     alignItems: 'center',
   },
 
-  // Footer
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: 28,
-  },
-  footerText: {
-    color: '#ffffff',
-    fontSize: 14,
-  },
+  // Footer link (used inline in topBar now)
   footerLink: {
     color: ACCENT,
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 13,
+    ...font('700'),
   },
 });

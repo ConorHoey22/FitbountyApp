@@ -1,0 +1,85 @@
+FITBOUNTY - CHANGE LOG
+==============================================================================
+A record of every change Claude or its agents make to this app, so you can
+follow it without them. Newest entry first.
+
+What is still to do is in stillopen.txt. This file is what was done.
+
+
+HOW EACH ENTRY IS WRITTEN
+------------------------------------------------------------------------------
+  Date and title
+  Files and lines : what was changed, and where
+  Why             : the reason for the change
+  Bugs            : known or possible bugs, and why they happen
+  Suggestion      : what to do about them
+  Tested          : what was checked, and what was not
+  Commit          : the Git commit, or "not committed"
+
+
+HOW TO LOOK BACK OR UNDO WITHOUT CLAUDE
+------------------------------------------------------------------------------
+In Terminal, first go to the app folder:
+  cd ~/FitbountyApp-1
+
+See what has changed but is not committed:
+  git status
+
+See the list of commits:
+  git log --oneline
+
+See exactly what one commit changed (use its code from the list):
+  git show CODE
+
+Undo one commit safely (adds a new commit that reverses it):
+  git revert CODE
+
+
+CHANGES
+------------------------------------------------------------------------------
+
+30 Dec 2026 - Your recent work committed
+  Files and lines : All your changed and new files since 22 Dec 2026, plus this
+                    log. To see them: git log --oneline, then git show CODE.
+  Why             : A safe point to go back to before any code is changed.
+  Bugs            : None known from the commit itself. The code in it was not
+                    reviewed or tested by Claude.
+  Suggestion      : Push it when you are ready, so there is a copy off this Mac.
+  Tested          : Only searched for passwords and private keys (see below).
+  Commit          : "Save work in progress across the app". Not pushed.
+
+30 Dec 2026 - Change log started
+  Files and lines : changelog.txt (new file, all lines).
+  Why             : You asked for a written record you can use without Claude.
+  Bugs            : None in the app. No app code was changed.
+                    Risk: your recent work is not committed yet (77 changed or
+                    new files, before this one). The last commit is 7f4329ff,
+                    from 22 Dec 2026. A commit was prepared on 30 Dec but was
+                    stopped before it ran, so nothing was saved to Git.
+  Suggestion      : Commit that work on this Mac before changing any code, so
+                    mistakes are easy to undo.
+  Tested          : Nothing to test. The files waiting to be committed were
+                    searched for common types of passwords and private keys.
+                    Only Supabase's public "anon" key was found. That key is
+                    meant to be in the app, but it is only safe if Row Level
+                    Security is on for the database tables. Not checked yet.
+  Commit          : Not committed.
+
+
+OUTSIDE THE APP
+------------------------------------------------------------------------------
+Files on this Mac that are not part of the app:
+
+30 Dec 2026 - Your values saved as a skill
+  ~/.claude/skills/our-values/SKILL.md : your values and working rules (new)
+  ~/.claude/agents/developer.md        : now loads that skill (lines 6-10)
+  ~/.claude/agents/code-reviewer.md    : now loads that skill (lines 6-10)
+  Why    : You asked for your values to always be saved with the agents.
+  Tested : Not yet tried on a real task.
+
+30 Dec 2026 - Two agents and your working rules
+  ~/.claude/agents/developer.md      : agent that writes code
+  ~/.claude/agents/code-reviewer.md  : agent that can only read and review
+  ~/.claude/projects/-Users-conorhoey/memory/
+      working-agreement.md           : your rules for how Claude works
+      MEMORY.md                      : list that points to those rules

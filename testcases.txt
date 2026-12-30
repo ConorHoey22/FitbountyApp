@@ -1,0 +1,810 @@
+FITBOUNTY - TEST CASES
+==============================================================================
+
+155 tests, grouped by screen.
+
+How to use:  [x] = passed   [F] = failed   [ ] = not tested yet
+Tests marked NOT FINISHED or LOOKS WRONG describe what the app does today.
+
+Date: ____________   Phone: ____________   App version: ____________
+
+
+==============================================================================
+1. REGISTER
+==============================================================================
+
+[ ]   1. Password rules
+         Do:     Try a password under 8 characters, then one with no number,
+                 then one with no special character.
+         Expect: Each one is refused with a message saying what is missing.
+
+[ ]   2. Passwords must match
+         Do:     Type a different password in Confirm.
+         Expect: "Passwords do not match" shows and no account is made.
+
+[ ]   3. Create an account
+         Do:     Enter a new email and a valid password twice. Tap GET
+                 STARTED.
+         Expect: Account is created and setup opens.
+
+[ ]   4. Email already used
+         Do:     Register again with the same email.
+         Expect: An error shows. No second account is made.
+
+[ ]   5. Show / hide password
+         Do:     Tap the eye icon.
+         Expect: Password switches between dots and text.
+
+[ ]   6. Done button
+         Do:     Tap each of the 3 boxes, then Done.
+         Expect: Keyboard closes each time. What you typed stays.
+
+
+==============================================================================
+2. LOGIN
+==============================================================================
+
+[ ]   7. Empty boxes
+         Do:     Tap the login button with nothing entered.
+         Expect: "Please enter both email and password".
+
+[ ]   8. Wrong password
+         Do:     Enter a wrong password.
+         Expect: "Invalid email or password. Please try again."
+
+[ ]   9. Correct login
+         Do:     Log in to an account that has finished setup.
+         Expect: Home opens with your own data.
+
+[ ]  10. Login with setup not finished
+         Do:     Log in to an account that has not finished setup.
+         Expect: You are taken to the setup step you still need to do.
+
+[ ]  11. Stay logged in
+         Do:     Close the app fully and reopen it.
+         Expect: You go straight in without logging in again.
+
+[ ]  12. Done button
+         Do:     Tap Email and Password, then Done on each.
+         Expect: Keyboard closes each time.
+
+[ ]  13. Forgot Password (NOT FINISHED)
+         Do:     Tap "Forgot Password?".
+         Expect: Nothing happens yet. Known gap.
+
+
+==============================================================================
+3. SETUP - YOUR PROFILE (7 STEPS)
+==============================================================================
+
+[ ]  14. Required steps
+         Do:     Tap Next with name, goal or unit empty.
+         Expect: "This field is required". You stay on that step.
+
+[ ]  15. Optional steps
+         Do:     On weight, workout days, daily steps and weekly cardio, tap
+                 "Skip this step".
+         Expect: You move on without an error.
+
+[ ]  16. Weight in each unit
+         Do:     Go through setup with KG, Stone and Pounds.
+         Expect: The weight boxes match the unit. KG and Pounds accept a
+                 decimal, e.g. 80.5.
+
+[ ]  17. Workout days limit
+         Do:     Enter 9 workout days.
+         Expect: You can't go over 7.
+
+[ ]  18. Back button
+         Do:     Go forward 3 steps, then tap the arrow at the top left.
+         Expect: You go back one step each time and your answers are still
+                 there. Step 1 has no arrow.
+
+[ ]  19. Finish setup
+         Do:     Complete the last step.
+         Expect: Profile is saved and you are taken on to plan your week.
+
+
+==============================================================================
+4. PLANNER (PLAN YOUR WEEK)
+==============================================================================
+
+[ ]  20a. Pick what to follow
+         Do:     Try different mixes of Weightlifting, Cardio and Steps.
+                 Use the back arrow between steps.
+         Expect: At least one must be ticked. Workout days only show for
+                 Weightlifting, and cardio days only for Cardio. On Home,
+                 anything not ticked shows as full but faded, with N/A.
+
+[ ]  20b. No goal from setup
+         Do:     Skip workout days, cardio and steps in setup, then open
+                 Planner.
+         Expect: Steps is not in the list. The workout days and cardio you
+                 plan become your weekly goals.
+
+[ ]  20. Pick workout days
+         Do:     Pick fewer days than your goal, then the exact number.
+         Expect: Continue only works at the exact number.
+
+[ ]  21. Set cardio minutes
+         Do:     Enter minutes that don't add up to your weekly goal, then
+                 ones that do.
+         Expect: Save Plan only works when the total is exactly right.
+
+[ ]  22. Save the plan
+         Do:     Tap Save Plan, then open Home.
+         Expect: Today's Plan shows today's workout and cardio from the plan.
+
+[ ]  23. Change the plan
+         Do:     Pick different days and save again.
+         Expect: Home shows the new plan.
+
+[ ]  24. No internet
+         Do:     Turn on Airplane Mode and open Planner.
+         Expect: Red internet message shows and the plan can't be saved.
+
+
+==============================================================================
+5. MACROS SETUP
+==============================================================================
+
+[ ]  25. Required boxes
+         Do:     Tap Next with calories empty.
+         Expect: "This field is required".
+
+[ ]  26. Save macros
+         Do:     Enter calories, protein, carbs and fats. Finish.
+         Expect: Home opens and the Nutrition Plan shows these targets.
+
+[ ]  27. Edit macros
+         Do:     Home > Nutrition Plan > Edit Macros. Change calories and
+                 finish.
+         Expect: The new target shows on Home.
+
+
+==============================================================================
+6. HOME - TOP OF THE SCREEN
+==============================================================================
+
+[ ]  28. Today's Plan pop-up
+         Do:     Close the app fully and reopen it.
+         Expect: Pop-up shows once with today's Steps, Cardio and Workout.
+                 "Let's go" closes it.
+
+[ ]  29. Pop-up > Weight Tracker
+         Do:     Tap Weight Tracker in the pop-up.
+         Expect: Weight Tracker opens.
+
+[ ]  30. Level ring
+         Do:     Look at the ring at the top, then earn some XP.
+         Expect: "Level" with your level number and XP shows below the
+                 ring. They match your XP and go up.
+
+[ ]  31. Find a Coach
+         Do:     Tap the person icon at the top, or the words under it.
+         Expect: "Coming Soon" pop-up opens and closes.
+
+[ ]  32. Settings button
+         Do:     Tap the cog.
+         Expect: Settings opens.
+
+[ ]  33. Sync button
+         Do:     Walk a little, then tap Sync (Apple Health connected).
+         Expect: Icon spins, then steps update.
+
+[ ]  34. Pull to refresh
+         Do:     Pull Home down.
+         Expect: Numbers reload.
+
+
+==============================================================================
+7. HOME - TODAY'S PLAN
+==============================================================================
+
+[ ]  35a. Open and close
+         Do:     Tap the card title.
+         Expect: Card is open when Home loads. It closes and opens on tap.
+
+[ ]  35. Progress bars
+         Do:     Record part of a goal.
+         Expect: Steps, Cardio and Workout each have a tile. That goal's
+                 number goes up and its bar fills by the right amount.
+
+[ ]  36. Full bar
+         Do:     Reach a goal exactly.
+         Expect: Bar fills completely, and the tile is tinted in its own
+                 colour with a tick.
+
+[ ]  37. Rest day
+         Do:     Look on a day with no workout and no cardio planned.
+         Expect: Cardio and Workout say "Rest day".
+
+[ ]  38. Only one planned
+         Do:     Look on a day with only cardio or only a workout.
+         Expect: The other one says "Not today".
+
+[ ]  39. Weekly goal already met
+         Do:     Reach your weekly cardio goal, then look at Today's Plan.
+         Expect: Cardio says "Done this week" with a tick.
+
+
+==============================================================================
+8. HOME - RECORD ACTIVITY
+==============================================================================
+
+[ ]  40. Add cardio
+         Do:     Tap +, enter 20 cardio, save. Do it again.
+         Expect: Cardio shows 40 (it adds up). XP goes up by 50 each time.
+
+[ ]  41. Add steps
+         Do:     Enter 1000 steps and save.
+         Expect: Steps go up by 1000. XP goes up by 20.
+
+[ ]  42. Add a workout
+         Do:     Enter 1 workout and save.
+         Expect: Workout is done for today. XP goes up by 50.
+
+[ ]  43. Edit today's totals
+         Do:     Tap Edit, change cardio to 30, save.
+         Expect: Cardio shows 30 (replaced, not added). XP does not change.
+
+[ ]  44. Edit to 0
+         Do:     Tap Edit, set cardio to 0, save.
+         Expect: Cardio is 0 and 50 XP is taken back.
+
+[ ]  45. Cancel an edit
+         Do:     Tap Edit, change a number, tap Cancel.
+         Expect: Nothing changes.
+
+[ ]  46. Done button
+         Do:     Tap each box, then Done.
+         Expect: Keyboard closes. Save can be reached.
+
+[ ]  46a. Boxes match what you follow
+         Do:     Save different mixes in Planner, then open Record Activity
+                 and Edit Week.
+         Expect: Anything not ticked in Planner is greyed out.
+                 Workout Mode always opens.
+
+[ ]  46b. Today's Plan with only Steps
+         Do:     Tick only Steps in Planner, then reach today's steps goal.
+         Expect: Today's Plan is complete and gives +100 XP, once a day.
+
+
+==============================================================================
+9. HOME - UPDATE PLAN
+==============================================================================
+
+[ ]  47. Change steps goal
+         Do:     Update Plan > Steps, enter a new number, save.
+         Expect: Steps goal changes on Home.
+
+[ ]  48. Change cardio goal
+         Do:     Update Plan > Cardio, enter a new number, save.
+         Expect: Planner opens to re-plan cardio only. Workout days stay the
+                 same.
+
+[ ]  49. Change workouts goal
+         Do:     Update Plan > Workouts, enter a new number, save.
+         Expect: Planner opens to re-plan workout days only. Cardio stays the
+                 same.
+
+[ ]  50. Empty or 0
+         Do:     Save with the box empty, then with 0.
+         Expect: Goal does not change.
+
+
+==============================================================================
+10. HOME - NUTRITION PLAN
+==============================================================================
+
+[ ]  51. Open and close
+         Do:     Tap the card title.
+         Expect: Card is open when Home loads. It closes and opens on tap.
+
+[ ]  51a. Calories ring
+         Do:     Add food with protein, carbs and fat.
+         Expect: Each quarter of the ring fills on its own: protein, carbs,
+                 fat and calories. The middle shows kcal left.
+
+[ ]  52. Add food
+         Do:     Add 500 kcal, 30.5 protein, 40 carbs, 10.2 fats.
+         Expect: Amounts are added to today. Home rounds them (31, 40
+                 and 10). Adding the same again shows 61, 80 and 20, because
+                 the exact amounts are kept.
+
+[ ]  53. Set totals
+         Do:     Switch to Set Totals, enter 1200 kcal, save.
+         Expect: Calories show 1200 (replaced). Any box left empty becomes 0.
+
+[ ]  54. Calories left
+         Do:     Compare kcal left with your target.
+         Expect: Target minus eaten.
+
+[ ]  55. New day
+         Do:     Open the app the next day.
+         Expect: Food is back to 0.
+
+[ ]  56. Keyboard
+         Do:     Tap each box in Add Food.
+         Expect: All 4 boxes and Save stay visible. The pop-up drops back when
+                 the keyboard closes.
+
+
+==============================================================================
+11. HOME - WEEKLY PLAN
+==============================================================================
+
+[ ]  57. Open and close
+         Do:     Tap the card title.
+         Expect: Card is closed when Home loads. It opens and closes on tap.
+
+[ ]  58. Weekly totals
+         Do:     Record cardio, steps and a workout.
+         Expect: Each weekly total goes up by the same amount.
+
+[ ]  59. Edit week
+         Do:     Tap Edit Week, raise cardio by 10, save.
+         Expect: Weekly cardio and today's cardio both go up by 10.
+
+[ ]  60. Edit week too low
+         Do:     Set a total lower than what you logged before today.
+         Expect: It stops at what was logged on earlier days.
+
+[ ]  61. New week
+         Do:     Open the app in a new week.
+         Expect: Weekly totals start again from 0.
+
+
+==============================================================================
+12. MIND DUMP
+==============================================================================
+
+[ ]  62. Add a task
+         Do:     Add "Go to the gym".
+         Expect: Task is listed. The Home button shows (0/1).
+
+[ ]  63. Tick a task
+         Do:     Tick it.
+         Expect: Task is marked done, +10 XP, Home button shows (1/1).
+
+[ ]  64. Untick a task
+         Do:     Untick it.
+         Expect: The 10 XP is taken back.
+
+[ ]  65. Daily XP limit
+         Do:     Tick 6 tasks in one day.
+         Expect: Only 5 give XP (50 in total).
+
+[ ]  66. Delete a task
+         Do:     Tap the X on a task.
+         Expect: Task is removed.
+
+[ ]  67. Limits
+         Do:     Add 31 tasks. Type more than 100 characters.
+         Expect: Stops at 30 tasks and 100 characters.
+
+[ ]  68. Saved, then cleared
+         Do:     Close and reopen the app, then check the next day.
+         Expect: Tasks are still there the same day and gone the next day.
+
+
+==============================================================================
+13. WEIGHT TRACKER
+==============================================================================
+
+[ ]  69. Log a weight
+         Do:     Log 80.5 kg.
+         Expect: It shows in the list and chart. XP goes up by 100.
+
+[ ]  70. Second weight same day
+         Do:     Log another weight.
+         Expect: It is saved, but gives no more XP today.
+
+[ ]  71. Change unit
+         Do:     Switch between kg, lbs and st.
+         Expect: All weights convert correctly.
+
+[ ]  72. Log in stone
+         Do:     Log 11 st 6 lbs.
+         Expect: Saves as about 72.6 kg.
+
+[ ]  73. Lowest and trend
+         Do:     Log a lower weight than last time.
+         Expect: Lowest updates and the trend says down.
+
+[ ]  74. Latest 7
+         Do:     Log more than 7 weights.
+         Expect: List and chart show the newest 7.
+
+[ ]  75. Stays saved
+         Do:     Close and reopen the app.
+         Expect: Weights are still there.
+
+[ ]  76. Empty weight
+         Do:     Save with nothing entered.
+         Expect: Nothing is saved.
+
+
+==============================================================================
+14. LOCK IN MODE (NOT FINISHED)
+==============================================================================
+
+Skip these for now. The button has been removed from Home.
+
+[ ]  77. Info pop-up
+         Do:     Tap Lock in Mode on Home.
+         Expect: Pop-up explains it. "Got it" closes it. "Begin the Lock in"
+                 opens the steps.
+
+[ ]  78. Number of days
+         Do:     Use the buttons and type a number, including 0 and 150.
+         Expect: Stays between 1 and 100.
+
+[ ]  79. Reminders and non-negotiables
+         Do:     Choose Yes or No, then fill in 3 non-negotiables.
+         Expect: Answers can be entered (60 characters each).
+
+[ ]  80. Last step (NOT FINISHED)
+         Do:     Try to finish.
+         Expect: Next is greyed out and nothing is saved. Known gap.
+
+
+==============================================================================
+15. MY HEALTH
+==============================================================================
+
+[ ]  81. Apple Watch data
+         Do:     Connect Apple Health and open My Health.
+         Expect: Sleep, HRV and Resting HR show.
+
+[ ]  82. Compare with Apple Health
+         Do:     Open Apple's Health app beside it.
+         Expect: The numbers match.
+
+[ ]  83. Not connected
+         Do:     Disconnect Apple Health and open My Health.
+         Expect: No numbers, and a note about connecting.
+
+[ ]  84. Other cards (NOT FINISHED)
+         Do:     Look at Recovery, Water and VO2.
+         Expect: Empty for now. Known gap.
+
+
+==============================================================================
+16. APPLE HEALTH AND MYFITNESSPAL (IPHONE ONLY)
+==============================================================================
+
+[ ]  85. Connect
+         Do:     Settings > Apple Health > Connect, allow everything.
+         Expect: Status says Connected.
+
+[ ]  86. Steps fill in
+         Do:     Walk, then sync Home.
+         Expect: Steps match Apple Health.
+
+[ ]  87. Food fills in
+         Do:     Log food in MyFitnessPal (sharing to Apple Health), then sync
+                 Home.
+         Expect: Nutrition Plan fills in with whole numbers and matches
+                 MyFitnessPal. 87.8 shows as 88.
+
+[ ]  88. No double counting
+         Do:     Sync twice in a row.
+         Expect: Steps and food do not go up twice.
+
+[ ]  89. Disconnect
+         Do:     Settings > Apple Health, confirm.
+         Expect: FitBounty stops reading new data.
+
+
+==============================================================================
+17. WORKOUTS - LIST
+==============================================================================
+
+[ ]  90. Open a workout
+         Do:     Tap a FitBounty workout.
+         Expect: Exercises show with sets, reps and rest.
+
+[ ]  91. All Workouts
+         Do:     Tap All Workouts.
+         Expect: Back to the list.
+
+[ ]  92. Delete my workout
+         Do:     Tap the bin on one of My Workouts. Try Cancel, then Delete.
+         Expect: Cancel keeps it. Delete removes it. Your PRs are kept.
+
+[ ]  93. Workout limit
+         Do:     Make 7 workouts, then tap +.
+         Expect: "Workout limit reached".
+
+
+==============================================================================
+18. WORKOUTS - CREATE YOUR OWN
+==============================================================================
+
+[ ]  94. Missing details
+         Do:     Save with no name, then with no exercises.
+         Expect: A message says what is missing.
+
+[ ]  95. Name already used
+         Do:     Use the name of a workout you already have.
+         Expect: "Name taken".
+
+[ ]  96. Add an exercise
+         Do:     Search and pick one, then type a brand new one.
+         Expect: Both are added to the list.
+
+[ ]  97. Sets, reps and rest checks
+         Do:     Try 0 or 21 sets, only one reps box, and 901 rest.
+         Expect: Each is refused with a message.
+
+[ ]  98. Rest left empty
+         Do:     Add an exercise with no rest.
+         Expect: Rest is 120 seconds.
+
+[ ]  99. Save
+         Do:     Save the workout.
+         Expect: It shows under My Workouts.
+
+
+==============================================================================
+19. WORKOUT MODE
+==============================================================================
+
+[ ] 100. Timer
+         Do:     Start, pause and resume.
+         Expect: Time stops while paused and carries on after.
+
+[ ] 101. Tick a set
+         Do:     Enter reps and weight, tick the set.
+         Expect: Progress % goes up, rest countdown starts, the lime border
+                 moves to the next set.
+
+[ ] 102. Skip the rest
+         Do:     Tap the rest countdown.
+         Expect: Rest ends and the workout timer is back.
+
+[ ] 103. Rest notification
+         Do:     Tick a set and lock the phone.
+         Expect: "Rest over" notification arrives on time.
+
+[ ] 104. Untick a set
+         Do:     Untick it.
+         Expect: Progress goes down and the rest stops.
+
+[ ] 105. Notes
+         Do:     Write a note, finish, and open the same workout again.
+         Expect: Note is still there.
+
+[ ] 106. Previous best
+         Do:     Do the same workout a second time.
+         Expect: Your best reps and weight show as grey hints.
+
+[ ] 107. Close the app mid-workout
+         Do:     Close the app fully, reopen, tap Workouts.
+         Expect: Workout opens again with everything still entered.
+
+[ ] 108. Exit
+         Do:     Tap Exit. Try Cancel, then Discard.
+         Expect: Cancel keeps going. Discard clears it and goes back to
+                 Workouts.
+
+[ ] 109. Edit during a workout
+         Do:     Start one of My Workouts, tap Edit Workout, add and remove an
+                 exercise, save.
+         Expect: List updates. You are warned before removing an exercise with
+                 ticked sets.
+
+[ ] 110. Finish
+         Do:     Tap Finish Workout.
+         Expect: Summary shows each set. New bests say New PR.
+
+[ ] 111. Save & Finish
+         Do:     Tap Save & Finish.
+         Expect: Home opens and today's workout is counted.
+
+[ ] 112. XP for a workout
+         Do:     Note your XP before and after Save & Finish.
+         Expect: +50 XP for the workout, plus XP for any goals it
+                 completes. Done offline, the 50 is added once back online.
+
+[ ] 113. Finish with nothing ticked
+         Do:     Start a workout, tick no sets, finish and save.
+         Expect: It still counts as a workout done today.
+
+
+==============================================================================
+20. MY PRS
+==============================================================================
+
+[ ] 114. No PRs yet
+         Do:     Open My PRs on a new account.
+         Expect: "No PRs yet" message.
+
+[ ] 115. Best lifts
+         Do:     Finish a workout with a heavier weight, then open My PRs.
+         Expect: The new best shows, plus the best for each set.
+
+[ ] 116. Lower weight
+         Do:     Finish a workout with a lighter weight.
+         Expect: PR does not change.
+
+
+==============================================================================
+21. REWARDS
+==============================================================================
+
+[ ] 117. Why have a Reward System?
+         Do:     Tap it.
+         Expect: Pop-up opens and closes.
+
+[ ] 118. Create a reward
+         Do:     Create "New Shoes" for 500 XP.
+         Expect: It shows in the list with the XP still to go.
+
+[ ] 119. Missing details
+         Do:     Save with no name, then with 0 XP.
+         Expect: A message says what is wrong.
+
+[ ] 120. Edit a reward
+         Do:     Change the name and XP.
+         Expect: Changes show.
+
+[ ] 121. Delete a reward
+         Do:     Try Cancel, then Delete.
+         Expect: Cancel keeps it. Delete removes it.
+
+[ ] 122. Not enough XP
+         Do:     Look at a reward that costs more than you have.
+         Expect: It says how much XP is still to go and has no Redeem button.
+
+[ ] 123. Redeem
+         Do:     Redeem one you can afford, tapping quickly twice.
+         Expect: XP is taken once and the reward shows as redeemed.
+
+[ ] 124. Still redeemed
+         Do:     Close and reopen the app.
+         Expect: It is still marked as redeemed.
+
+
+==============================================================================
+22. GOALS, XP AND LEVELS
+==============================================================================
+
+[ ] 125. Reach a daily goal
+         Do:     Complete Steps, Cardio or Workout for today.
+         Expect: Goal pop-up shows. After it closes, no other animation
+                 plays on Home.
+
+[ ] 125a. Cardio success pop-up
+         Do:     Complete today's Cardio goal.
+         Expect: The pop-up shows the target, and the arrow flies in, hits
+                 the middle and stays there.
+
+[ ] 126. Only once
+         Do:     Close and reopen the app.
+         Expect: The same goal is not celebrated again.
+
+[ ] 127. Several goals at once
+         Do:     Complete two goals with one save.
+         Expect: One pop-up lists both with the total XP.
+
+[ ] 128. Today's Plan complete
+         Do:     Complete everything planned today.
+         Expect: +100 XP, once a day.
+
+[ ] 129. Nutrition complete
+         Do:     Reach your calorie target, then go over it.
+         Expect: +100 XP once. Going over gives no more.
+
+[ ] 130. Weekly goals
+         Do:     Reach weekly cardio, steps and workouts.
+         Expect: +150 XP for each, once a week.
+
+[ ] 131. Weekly Plan complete
+         Do:     Reach all three weekly goals.
+         Expect: Another +200 XP, once a week.
+
+[ ] 132. Level Up
+         Do:     Earn enough XP to reach the next level.
+         Expect: Level Up pop-up shows. Level 2 is 100 XP, level 3 is 250,
+                 level 4 is 450.
+
+[ ] 133. Level Up on other screens
+         Do:     Reach a level by logging a weight, then by ticking a Mind
+                 Dump task.
+         Expect: Level Up shows on the screen you are on.
+
+[ ] 134. Pop-up order
+         Do:     Complete a goal that also takes you up a level.
+         Expect: Level Up first, then the goal pop-up, then the arrow.
+
+
+==============================================================================
+23. NO INTERNET (AIRPLANE MODE)
+==============================================================================
+
+[ ] 135. Open the app
+         Do:     Reopen the app while logged in.
+         Expect: App opens and you stay logged in.
+
+[ ] 136. Message
+         Do:     Look around the app.
+         Expect: "Device requires Internet connection" shows, and goes when
+                 you are back online.
+
+[ ] 137. Rewards
+         Do:     Open Rewards.
+         Expect: Red message shows. Only "Why have a Reward System?" can be
+                 used.
+
+[ ] 138. Do a workout
+         Do:     Open a workout you have already downloaded, finish and save
+                 it.
+         Expect: "Saved offline" shows.
+
+[ ] 139. Back online
+         Do:     Turn the internet on and reopen the app.
+         Expect: The workout uploads once and counts on the day you did it.
+
+[ ] 140. Weight offline
+         Do:     Log a weight, then go back online.
+         Expect: Weight is saved straight away. The 100 XP is added once
+                 later.
+
+
+==============================================================================
+24. SETTINGS
+==============================================================================
+
+[ ] 141. Notifications (NOT FINISHED)
+         Do:     Tap Notifications, move the switches, then tap back.
+         Expect: The Notifications screen opens with 6 switches that move.
+                 They don't save or do anything yet. Back opens Settings.
+
+[ ] 142. Health debug
+         Do:     Tap Health debug (temp).
+         Expect: Shows raw Apple Health data. Remove before release.
+
+[ ] 143. Log out
+         Do:     Tap Log out.
+         Expect: Login page opens. Reopening the app does not log you back in.
+
+[ ] 144. Different account
+         Do:     Log in with another account on the same phone.
+         Expect: You don't see the first account's weights, tasks or XP.
+
+
+==============================================================================
+25. LOOK AND FEEL (CHECK ON EVERY SCREEN)
+==============================================================================
+
+[ ] 145. Tabs
+         Do:     Tap Home, My Health, Rewards, Workouts and Planner.
+         Expect: Each opens the right screen. Nothing is hidden behind the tab
+                 bar.
+
+[ ] 146. Text in boxes
+         Do:     Type in boxes on every screen.
+         Expect: White text on dark boxes, black text on white boxes. Hints
+                 are grey.
+
+[ ] 147. Comma decimals
+         Do:     Set the phone's region to one that uses commas, then log a
+                 weight of 80,5.
+         Expect: Saves as 80.5.
+
+[ ] 148. Small and large phones
+         Do:     Open each screen on both.
+         Expect: Nothing is cut off or overlapping.
+
+
+==============================================================================
+NOTES / FAILED TESTS
+==============================================================================
+
+Test no.   What happened
+________   ____________________________________________________________
+________   ____________________________________________________________
+________   ____________________________________________________________

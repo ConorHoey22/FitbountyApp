@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { APP_BG_GRADIENT } from '../components/ScreenBackground';
 import {
   View,
-  TextInput,
   Text,
   Alert,
   StyleSheet,
@@ -10,8 +10,19 @@ import {
   KeyboardAvoidingView,
   Platform,
   StatusBar,
+  ScrollView,
+  Image,
+  Dimensions,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import AuthBackground from '../components/AuthBackground';
+import DoneInput from '../components/NumpadDone';
+import GlassCard from '../components/GlassCard';
+import { font } from '../utils/fonts';
+import { color, border } from '../components/homeDesign';
 import { supabase } from '../lib/supabase';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function RegisterScreen({ navigation }) {
   const [email, setEmail] = useState('');
@@ -19,6 +30,9 @@ export default function RegisterScreen({ navigation }) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
 
   // Entrance animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -57,7 +71,21 @@ export default function RegisterScreen({ navigation }) {
     }).start();
   };
 
+  const validatePassword = (pw) => {
+    if (pw.length < 8) return 'Password must be at least 8 characters';
+    if (!/\d/.test(pw)) return 'Password must include a number';
+    if (!/[!@#$%^&*(),.?":{}|<>]/.test(pw)) return 'Password must include a special character (e.g. !)';
+    return '';
+  };
+
   const handleRegister = async () => {
+    const pwError = validatePassword(password);
+    if (pwError) {
+      setPasswordError(pwError);
+      return;
+    }
+    setPasswordError('');
+
     if (password !== confirmPassword) {
       Alert.alert('Password Error', 'Passwords do not match.');
       return;
@@ -98,7 +126,12 @@ export default function RegisterScreen({ navigation }) {
               UserHasMacros: false,
               isCardioRewarded : false, 
               isWorkoutsRewarded : false, 
-              isDailyStepsRewarded : false, 
+              isDailyStepsRewarded : false,
+              workoutXPAmount : 0,
+              cardioXPAmount: 0,
+              stepsXPAmount: 0,
+              nutritionXPAmount: 0,
+              isCardioRewarded: 0,
             },
           ]);
 
@@ -107,7 +140,10 @@ export default function RegisterScreen({ navigation }) {
         }
       }
     } catch (err) {
-      Alert.alert('Error', err.message);
+      const msg = err.message?.toLowerCase().includes('password')
+        ? 'Password must include a number and a special character.'
+        : err.message;
+      Alert.alert('Error', msg);
     } finally {
       setLoading(false);
     }
@@ -120,250 +156,327 @@ export default function RegisterScreen({ navigation }) {
     >
       <StatusBar barStyle="light-content" />
 
-      {/* Background accent blobs */}
-      <View style={styles.blobTopRight} />
-      <View style={styles.blobBottomLeft} />
+      {/* Background */}
+      <AuthBackground colors={BG_GRADIENT} />
 
-      <Animated.View
-        style={[
-          styles.container,
-          { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
-        ]}
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>NEW ACCOUNT</Text>
-          </View>
-          <Text style={styles.title}>Create{'\n'}Account</Text>
-          <Text style={styles.subtitle}>
-            Start your fitness journey today
-          </Text>
-        </View>
-
-        {/* Form */}
-        <View style={styles.form}>
-          <View style={styles.fieldWrapper}>
-            <Text style={styles.label}>EMAIL</Text>
-            <TextInput
-              placeholder="you@example.com"
-              placeholderTextColor="#4a4a5a"
-              value={email}
-              onChangeText={setEmail}
-              style={[
-                styles.input,
-                focusedField === 'email' && styles.inputFocused,
-              ]}
-              onFocus={() => setFocusedField('email')}
-              onBlur={() => setFocusedField(null)}
-              autoCapitalize="none"
-              keyboardType="email-address"
+        <Animated.View
+          style={[
+            styles.container,
+            { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
+          ]}
+        >
+          {/* Header */}
+          <View style={styles.header}>
+            <Image
+              source={require('../lib/assets/FBLogoFull.png')}
+              style={styles.image}
             />
           </View>
 
-          <View style={styles.fieldWrapper}>
-            <Text style={styles.label}>PASSWORD</Text>
-            <TextInput
-              placeholder="Min. 8 characters"
-              placeholderTextColor="#4a4a5a"
-              value={password}
-              onChangeText={setPassword}
-              style={[
-                styles.input,
-                focusedField === 'password' && styles.inputFocused,
-              ]}
-              onFocus={() => setFocusedField('password')}
-              onBlur={() => setFocusedField(null)}
-              secureTextEntry
-            />
+          <View style={styles.titleWrapper}>
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>NEW ACCOUNT</Text>
+            </View>
+            {/* <Text style={styles.title}>Create{'\n'}Account</Text> */}
+            <Text style={styles.title}>
+              Start your fitness journey today
+            </Text>
           </View>
 
-          <View style={styles.fieldWrapper}>
-            <Text style={styles.label}>CONFIRM PASSWORD</Text>
-            <TextInput
-              placeholder="Repeat your password"
-              placeholderTextColor="#4a4a5a"
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              style={[
-                styles.input,
-                focusedField === 'confirm' && styles.inputFocused,
-                confirmPassword.length > 0 && password !== confirmPassword
-                  ? styles.inputError
-                  : null,
-              ]}
-              onFocus={() => setFocusedField('confirm')}
-              onBlur={() => setFocusedField(null)}
-              secureTextEntry
-            />
-            {confirmPassword.length > 0 && password !== confirmPassword && (
-              <Text style={styles.errorText}>Passwords do not match</Text>
-            )}
-          </View>
+          {/* Form Card */}
+          <GlassCard style={styles.card}>
+            <View style={styles.fieldWrapper}>
+              <Text style={styles.label}>EMAIL</Text>
+              <View
+                style={[
+                  styles.inputContainer,
+                  focusedField === 'email' && styles.inputFocused,
+                ]}
+              >
+                <Ionicons
+                  name="mail-outline"
+                  size={18}
+                  color={focusedField === 'email' ? ACCENT : MUTED}
+                  style={styles.inputIcon}
+                />
+                <DoneInput
+                  placeholder="Enter your email"
+                  placeholderTextColor={PLACEHOLDER}
+                  value={email}
+                  onChangeText={setEmail}
+                  style={[styles.input, { flex: 1 }]}
+                  onFocus={() => setFocusedField('email')}
+                  onBlur={() => setFocusedField(null)}
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                />
+              </View>
+            </View>
 
-          <Animated.View style={{ transform: [{ scale: scaleBtn }], marginTop: 8 }}>
-            <TouchableOpacity
-              style={[styles.button, loading && styles.buttonLoading]}
-              onPress={handleRegister}
-              onPressIn={handlePressIn}
-              onPressOut={handlePressOut}
-              disabled={loading}
-              activeOpacity={1}
-            >
-              {loading ? (
-                <Text style={styles.buttonText}>CREATING ACCOUNT…</Text>
-              ) : (
-                <Text style={styles.buttonText}>GET STARTED →</Text>
+            <View style={styles.fieldWrapper}>
+              <Text style={styles.label}>PASSWORD</Text>
+              <View
+                style={[
+                  styles.inputContainer,
+                  focusedField === 'password' && styles.inputFocused,
+                  passwordError && styles.inputError,
+                ]}
+              >
+                <Ionicons
+                  name="lock-closed-outline"
+                  size={18}
+                  color={focusedField === 'password' ? ACCENT : MUTED}
+                  style={styles.inputIcon}
+                />
+                <DoneInput
+                  placeholder="Enter your password"
+                  placeholderTextColor={PLACEHOLDER}
+                  value={password}
+                  onChangeText={(t) => { setPassword(t); setPasswordError(''); }}
+                  style={[styles.input, { flex: 1 }]}
+                  onFocus={() => setFocusedField('password')}
+                  onBlur={() => setFocusedField(null)}
+                  secureTextEntry={!showPassword}
+                />
+                <TouchableOpacity
+                  onPress={() => setShowPassword(!showPassword)}
+                  style={styles.eyeIcon}
+                >
+                  <Ionicons
+                    name={showPassword ? 'eye-outline' : 'eye-off-outline'}
+                    size={18}
+                    color={MUTED}
+                  />
+                </TouchableOpacity>
+              </View>
+              {passwordError ? (
+                <Text style={styles.errorText}>{passwordError}</Text>
+              ) : null}
+            </View>
+
+            <View style={styles.fieldWrapper}>
+              <Text style={styles.label}>CONFIRM PASSWORD</Text>
+              <View
+                style={[
+                  styles.inputContainer,
+                  focusedField === 'confirm' && styles.inputFocused,
+                  confirmPassword.length > 0 && password !== confirmPassword
+                    ? styles.inputError
+                    : null,
+                ]}
+              >
+                <Ionicons
+                  name="lock-closed-outline"
+                  size={18}
+                  color={focusedField === 'confirm' ? ACCENT : MUTED}
+                  style={styles.inputIcon}
+                />
+                <DoneInput
+                  placeholder="Confirm your password"
+                  placeholderTextColor={PLACEHOLDER}
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  style={[styles.input, { flex: 1 }]}
+                  onFocus={() => setFocusedField('confirm')}
+                  onBlur={() => setFocusedField(null)}
+                  secureTextEntry={!showConfirmPassword}
+                />
+                <TouchableOpacity
+                  onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                  style={styles.eyeIcon}
+                >
+                  <Ionicons
+                    name={showConfirmPassword ? 'eye-outline' : 'eye-off-outline'}
+                    size={18}
+                    color={MUTED}
+                  />
+                </TouchableOpacity>
+              </View>
+              {confirmPassword.length > 0 && password !== confirmPassword && (
+                <Text style={styles.errorText}>Passwords do not match</Text>
               )}
-            </TouchableOpacity>
-          </Animated.View>
-        </View>
+            </View>
 
-        {/* Footer */}
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>Already have an account? </Text>
-          <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-            <Text style={styles.footerLink}>Sign In</Text>
-          </TouchableOpacity>
-        </View>
-      </Animated.View>
+            <Animated.View style={{ transform: [{ scale: scaleBtn }], marginTop: 8 }}>
+              <TouchableOpacity
+                style={[styles.button, loading && styles.buttonLoading]}
+                onPress={handleRegister}
+                onPressIn={handlePressIn}
+                onPressOut={handlePressOut}
+                disabled={loading}
+                activeOpacity={1}
+              >
+                {loading ? (
+                  <Text style={styles.buttonText}>CREATING ACCOUNT…</Text>
+                ) : (
+                  <Text style={styles.buttonText}>GET STARTED →</Text>
+                )}
+              </TouchableOpacity>
+            </Animated.View>
+
+            {/* Footer */}
+            <View style={styles.footer}>
+              <Text style={styles.footerText}>Already have an account? </Text>
+              <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+                <Text style={styles.footerLink}>Sign In</Text>
+              </TouchableOpacity>
+            </View>
+          </GlassCard>
+        </Animated.View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
-const ACCENT = '#C6F135';       // electric lime
-const BG = '#0E0E12';           // near-black
-const SURFACE = '#18181F';      // card surface
-const BORDER = '#2a2a35';       // default border
-const BORDER_FOCUS = '#C6F135'; // focused border
-const BORDER_ERROR = '#FF4D6D'; // error border
+// ─── Palette — black + glass card + soft lime (matches Home) ─────
+const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.js
+const TEXT = '#FFFFFF';                      // headings / labels / input text
+const WHITE = '#FFFFFF';
+const MUTED = '#FFFFFF';                     // secondary text / icons
+const PLACEHOLDER = color.placeholder;
+const INPUT_BG = color.surfaceRaised;   // translucent input fill
+const INPUT_BORDER = color.line;
+const INPUT_FOCUS_BG = color.pressed;
+const DIVIDER = color.line;
+const ACCENT = color.accent;                    // red — focus, links
+const ON_ACCENT = color.onButton;                 // text on the white button
+const BORDER_ERROR = color.danger;
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: BG,
+    backgroundColor: color.bg,
   },
 
-  // Background decorative blobs
-  blobTopRight: {
-    position: 'absolute',
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    backgroundColor: ACCENT,
-    opacity: 0.06,
-    top: -80,
-    right: -80,
-  },
-  blobBottomLeft: {
-    position: 'absolute',
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: '#5B4FE8',
-    opacity: 0.07,
-    bottom: 60,
-    left: -80,
-  },
 
-  container: {
-    flex: 1,
-    paddingHorizontal: 28,
+  scrollContent: {
+    flexGrow: 1,
     justifyContent: 'center',
+    paddingVertical: 24,
+  },
+  container: {
+    paddingHorizontal: 28,
   },
 
   // Header
   header: {
-    marginBottom: 40,
+    alignItems: 'center',
+    marginBottom: -SCREEN_WIDTH * 0.30,
+    marginTop: -120,
+  },
+  image: {
+    width: SCREEN_WIDTH * 1.2,
+    height: SCREEN_WIDTH * 1,
+    resizeMode: 'contain',
+    alignSelf: 'center',
+  },
+  titleWrapper: {
+    marginBottom: 24,
   },
   badge: {
     alignSelf: 'flex-start',
-    backgroundColor: ACCENT + '22',
+    backgroundColor: WHITE + '26',
     borderWidth: 1,
-    borderColor: ACCENT + '55',
+    borderColor: WHITE + '66',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 4,
+    borderRadius: 8,
     marginBottom: 16,
   },
   badgeText: {
-    color: ACCENT,
+    color: WHITE,
     fontSize: 10,
-    fontWeight: '700',
+    ...font('700'),
     letterSpacing: 2,
   },
   title: {
-    fontSize: 44,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    lineHeight: 50,
-    letterSpacing: -1,
+    fontSize: 20,
+    ...font('700'),
+    color: WHITE,
+    // lineHeight: 50,
+
     marginBottom: 10,
   },
   subtitle: {
     fontSize: 15,
-    color: '#6B6B80',
+    ...font('400'),
+    color: WHITE,
     letterSpacing: 0.2,
   },
 
-  // Form
-  form: {
-    gap: 4,
+  // Card
+  // Glass look + edge come from GlassCard
+  card: {
+    padding: 24,
   },
   fieldWrapper: {
     marginBottom: 18,
   },
   label: {
-    color: '#5a5a6e',
+    color: TEXT,
     fontSize: 10,
-    fontWeight: '700',
+    ...font('700'),
     letterSpacing: 1.5,
     marginBottom: 8,
   },
-  input: {
-    backgroundColor: SURFACE,
-    borderWidth: 1.5,
-    borderColor: BORDER,
-    color: '#FFFFFF',
-    padding: 16,
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: INPUT_BG,
+    borderWidth: border.width,
+    borderColor: INPUT_BORDER,
     borderRadius: 12,
-    fontSize: 15,
-    letterSpacing: 0.3,
+    paddingHorizontal: 14,
   },
   inputFocused: {
-    borderColor: BORDER_FOCUS,
-    backgroundColor: '#1c1c24',
+    borderColor: ACCENT,
+    backgroundColor: INPUT_FOCUS_BG,
   },
   inputError: {
     borderColor: BORDER_ERROR,
   },
+  inputIcon: {
+    color: MUTED,
+    marginRight: 10,
+  },
+  input: {
+    paddingVertical: 15,
+    fontSize: 15,
+    ...font('400'),
+    color: TEXT,
+    letterSpacing: 0.3,
+  },
+  eyeIcon: {
+    paddingLeft: 10,
+  },
   errorText: {
     color: BORDER_ERROR,
     fontSize: 11,
+    ...font('400'),
     marginTop: 6,
     letterSpacing: 0.3,
   },
 
   // Button
   button: {
-    backgroundColor: ACCENT,
+    backgroundColor: color.button,
     paddingVertical: 18,
-    borderRadius: 14,
+    borderRadius: 999,
     alignItems: 'center',
     marginTop: 8,
-    shadowColor: ACCENT,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.35,
-    shadowRadius: 20,
-    elevation: 8,
   },
   buttonLoading: {
     opacity: 0.7,
   },
   buttonText: {
-    color: '#0E0E12',
+    color: ON_ACCENT,
     fontSize: 14,
-    fontWeight: '900',
+    ...font('800'),
     letterSpacing: 2,
   },
 
@@ -371,15 +484,16 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 36,
+    marginTop: 20,
   },
   footerText: {
-    color: '#5a5a6e',
+    color: MUTED,
     fontSize: 14,
+    ...font('400'),
   },
   footerLink: {
     color: ACCENT,
     fontSize: 14,
-    fontWeight: '700',
+    ...font('700'),
   },
 });

@@ -1,44 +1,40 @@
-import React, { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, AppState } from 'react-native';
 
-const RestTimer = forwardRef(({
-  onTimerComplete,
-}, ref) => {
+// Rest timer for Workout Mode (red) — counts down after a set is completed.
+//
+// Controlled by the parent with `endsAt` (ms timestamp of when the rest finishes).
+// The time left is always worked out from the clock, so it stays right when the
+// app was in the background, the phone was locked, or the app was closed.
+// `onTimerComplete` is called once when the rest is over (including if it ran
+// out while the app was away).
+export default function RestTimer({ endsAt, onTimerComplete }) {
+  const secondsLeftNow = () => (endsAt ? Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)) : 0);
+  const [secondsLeft, setSecondsLeft] = useState(secondsLeftNow);
 
-  const [secondsLeft, setSecondsLeft] = useState(0);
-  const [isRunning, setIsRunning] = useState(false);
-  const [duration, setDuration] = useState(180);
-  const intervalRef = useRef(null);
-
-  useImperativeHandle(ref, () => ({
-    start: (customDuration) => {
-      const d = customDuration || 180;
-      setDuration(d);
-      setSecondsLeft(d);
-      setIsRunning(true);
-    },
-    stop: () => {
-      setIsRunning(false);
-      clearInterval(intervalRef.current);
-    },
-  }));
-
+  // Tick every second while a rest is running
   useEffect(() => {
-    if (isRunning) {
-      intervalRef.current = setInterval(() => {
-        setSecondsLeft(prev => {
-          if (prev <= 1) {
-            clearInterval(intervalRef.current);
-            setIsRunning(false);
-            onTimerComplete?.();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    }
-    return () => clearInterval(intervalRef.current);
-  }, [isRunning]);
+    setSecondsLeft(secondsLeftNow());
+    if (!endsAt) return undefined;
+    const interval = setInterval(() => setSecondsLeft(secondsLeftNow()), 1000);
+    return () => clearInterval(interval);
+  }, [endsAt]);
+
+  // Back from the background / unlocked → catch up straight away
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setSecondsLeft(secondsLeftNow());
+    });
+    return () => sub.remove();
+  }, [endsAt]);
+
+  // Finished — handled in an effect (not while rendering) so the parent's
+  // state isn't updated during this component's render
+  // (checked against the clock, not `secondsLeft` — that still holds the old 0
+  // for one render right after a new rest starts)
+  useEffect(() => {
+    if (endsAt && secondsLeftNow() === 0) onTimerComplete?.();
+  }, [endsAt, secondsLeft]);
 
   const formatTime = (secs) => {
     const m = Math.floor(secs / 60).toString().padStart(2, '0');
@@ -47,15 +43,30 @@ const RestTimer = forwardRef(({
   };
 
   return (
-    <View style={{ backgroundColor: 'rgba(16,185,129,0.1)', padding: 10, borderRadius: 12 }}>
-      <Text style={{ color: '#10b981', fontSize: 22, fontWeight: 'bold' }}>  
-        {isRunning ?  formatTime(secondsLeft) : ''}
-      </Text>
-      <TouchableOpacity onPress={() => restTimerRef.current?.start(180)}>
- 
-      </TouchableOpacity>
+    <View style={styles.row}>
+      <Text style={styles.label}>Rest</Text>
+      <Text style={styles.time}>{formatTime(secondsLeft)}</Text>
     </View>
   );
-});
+}
 
-export default RestTimer;
+const RED = '#EF4444';
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  label: {
+    color: RED,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  time: {
+    color: RED,
+    fontSize: 16,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
+});
