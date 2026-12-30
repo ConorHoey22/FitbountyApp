@@ -1,6 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react';
 import ScreenBackground from '../components/ScreenBackground';
 import {
+  AppState,
   View,
   Text,
   StyleSheet,
@@ -62,7 +63,12 @@ export default function WeightTrackerScreen() {
     }
   }, []);
 
-  useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
+  // Read again each time this screen is opened, or the app comes back to it (it may be a new day)
+  useFocusEffect(useCallback(() => {
+    refresh();
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && refresh());
+    return () => sub.remove();
+  }, [refresh]));
 
   // ── Conversion helpers ──────────────────────────────────────────────────
   const lbsToKg  = (lbs) => lbs / 2.20462;
@@ -79,6 +85,15 @@ export default function WeightTrackerScreen() {
     if (unit === 'kg')  return `${kg.toFixed(1)} kg`;
     if (unit === 'lbs') return `${kgToLbs(kg).toFixed(1)} lbs`;
     if (unit === 'st')  return kgToSt(kg);
+  };
+
+  // Size of a weight change: in st mode, changes under a stone show as pounds
+  const convertDiff = (kg) => {
+    if (unit !== 'st') return convertWeight(kg);
+    const lbs = kgToLbs(kg);
+    if (Number(lbs.toFixed(1)) < 14) return `${lbs.toFixed(1)} lbs`;
+    const total = Math.round(lbs); // round before splitting, so never "1st 14lbs"
+    return `${Math.floor(total / 14)}st ${total % 14}lbs`;
   };
 
   // ── Chart data ──────────────────────────────────────────────────────────
@@ -99,10 +114,15 @@ export default function WeightTrackerScreen() {
     if (weights.length < 2) return null;
     const diff = weights[weights.length - 1].weight - weights[weights.length - 2].weight;
     if (Math.abs(diff) < 0.05) return { icon: 'remove-outline', color: '#FFFFFF', label: 'Stable' };
-    if (diff < 0) return { icon: 'trending-down-outline', color: '#FFFFFF', label: `${Math.abs(diff).toFixed(1)} kg down` };
-    return { icon: 'trending-up-outline', color: '#FFFFFF', label: `${diff.toFixed(1)} kg up` };
+    if (diff < 0) return { icon: 'trending-down-outline', color: '#FFFFFF', label: `${convertDiff(Math.abs(diff))} down` };
+    return { icon: 'trending-up-outline', color: '#FFFFFF', label: `${convertDiff(diff)} up` };
   };
   const trend = getTrend();
+
+  // ── Today's weight: the latest one, if it was logged today ──────────────
+  const latestWeight = weights.length > 0 ? weights[weights.length - 1] : null;
+  const loggedToday = !!latestWeight
+    && new Date(latestWeight.date).toDateString() === new Date().toDateString();
 
   // ── Save ────────────────────────────────────────────────────────────────
   const saveWeight = async () => {
@@ -131,8 +151,6 @@ export default function WeightTrackerScreen() {
     }
   };
 
-  const latestWeight = weights.length > 0 ? weights[weights.length - 1] : null;
-
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
@@ -146,18 +164,9 @@ export default function WeightTrackerScreen() {
         {/* ── Header ── */}
         <View style={styles.header}>
           <View>
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>WEIGHT TRACKER</Text>
-            </View>
             <Text style={styles.title}>Your Progress</Text>
             <Text style={styles.subtitle}>Log daily to earn XP</Text>
           </View>
-          {latestWeight && (
-            <View style={styles.currentWeightPill}>
-              <Ionicons name="scale-outline" size={14} color={ACCENT} />
-              <Text style={styles.currentWeightText}>{convertWeight(latestWeight.weight)}</Text>
-            </View>
-          )}
         </View>
 
         {/* ── XP toast ── */}
@@ -168,13 +177,21 @@ export default function WeightTrackerScreen() {
           </View>
         )}
 
+        {/* ── Today's weight ── */}
+        {latestWeight && (
+          <View style={[styles.statsRow, styles.todayRow]}>
+            <View style={styles.statCard}><CardFill />
+              <Text style={styles.statLabel}>TODAY'S WEIGHT</Text>
+              <Text style={[styles.statValue, styles.todayValue]}>
+                {loggedToday ? convertWeight(latestWeight.weight) : 'Pending'}
+              </Text>
+            </View>
+          </View>
+        )}
+
         {/* ── Stats row ── */}
         {weights.length > 0 && (
           <View style={styles.statsRow}>
-            <View style={styles.statCard}><CardFill />
-              <Text style={styles.statLabel}>ENTRIES</Text>
-              <Text style={styles.statValue}>{weights.length}</Text>
-            </View>
             <View style={styles.statCard}><CardFill />
               <Text style={styles.statLabel}>LOWEST</Text>
               <Text style={styles.statValue}>
@@ -388,12 +405,8 @@ const styles = StyleSheet.create({
 
   // Header
   header:             { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 20 },
-  badge:              { alignSelf: 'flex-start', backgroundColor: ACCENT + '22', borderWidth: 1, borderColor: ACCENT + '55', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, marginBottom: 8 },
-  badgeText:          { color: ACCENT, fontSize: 9, fontWeight: '700', letterSpacing: 1.5 },
   title:              { fontSize: 32, fontWeight: '800', color: '#FFFFFF', letterSpacing: -1 },
   subtitle:           { fontSize: 14, color: '#FFFFFF', marginTop: 4 },
-  currentWeightPill:  { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: ACCENT + '18', borderWidth: 1, borderColor: ACCENT + '44', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
-  currentWeightText:  { color: ACCENT, fontSize: 14, fontWeight: '800' },
 
   // XP toast
   xpToast:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: ACCENT, borderRadius: 12, paddingVertical: 10, marginBottom: 16 },
@@ -403,9 +416,11 @@ const styles = StyleSheet.create({
   statsRow:   { flexDirection: 'row', gap: 10, marginBottom: 20 },
   statCard:   { flex: 1, backgroundColor: CARD, overflow: 'hidden', borderRadius: 12, borderWidth: 1.5, borderColor: ui.cardBorder, padding: 14 },
   statLabel:  { color: '#FFFFFF', fontSize: 9, fontWeight: '700', letterSpacing: 1.5, marginBottom: 6 },
-  statValue:  { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
+  statValue:  { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
   trendRow:   { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  trendText:  { flexShrink: 1, fontSize: 12 },
+  trendText:  { flexShrink: 1 },
+  todayRow:   { marginBottom: 10 },
+  todayValue: { fontSize: 24 },
 
   // Toggle
   toggleWrapper: { flexDirection: 'row', justifyContent: 'center', alignSelf: 'center', marginBottom: 20, gap: 8, padding: 4, borderRadius: 999, backgroundColor: ui.surface, borderWidth: 1.5, borderColor: ui.cardBorder },

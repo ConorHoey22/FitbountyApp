@@ -5,12 +5,57 @@ Last updated: 30 Dec 2026
 Numbers stay the same, so an item keeps its number after others are fixed.
 
 
-STILL OPEN
+PRIORITY 1
 ------------------------------------------------------------------------------
 
-[ ] 16. Onboarding
-       - Add a step to set up notifications. Needs number 17 done first.
-       - Other details to be decided.
+[ ] 16. Onboarding: start day and check-in day
+       - Add a step where the user picks the day their 7-day program starts,
+         such as Wednesday. That is also their check-in day.
+       - A week is 7 days: Wednesday to Tuesday. The next Wednesday is the
+         check-in, and the new week starts.
+       - Save the check-in day. The app doesn't save one yet.
+       To decide:
+       - Do the weekly goals follow the check-in day too? They run Monday to
+         Sunday today, so they wouldn't match.
+         Suggestion: yes, so the user has just one week to think about. It's a
+         bigger change: the goals, the graph and the saved weekly progress
+         would all need to match.
+       - Can the user change their check-in day later?
+       - Do existing users need to pick one?
+       Later: a step to set up notifications. Needs number 17 done first.
+
+
+ON HOLD UNTIL NUMBER 16 IS CONFIRMED (goals and weight tracking)
+------------------------------------------------------------------------------
+
+[ ] 9. Use the goal in the app
+       The goal picked in setup is saved, but no other screen uses it yet.
+       Example: suggest calories in Macros Setup (lower for Lose Weight,
+       higher for Gain Muscle).
+       Older accounts may have their own typed goal instead of an option.
+
+[ ] 18. Remove the red labels at the top of screens
+       - Weight Tracker: done 30 Dec 2026.
+       - Login ("BETA"): done 30 Dec 2026.
+       To decide: whether to remove the similar labels too, such as
+       "NEW ACCOUNT" on Register and the ones at the top of pop-ups.
+
+[ ] 19. Weight graph: show the user's own week
+       Show only the current week, from check-in day to check-in day, not the
+       last 7 entries. To decide: show both check-in days, so the start and end
+       weights can be compared.
+
+[ ] 20. Weight graph: pounds text overlaps the border
+       "165.3 lbs" is too long for the space beside the graph.
+       Suggestion: show only the number.
+
+[ ] 21. Stone can show "14lbs"
+       76 kg shows "11st 14lbs", not "12st 0lbs". The pounds are rounded after
+       the stones are taken out.
+
+
+STILL OPEN
+------------------------------------------------------------------------------
 
 [ ] 2. Forgot Password
        Nothing happens when you tap it on the Login page.
@@ -41,12 +86,6 @@ STILL OPEN
        Skip the Apple Health and Apple Watch tests (iPhone only).
        Check first: Done button, keyboard in Add Food and Workout Mode,
        Level Up pop-up, "Rest over" notification.
-
-[ ] 9. Use the goal in the app
-       The goal picked in setup is saved, but no other screen uses it yet.
-       Example: suggest calories in Macros Setup (lower for Lose Weight,
-       higher for Gain Muscle).
-       Older accounts may have their own typed goal instead of an option.
 
 [ ] 12. Frontend design: how text is displayed, and other UX tips
        Text

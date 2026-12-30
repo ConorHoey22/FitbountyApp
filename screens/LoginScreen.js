@@ -108,13 +108,8 @@ export default function LoginScreen() {
       {/* Background */}
       <AuthBackground colors={BG_GRADIENT} />
 
-      {/* Top bar: badge + sign up link */}
-      <View style={styles.topBar}>
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>BETA</Text>
-        </View>
-    
-      </View>
+      {/* Keeps the form clear of the status bar */}
+      <View style={styles.topBar} />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -318,21 +313,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: -SCREEN_WIDTH * 0.30,
     marginTop: -120,
-  },
-  badge: {
-    alignSelf: 'flex-start',
-    backgroundColor: WHITE + '26',
-    borderWidth: 1,
-    borderColor: WHITE + '66',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  badgeText: {
-    color: WHITE,
-    fontSize: 10,
-    ...font('700'),
-    letterSpacing: 2,
   },
   title: {
     fontSize: 44,

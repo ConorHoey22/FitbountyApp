@@ -38,6 +38,123 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+30 Dec 2026 - Number 18, second part: "BETA" label removed from Login
+  Files and lines : screens/LoginScreen.js: removed the label (was lines
+                    113-115) and its two styles. The empty space that keeps
+                    the form clear of the status bar is kept (now line 112).
+                    stillopen.txt: number 18 updated.
+  Why             : You asked for it to be taken off.
+  Bugs            : None found. The logo and form may sit slightly higher.
+  Suggestion      : Decide later about similar labels, such as "NEW ACCOUNT"
+                    on Register.
+  Tested          : The screen compiles and nothing else used that code. Not yet
+                    confirmed on a phone or simulator.
+  Commit          : Committed and pushed on branch fix/weight-trend-units.
+
+30 Dec 2026 - Number 18, first part: red "WEIGHT TRACKER" label removed
+  Files and lines : screens/WeightTrackerScreen.js: removed the label (were
+                    lines 167-169) and its two styles.
+                    stillopen.txt: number 18 updated.
+  Why             : You asked for it to be taken off.
+  Bugs            : None found.
+  Suggestion      : None.
+  Tested          : The screen compiles and nothing else used that code. Not yet
+                    confirmed on a phone or simulator.
+  Commit          : Committed and pushed on branch fix/weight-trend-units.
+
+30 Dec 2026 - Weight Tracker: refreshes when the app is reopened
+  Files and lines : screens/WeightTrackerScreen.js: line 4 (import) and lines
+                    66-71 (refresh when the app comes back to the front).
+  Why             : If the app was left open overnight, yesterday's weight could
+                    still show as today's, because the screen only refreshed
+                    when you moved to it. Found by the code-reviewer agent.
+  Bugs            : - Not covered: someone looking at the screen as midnight
+                      passes. You said this is rare and fine to leave.
+                    - Found, not fixed: after saving a weight, "Pending" can
+                      stay for up to about 8 seconds on slow internet, because
+                      the screen waits for the XP first.
+  Suggestion      : Show the weight first, then add the XP.
+  Tested          : The screen compiles. Same method as the My Health screen.
+                    Not yet confirmed on a phone or simulator.
+  Commit          : Committed and pushed on branch fix/weight-trend-units.
+
+30 Dec 2026 - Still-open list: onboarding is priority 1
+  Files and lines : stillopen.txt: number 16 rewritten and moved to the top.
+                    Numbers 9 and 18 moved to a new "On hold" section, with
+                    new numbers 19, 20 and 21.
+  Why             : You want the check-in day confirmed in onboarding before
+                    any more work on goals or weight tracking.
+  Bugs            : None. No app code changed.
+  Suggestion      : Decide first if the weekly goals follow the check-in day.
+  Tested          : Nothing to test.
+  Commit          : Committed and pushed on branch fix/weight-trend-units.
+
+30 Dec 2026 - Weight Tracker: today's weight has its own row
+  Files and lines : screens/WeightTrackerScreen.js: lines 122-125 (finds the
+                    latest weight), 180-190 (the new row) and 422-423 (styles).
+  Why             : You asked for the weight removed below to come back as its
+                    own row. It is white, so it doesn't look like an error.
+                    If nothing was logged today it says "Pending", as you
+                    asked, not an older weight.
+  Bugs            : None found from this change. In stone it can show the older
+                    "14lbs" bug (see the trend entry below).
+                    Found, not fixed: in lbs, the numbers beside the graph
+                    overlap its border (line 242). "165.3 lbs" is too long for
+                    the fixed space the graph leaves.
+  Suggestion      : Show only the number beside the graph, such as "165.3".
+  Tested          : The screen compiles. Reviewed by the code-reviewer agent.
+                    Not yet confirmed on a phone or simulator.
+  Commit          : Committed and pushed on branch fix/weight-trend-units.
+
+30 Dec 2026 - Weight Tracker: red weight at the top right removed
+  Files and lines : screens/WeightTrackerScreen.js: removed the red weight label
+                    (were lines 164-169), the line that worked it out (143) and
+                    its two styles (400-401).
+  Why             : You said it isn't needed. The Lowest card is kept.
+  Bugs            : None found. That label showed the latest weight, not the
+                    lowest. The latest weight is still first in Recent Entries.
+  Suggestion      : None.
+  Tested          : The screen compiles and nothing else used that code. Reviewed
+                    by the code-reviewer agent. Not yet confirmed on a phone or
+                    simulator.
+  Commit          : Committed and pushed on branch fix/weight-trend-units.
+
+30 Dec 2026 - Weight Tracker: Entries card removed, bigger trend text
+  Files and lines : screens/WeightTrackerScreen.js: removed the 4 lines of the
+                    ENTRIES card (were lines 183-186), and trend text size 12
+                    to 18 and Lowest from 14 to 18 (both set on line 419).
+  Why             : The trend was too small to read. Removing Entries gives it
+                    more room. Lowest now matches it. You asked for all three.
+  Bugs            : None found. The number of entries is no longer shown on this
+                    screen. The wider card should also stop long stone text
+                    being cut off (see the entry below).
+  Suggestion      : None. Long trend text still shrinks to fit, so it can
+                    look smaller than Lowest at times.
+  Tested          : The screen compiles. Reviewed by the code-reviewer agent.
+                    Not yet confirmed on a phone or simulator.
+  Commit          : Committed and pushed on branch fix/weight-trend-units.
+
+30 Dec 2026 - Weight trend now follows the chosen unit
+  Files and lines : screens/WeightTrackerScreen.js lines 90-98 (new helper) and
+                    lines 117-118 (the "down" and "up" text).
+                    stillopen.txt: added number 18, red labels to remove.
+  Why             : The trend always said "kg", even with lbs or st chosen,
+                    because "kg" was fixed in the code. In stone, changes under
+                    1 stone show in pounds, such as "1.1 lbs down".
+  Bugs            : - Possible, from this change: on narrow phones, long stone
+                      text such as "1st 13lbs down" may be cut off, because it
+                      is longer than before.
+                    - Already there: in stone, some weights show "14lbs". 76 kg
+                      shows "11st 14lbs", not "12st 0lbs", because the pounds
+                      are rounded after the stones are taken out (lines 77-82).
+                      Seen in the current weight, Lowest and Recent Entries.
+  Suggestion      : Check it on a small phone. Fix the "14lbs" bug separately.
+  Tested          : The screen compiles. 10 weight changes gave the right text
+                    in kg, lbs and st. The code-reviewer agent approved it.
+                    Not yet confirmed on a phone or simulator.
+  Commit          : Committed and pushed on branch fix/weight-trend-units, which
+                    was started from fix/confusing-reds, so merge that first.
+
 30 Dec 2026 - Number 14: reds that could be mistaken for errors
   Files and lines : screens/LoginScreen.js line 372: border of the box you are
                     typing in, red to white.
@@ -113,6 +230,12 @@ CHANGES
 OUTSIDE THE APP
 ------------------------------------------------------------------------------
 Files on this Mac that are not part of the app:
+
+30 Dec 2026 - Skill for small tweaks, to save tokens
+  ~/.claude/skills/small-ui-tweaks/SKILL.md : new. Runs the developer agent on
+                    a lighter model (Sonnet) for labels, sizes and colours.
+  Why    : You asked for it, to use fewer tokens.
+  Tested : Not yet tried on a real task.
 
 30 Dec 2026 - Branch rule added to your values skill
   ~/.claude/skills/our-values/SKILL.md : one line added under rule 3
