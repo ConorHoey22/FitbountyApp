@@ -99,7 +99,7 @@ export default function WeightTrackerScreen() {
     if (weights.length < 2) return null;
     const diff = weights[weights.length - 1].weight - weights[weights.length - 2].weight;
     if (Math.abs(diff) < 0.05) return { icon: 'remove-outline', color: '#FFFFFF', label: 'Stable' };
-    if (diff < 0) return { icon: 'trending-down-outline', color: ACCENT, label: `${Math.abs(diff).toFixed(1)} kg down` };
+    if (diff < 0) return { icon: 'trending-down-outline', color: '#FFFFFF', label: `${Math.abs(diff).toFixed(1)} kg down` };
     return { icon: 'trending-up-outline', color: '#F87171', label: `${diff.toFixed(1)} kg up` };
   };
   const trend = getTrend();

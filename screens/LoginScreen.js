@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   inputFocused: {
-    borderColor: ACCENT,
+    borderColor: WHITE,
     backgroundColor: INPUT_FOCUS_BG,
   },
   inputError: {
