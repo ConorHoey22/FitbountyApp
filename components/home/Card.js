@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import ProgressRing from '../ProgressRing';
 import { HomeButton, color, radius, space, type } from '../homeDesign';
 
 // Shared pieces for Home's cards
@@ -33,11 +32,11 @@ export default function Card({ title, actions = [], open = true, onToggle, child
             accessibilityState={{ expanded: open }}
             accessibilityLabel={`${title}, ${open ? 'collapse' : 'expand'}`}
           >
-            <Text style={type.title} numberOfLines={1}>{title}</Text>
+            <Text style={type.heading} numberOfLines={1}>{title}</Text>
             <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={color.text} />
           </Pressable>
         ) : (
-          <Text style={[type.title, styles.title]} numberOfLines={1}>{title}</Text>
+          <Text style={[type.heading, styles.title]} numberOfLines={1}>{title}</Text>
         )}
         {actions.map((a) => (
           <HomeButton
@@ -59,21 +58,15 @@ export default function Card({ title, actions = [], open = true, onToggle, child
   );
 }
 
-// Circle tracker with its name and numbers beside it
-export const RingRow = ({ progress, color: tint, title, value }) => (
-  <View style={styles.ringRow}>
-    <ProgressRing
-      progress={progress}
-      color={tint}
-      size={52}
-      stroke={5}
-      label={`${Math.round(progress * 100)}%`}
-      labelSize={13}
-      labelStyle={styles.percent}
-    />
-    <View style={styles.ringText}>
+// Progress bar with its name and numbers above it. dim: nothing to do here (N/A)
+export const BarRow = ({ progress, color: tint, title, value, dim = false }) => (
+  <View style={[styles.barRow, dim && styles.dim]} accessible accessibilityLabel={`${title} ${value}`}>
+    <View style={styles.barText}>
       <Text style={type.label} numberOfLines={1}>{title}</Text>
-      <Text style={type.value} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+      <Text style={[type.value, styles.barValue]} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+    </View>
+    <View style={styles.barTrack}>
+      {progress > 0 && <View style={[styles.barFill, { width: `${progress * 100}%`, backgroundColor: tint }]} />}
     </View>
   </View>
 );
@@ -100,7 +93,10 @@ const styles = StyleSheet.create({
   quietButton: { backgroundColor: 'rgba(255,255,255,0.10)', borderColor: 'transparent' },
   iconButton: { width: 38, height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.10)' },
   body: { marginTop: space(4) },
-  ringRow: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
-  ringText: { flex: 1, gap: 2 },
-  percent: { fontWeight: '700' },
+  barRow: { gap: space(1) },
+  dim: { opacity: 0.35 },
+  barText: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
+  barValue: { flex: 1, textAlign: 'right' },
+  barTrack: { height: 8, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.14)', overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: radius.pill },
 });

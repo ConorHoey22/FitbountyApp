@@ -3,11 +3,13 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getActivityDay, getActivityDateKey, saveActivityDay } from './activityHistory';
 import { awardXP } from '../lib/rewards';
+import { oneDecimal } from './oneDecimal';
 
 // Apple Health (HealthKit) — reads today's:
 // - steps (Apple Watch + iPhone) → today's daily_activity row
 // - calories, protein, carbs, fat (logged in MyFitnessPal, or any app that shares food
 //   to Health) → today's macros on the Nutrition Plan card (see utils/dailyMacros.js)
+// - sleep, HRV and resting heart rate (Apple Watch) → My Health
 //
 // Needs a development / EAS build: HealthKit is a native module that Expo Go
 // doesn't include, so everything here quietly does nothing in Expo Go and on Android.
@@ -23,6 +25,13 @@ const NUTRITION = {
 };
 const READ_TYPES = [STEPS, ...Object.values(NUTRITION).map((n) => n.id)];
 export const HEALTH_READ_TYPES = READ_TYPES;
+
+// Shown on My Health. Kept out of READ_TYPES, which also wakes the app to sync steps and food.
+const SLEEP = 'HKCategoryTypeIdentifierSleepAnalysis';
+const HRV = 'HKQuantityTypeIdentifierHeartRateVariabilitySDNN';
+const RESTING_HR = 'HKQuantityTypeIdentifierRestingHeartRate';
+const BODY_TYPES = [SLEEP, HRV, RESTING_HR];
+const ASLEEP = [1, 3, 4, 5]; // asleep, core, deep, REM (0 = in bed, 2 = awake)
 
 // Expo Go = "storeClient"
 const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
@@ -40,13 +49,13 @@ const getHealthKit = () => {
 export const isAppleHealthConnected = async () =>
   isAppleHealthSupported() && (await AsyncStorage.getItem(CONNECTED_KEY)) === '1';
 
-// Shows Apple's permission sheet (read only: steps + calories/protein/carbs/fat).
+// Shows Apple's permission sheet (read only: steps, calories/protein/carbs/fat, sleep, HRV, resting HR).
 // Apple never tells apps whether read access was allowed — if a type was turned off,
 // Health just returns 0 for it.
 export const connectAppleHealth = async () => {
   const hk = getHealthKit();
   if (!hk) throw new Error('Apple Health is not available on this device.');
-  await hk.requestAuthorization({ toRead: READ_TYPES });
+  await hk.requestAuthorization({ toRead: [...READ_TYPES, ...BODY_TYPES] });
   authorizedThisLaunch = true;
   await AsyncStorage.setItem(CONNECTED_KEY, '1');
   // Background updates: iOS wakes the app when any of these change (see utils/healthSync.js)
@@ -105,7 +114,62 @@ export const getTodayNutritionFromHealth = async () => {
   const keys = Object.keys(NUTRITION);
   const values = await Promise.all(keys.map((k) => sumToday(hk, NUTRITION[k].id, NUTRITION[k].unit)));
   AsyncStorage.setItem(LAST_READ_KEY, new Date().toISOString()); // TEMP (Health debug)
-  return Object.fromEntries(keys.map((k, i) => [k, Math.round(values[i])]));
+  return Object.fromEntries(keys.map((k, i) => [k, oneDecimal(values[i])]));
+};
+
+// Hours asleep last night (6pm yesterday → 6pm today), or null if there's no sleep saved.
+// Sleep comes in many pieces, and two apps can save the same night, so overlaps count once.
+const getSleepHours = async (hk) => {
+  const now = new Date();
+  const from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 18);
+  const to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 18);
+  const samples = await hk.queryCategorySamples(SLEEP, {
+    filter: { date: { startDate: from, endDate: to } },
+    limit: 0, // all
+    ascending: true,
+  });
+
+  let asleep = 0;
+  let countedTo = from.getTime();
+  samples
+    .filter((s) => ASLEEP.includes(s.value))
+    .map((s) => [new Date(s.startDate).getTime(), Math.min(new Date(s.endDate).getTime(), to.getTime())])
+    .sort((a, b) => a[0] - b[0])
+    .forEach(([start, end]) => {
+      asleep += Math.max(0, end - Math.max(start, countedTo));
+      countedTo = Math.max(countedTo, end);
+    });
+  return asleep ? Math.round(asleep / 360000) / 10 : null;
+};
+
+// Newest reading from the last 7 days, or null
+const getLatest = async (hk, id, unit) => {
+  const now = new Date();
+  const weekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+  const [latest] = await hk.queryQuantitySamples(id, {
+    filter: { date: { startDate: weekAgo } },
+    limit: 1,
+    ascending: false,
+    unit,
+  });
+  return latest ? Math.round(latest.quantity) : null;
+};
+
+// { sleepHours, hrv, restingHeartRate } for My Health (each null if Health has none),
+// or null when Apple Health isn't connected. Anyone who connected before these were
+// added is asked for them here, the first time they open My Health.
+export const getBodyDataFromHealth = async () => {
+  if (!(await isAppleHealthConnected())) return null;
+  const hk = getHealthKit();
+  if (!hk) return null;
+  await hk.requestAuthorization({ toRead: BODY_TYPES });
+
+  const [sleepHours, hrv, restingHeartRate] = await Promise.all([
+    getSleepHours(hk),
+    getLatest(hk, HRV, 'ms'),
+    getLatest(hk, RESTING_HR, 'count/min'),
+  ]);
+  return { sleepHours, hrv, restingHeartRate };
 };
 
 // ── TEMP: Health debug (Settings → Health debug) ─────────────────────────────

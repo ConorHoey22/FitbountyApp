@@ -1,6 +1,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getTodayNutritionFromHealth } from './appleHealth';
+import { oneDecimal } from './oneDecimal';
 
 const MACROS_KEY = 'todayMacros';
 const MACROS_DATE_KEY = 'todayMacrosDate';
@@ -71,7 +72,7 @@ const loadTodayMacros = async () => {
       for (const key of ['calories', 'protein', 'carbohydrates', 'fats']) {
         const delta = (health[key] || 0) - (Number(added[key]) || 0);
         if (delta !== 0) {
-          macros[key] = Math.max(0, (Number(macros[key]) || 0) + delta);
+          macros[key] = Math.max(0, oneDecimal((Number(macros[key]) || 0) + delta));
           added[key] = health[key] || 0;
           changed = true;
         }
@@ -88,6 +89,12 @@ const loadTodayMacros = async () => {
   }
 
   return macros;
+};
+
+// The food totals saved for a day, or null if what's saved is from another day
+export const getSavedMacros = async (dateKey) => {
+  const [savedDate, saved] = await Promise.all([AsyncStorage.getItem(MACROS_DATE_KEY), AsyncStorage.getItem(MACROS_KEY)]);
+  return savedDate === dateKey && saved ? JSON.parse(saved) : null;
 };
 
 // Override today's totals (Add Food → "Set total"). Whatever is in Apple Health right now

@@ -5,6 +5,7 @@ import {
   syncTodayStepsFromHealth,
   HEALTH_READ_TYPES,
 } from './appleHealth';
+import { checkRingRewards } from './ringRewards';
 
 // Background updates from Apple Health.
 //
@@ -36,6 +37,7 @@ export const syncAllFromHealth = async () => {
     setFatsConsumed: noop,
   });
   listeners.forEach((cb) => cb());
+  await checkRingRewards();
 };
 
 // Several types often change together (one meal = calories + protein + carbs + fat),

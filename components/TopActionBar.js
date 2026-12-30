@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Image, Animated, Easing } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Image, Animated, Easing, Dimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import GlassButton from './GlassButton';
@@ -14,8 +14,9 @@ const LOGO_SLOT = 64;
 const LOGO_SIZE_COMPACT = 200; // used when `actions` are shown
 
 // `actions` (optional): extra round icon buttons left of settings — [{ key, icon, onPress, label, spinning }].
-// `spinning: true` rotates the icon and turns it lime (e.g. sync in progress).
+// `spinning: true` rotates the icon and turns it red (e.g. sync in progress).
 // `afterSettings: true` puts the button to the right of settings instead of the left.
+// `showLabel: true` writes the label under the icon.
 // With extras, all the round buttons shrink a little so they fit beside the logo.
 const TopActionBar = ({ navigation: navigationProp, name, left, actions = [] }) => {
   const fallbackNavigation = useNavigation();
@@ -37,36 +38,45 @@ const TopActionBar = ({ navigation: navigationProp, name, left, actions = [] }) 
         <View style={[styles.side, styles.sideRight]}>
 
           {actions.filter((a) => !a.afterSettings).map((a) => (
-            <GlassButton
-              key={a.key}
-              gradient={ICON_BUTTON_FILL}
-              style={[styles.iconButton, styles.iconButtonSmall]}
-              onPress={a.onPress}
-              accessibilityLabel={a.label}
-            >
-              <SpinIcon name={a.icon} size={16} color={a.spinning ? LIME : WHITE} spinning={a.spinning} />
-            </GlassButton>
+            <View key={a.key}>
+              <GlassButton
+                gradient={ICON_BUTTON_FILL}
+                style={[styles.iconButton, styles.iconButtonSmall]}
+                onPress={a.onPress}
+                accessibilityLabel={a.label}
+              >
+                <SpinIcon name={a.icon} size={16} color={a.spinning ? LIME : WHITE} spinning={a.spinning} />
+              </GlassButton>
+              {a.showLabel && (
+                <Text style={styles.iconLabel} onPress={a.onPress} numberOfLines={2} maxFontSizeMultiplier={1} accessible={false}>{a.label}</Text>
+              )}
+            </View>
           ))}
 
           <GlassButton
             gradient={ICON_BUTTON_FILL}
             style={[styles.iconButton, actions.length > 0 && styles.iconButtonSmall]}
             onPress={() => navigation.navigate('SettingsScreen')}
+            accessibilityLabel="Settings"
           >
             <Ionicons name="settings-outline" size={actions.length > 0 ? 16 : 22} color={WHITE} />
           </GlassButton>
 
           {/* Actions with afterSettings: true — right of settings */}
           {actions.filter((a) => a.afterSettings).map((a) => (
-            <GlassButton
-              key={a.key}
-              gradient={ICON_BUTTON_FILL}
-              style={[styles.iconButton, styles.iconButtonSmall]}
-              onPress={a.onPress}
-              accessibilityLabel={a.label}
-            >
-              <SpinIcon name={a.icon} size={16} color={a.spinning ? LIME : WHITE} spinning={a.spinning} />
-            </GlassButton>
+            <View key={a.key}>
+              <GlassButton
+                gradient={ICON_BUTTON_FILL}
+                style={[styles.iconButton, styles.iconButtonSmall]}
+                onPress={a.onPress}
+                accessibilityLabel={a.label}
+              >
+                <SpinIcon name={a.icon} size={16} color={a.spinning ? LIME : WHITE} spinning={a.spinning} />
+              </GlassButton>
+              {a.showLabel && (
+                <Text style={styles.iconLabel} onPress={a.onPress} numberOfLines={2} maxFontSizeMultiplier={1} accessible={false}>{a.label}</Text>
+              )}
+            </View>
           ))}
         </View>
       </View>
@@ -102,7 +112,7 @@ const SpinIcon = ({ spinning, ...iconProps }) => {
 const ICON_BUTTON_FILL = ['#1E1730', '#1E1730']; // dark purple (was the blue-purple glass gradient)
 const INK = '#111111';
 const WHITE = '#FFFFFF';
-const LIME = '#C6F135'; // accent — icon colour while spinning
+const LIME = '#F0323C'; // accent — icon colour while spinning
 const MUTED = '#8C8C8C';
 const BLUE = '#2563EB';
 const BLUE_SOFT = '#E7F0FF';
@@ -122,7 +132,7 @@ const styles = StyleSheet.create({
   },
   sideRight: {
     justifyContent: 'flex-end',
-    gap: 5,
+    gap: Dimensions.get('window').width < 390 ? 5 : 8, // small iPhones: 5, or Coach touches the logo
   },
   logoSlot: {
     width: LOGO_SLOT,
@@ -171,6 +181,18 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '800',
     letterSpacing: -0.4,
+  },
+  // Under the icon without moving it, so the round buttons stay in line
+  iconLabel: {
+    position: 'absolute',
+    top: 36,
+    left: -6,
+    right: -6,
+    color: WHITE,
+    fontSize: 10,
+    lineHeight: 11,
+    fontWeight: '600',
+    textAlign: 'center',
   },
   iconButtonSmall: {
     width: 34,

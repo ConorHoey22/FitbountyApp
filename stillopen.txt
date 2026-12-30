@@ -1,0 +1,117 @@
+FITBOUNTY - STILL OPEN
+==============================================================================
+Last updated: 30 Dec 2026
+
+Numbers stay the same, so an item keeps its number after others are fixed.
+
+
+STILL OPEN
+------------------------------------------------------------------------------
+
+[ ] 16. Onboarding
+       - Add a step to set up notifications. Needs number 17 done first.
+       - Other details to be decided.
+
+[ ] 2. Forgot Password
+       Nothing happens when you tap it on the Login page.
+
+[ ] 3. Lock in Mode
+       Button removed from Home for now (28 Dec 2026). The rest of the code
+       is kept, so the button can be put back when it's ready.
+       To finish: it saves nothing, and you can't get past the last step.
+
+[ ] 4. Record Activity XP
+       Gives XP on every save.
+       Suggestion: once a day for each activity.
+
+[ ] 5. Add Food text
+       Still says "Nutrition tracker integrations coming soon".
+       Out of date on iPhone. Still true on Android until number 7 is done.
+
+[ ] 6. Health debug (temp)
+       Remove from Settings before release.
+
+[ ] 7. MyFitnessPal on Android
+       Use its food data in FitBounty. Works on iPhone only today.
+       Needs Android's Health Connect and a new Android build.
+       To check first: what MyFitnessPal shares with Health Connect.
+
+[ ] 8. Android testing
+       Test the whole app on an Android phone, using testcases.txt.
+       Skip the Apple Health and Apple Watch tests (iPhone only).
+       Check first: Done button, keyboard in Add Food and Workout Mode,
+       Level Up pop-up, "Rest over" notification.
+
+[ ] 9. Use the goal in the app
+       The goal picked in setup is saved, but no other screen uses it yet.
+       Example: suggest calories in Macros Setup (lower for Lose Weight,
+       higher for Gain Muscle).
+       Older accounts may have their own typed goal instead of an option.
+
+[ ] 12. Frontend design: how text is displayed, and other UX tips
+       Text
+       - Use 3 main text sizes across the app: title, normal, small.
+       - Make the number the biggest thing, with its label smaller.
+       - Same style for the same job on every screen (titles, labels, buttons).
+       - Keep small text at 11 or bigger. The labels under the top buttons are 10.
+       - Check nothing is cut off with large text turned on in iPhone settings.
+       Colour
+       - One main colour for buttons. Done 29 Dec 2026: white, with red
+         accents.
+       - Swap the purple tints for dark grey.
+       - Keep Cardio's colour clearly different from the button colour.
+       Layout
+       - One main button on each card or screen.
+       - Same spacing and rounded corners on every screen.
+       - Show a short summary on closed cards, such as "2 of 3 goals on track".
+       - Buttons at least 44 x 44 so they're easy to tap. The round ones at
+         the top of Home are 34.
+       Feedback
+       - Say what to do next on empty screens.
+       - Show clearly when something is loading, saved or failed.
+
+[ ] 13. Android app icon
+       A circle-shaped icon could trim the tip of the arrow. Check it during
+       Android testing (number 8). Doesn't affect iPhone.
+
+[ ] 14. Reds that could be mistaken for errors
+       - Login and Register: the box you're typing in has a red border.
+         Suggestion: make it white.
+       - Weight Tracker: the "kg down" text is red.
+         Suggestion: make it green.
+
+[ ] 15. Update the reds across the whole app
+       The red doesn't look right on some screens. Go through every screen
+       and fix it where needed.
+       To decide: which screens look wrong.
+       Do number 14 at the same time.
+
+[ ] 17. Make the Notifications switches work
+       The screen is there, but the switches don't do or save anything yet.
+       You'll decide what each one does.
+       Until then, "Rest over" is still sent even with its switch off.
+
+
+FIXED OR CLOSED
+------------------------------------------------------------------------------
+
+[x] 1. Settings > Notifications
+       Fixed 30 Dec 2026. Opens its own Notifications screen, not Register.
+
+[x] 11. App icon
+       Fixed 29 Dec 2026. Shows on the phone after the next new build.
+
+[x] 10. Tab bar highlight
+       Closed 29 Dec 2026. Not a real problem: the file it's in
+       (components/AppTabBar.js) isn't used by the app.
+
+[x] No way to go back in setup
+       Fixed 27 Dec 2026. Back arrow at the top left from step 2 onwards.
+       Not yet tried on a phone (test 18 in testcases.txt).
+
+[x] No XP for finishing a workout
+       Fixed 26 Dec 2026. Save & Finish now gives 50 XP.
+       Not yet tried on a phone (test 112 in testcases.txt).
+
+[x] Workout with no sets ticked still counts
+       Closed 26 Dec 2026. You said this is fine.

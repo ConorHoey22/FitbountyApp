@@ -17,7 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { M, modalStyles as ms } from './modalTheme';
 import { font } from '../utils/fonts';
 import { getExerciseNames, parseReps, formatReps } from '../utils/customWorkouts';
-import { numpadDoneProps, NumpadDoneBar } from './NumpadDone';
+import DoneInput from './NumpadDone';
 
 // Edit Workout — change a custom workout mid-session (Workout Mode).
 // Edits a draft copy; nothing is saved until "Save Changes", which calls
@@ -179,25 +179,25 @@ export default function EditWorkoutModal({ visible, onClose, exercises, progress
                     {/* Reps — min and max */}
                     <View style={styles.labelled}>
                     <Text style={styles.inputLabel}>MIN REPS</Text>
-                    <TextInput
+                    <DoneInput
                       style={styles.repsInput}
                       value={ex.repsMin}
                       onChangeText={(val) => updateRow(index, { repsMin: val })}
                       placeholder="Min reps"
                       placeholderTextColor={M.PLACEHOLDER}
-                      keyboardType="number-pad" {...numpadDoneProps}
+                      keyboardType="number-pad"
                       maxLength={3}
                     />
                     </View>
                     <View style={styles.labelled}>
                     <Text style={styles.inputLabel}>MAX REPS</Text>
-                    <TextInput
+                    <DoneInput
                       style={styles.repsInput}
                       value={ex.repsMax}
                       onChangeText={(val) => updateRow(index, { repsMax: val })}
                       placeholder="Max reps"
                       placeholderTextColor={M.PLACEHOLDER}
-                      keyboardType="number-pad" {...numpadDoneProps}
+                      keyboardType="number-pad"
                       maxLength={3}
                     />
                     </View>
@@ -231,23 +231,23 @@ export default function EditWorkoutModal({ visible, onClose, exercises, progress
               <View style={styles.addRow}>
                 <View style={styles.addField}>
                   <Text style={styles.inputLabel}>SETS</Text>
-                  <TextInput style={ms.textInput} value={sets} onChangeText={setSets}
-                    placeholder="3" placeholderTextColor={M.PLACEHOLDER} keyboardType="number-pad" {...numpadDoneProps} maxLength={2} />
+                  <DoneInput style={ms.textInput} value={sets} onChangeText={setSets}
+                    placeholder="3" placeholderTextColor={M.PLACEHOLDER} keyboardType="number-pad" maxLength={2} />
                 </View>
                 <View style={styles.addField}>
                   <Text style={styles.inputLabel}>MIN REPS</Text>
-                  <TextInput style={ms.textInput} value={repsMin} onChangeText={setRepsMin}
-                    placeholder="8" placeholderTextColor={M.PLACEHOLDER} keyboardType="number-pad" {...numpadDoneProps} maxLength={3} />
+                  <DoneInput style={ms.textInput} value={repsMin} onChangeText={setRepsMin}
+                    placeholder="8" placeholderTextColor={M.PLACEHOLDER} keyboardType="number-pad" maxLength={3} />
                 </View>
                 <View style={styles.addField}>
                   <Text style={styles.inputLabel}>MAX REPS</Text>
-                  <TextInput style={ms.textInput} value={repsMax} onChangeText={setRepsMax}
-                    placeholder="10" placeholderTextColor={M.PLACEHOLDER} keyboardType="number-pad" {...numpadDoneProps} maxLength={3} />
+                  <DoneInput style={ms.textInput} value={repsMax} onChangeText={setRepsMax}
+                    placeholder="10" placeholderTextColor={M.PLACEHOLDER} keyboardType="number-pad" maxLength={3} />
                 </View>
                 <View style={styles.addField}>
                   <Text style={styles.inputLabel}>REST (S)</Text>
-                  <TextInput style={ms.textInput} value={rest} onChangeText={setRest}
-                    placeholder={String(DEFAULT_REST)} placeholderTextColor={M.PLACEHOLDER} keyboardType="number-pad" {...numpadDoneProps} maxLength={3} />
+                  <DoneInput style={ms.textInput} value={rest} onChangeText={setRest}
+                    placeholder={String(DEFAULT_REST)} placeholderTextColor={M.PLACEHOLDER} keyboardType="number-pad" maxLength={3} />
                 </View>
               </View>
 
@@ -270,7 +270,6 @@ export default function EditWorkoutModal({ visible, onClose, exercises, progress
           </View>
         </View>
       </KeyboardAvoidingView>
-    <NumpadDoneBar />
     </Modal>
   );
 }

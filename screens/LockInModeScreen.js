@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenBackground from '../components/ScreenBackground';
 import GlassButton from '../components/GlassButton';
-import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
+import DoneInput from '../components/NumpadDone';
 import { font } from '../utils/fonts';
 import { color, border } from '../components/homeDesign';
 import ScreenLogo from '../components/ScreenLogo';
@@ -79,17 +79,16 @@ export default function LockInModeScreen() {
               disabled={days <= MIN_DAYS}
               activeOpacity={0.8}
             >
-              <Ionicons name="remove" size={28} color={ON_LIME} />
+              <Ionicons name="remove" size={28} color={color.onButton} />
             </TouchableOpacity>
 
             <View style={styles.daysBox}>
-              <TextInput
+              <DoneInput
                 style={styles.daysInput}
                 value={daysText}
                 onChangeText={onChangeDays}
                 onBlur={() => setDaysValue(parseInt(daysText, 10) || MIN_DAYS)}
                 keyboardType="number-pad"
-                {...numpadDoneProps}
                 maxLength={3}
                 selectTextOnFocus
               />
@@ -102,7 +101,7 @@ export default function LockInModeScreen() {
               disabled={days >= MAX_DAYS}
               activeOpacity={0.8}
             >
-              <Ionicons name="add" size={28} color={ON_LIME} />
+              <Ionicons name="add" size={28} color={color.onButton} />
             </TouchableOpacity>
           </View>
         </View>
@@ -149,7 +148,7 @@ export default function LockInModeScreen() {
                     value={value}
                     onChangeText={(t) => setNonNegotiable(i, t)}
                     placeholder={`Non-negotiable ${i + 1}`}
-                    placeholderTextColor="#9A9A9E"
+                    placeholderTextColor={color.placeholder}
                     returnKeyType="done"
                     maxLength={60}
                   />
@@ -177,19 +176,18 @@ export default function LockInModeScreen() {
             activeOpacity={0.8}
           >
             <Text style={styles.nextText}>Next</Text>
-            <Ionicons name="chevron-forward" size={20} color={ON_LIME} />
+            <Ionicons name="chevron-forward" size={20} color={color.onButton} />
           </TouchableOpacity>
         </View>
 
-        <NumpadDoneBar />
       </View>
     </TouchableWithoutFeedback>
   );
 }
 
 const WHITE = '#FFFFFF';
-const LIME = color.accent; // same lime as the app's buttons
-const ON_LIME = '#000000';
+const LIME = color.accent; // the app's red accent
+const ON_LIME = '#FFFFFF';
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: color.bg },
@@ -204,7 +202,7 @@ const styles = StyleSheet.create({
   hint: { color: WHITE, fontSize: 15, ...font('500'), marginTop: 8 },
 
   stepperRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 40 },
-  stepBtn: { width: 60, height: 60, borderRadius: 30, backgroundColor: LIME, alignItems: 'center', justifyContent: 'center' },
+  stepBtn: { width: 60, height: 60, borderRadius: 30, backgroundColor: color.button, alignItems: 'center', justifyContent: 'center' },
   stepBtnDisabled: { opacity: 0.4 },
   daysBox: { alignItems: 'center', flex: 1 },
   daysInput: { color: WHITE, fontSize: 72, ...font('800'), textAlign: 'center', minWidth: 140, fontVariant: ['tabular-nums'] },
@@ -227,6 +225,6 @@ const styles = StyleSheet.create({
   navBtnDisabled: { opacity: 0.4 },
   prevBtn: { borderWidth: border.width, borderColor: color.lineStrong },
   prevText: { color: WHITE, fontSize: 17, ...font('700') },
-  nextBtn: { backgroundColor: LIME },
-  nextText: { color: ON_LIME, fontSize: 17, ...font('800') },
+  nextBtn: { backgroundColor: color.button },
+  nextText: { color: color.onButton, fontSize: 17, ...font('800') },
 });

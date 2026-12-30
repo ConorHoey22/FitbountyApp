@@ -5,11 +5,9 @@ import {
   View,
   Text,
   Pressable,
-  TextInput,
   TouchableOpacity,
   Keyboard,
   TouchableWithoutFeedback,
-  Platform,
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,11 +15,11 @@ import { M, modalStyles as ms } from './modalTheme';
 import { font } from '../utils/fonts';
 import { awardXP, removeXP } from '../lib/rewards';
 import { getActivityDateKey, getActivityDay, removeActivityDay, saveActivityDay } from '../utils/activityHistory';
-import { numpadDoneProps, NumpadDoneBar } from './NumpadDone';
+import DoneInput from './NumpadDone';
 
 
 
-const AddTodayPlanModal = ({ visible, onClose, onSave, onLevelUp }) => {
+const AddTodayPlanModal = ({ visible, program, onClose, onSave }) => {
   const [cardioInputValue, setCardioInputValue] = useState('');
   const [stepsInputValue, setStepsInputValue] = useState('');
   const [workoutsInputValue, setWorkoutsInputValue] = useState('');
@@ -32,32 +30,6 @@ const AddTodayPlanModal = ({ visible, onClose, onSave, onLevelUp }) => {
 
   // Edit mode — lets the user correct today's totals instead of adding to them
   const [isEditMode, setIsEditMode] = useState(false);
-
-
-  //DONE Button For number Pad 
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-
-  useEffect(() => {
-    const showSub = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      (e) => {
-        setKeyboardHeight(e.endCoordinates.height);
-        setKeyboardVisible(true);
-      }
-    );
-    const hideSub = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
-      () => {
-        setKeyboardHeight(0);
-        setKeyboardVisible(false);
-      }
-    );
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, []);
 
   useEffect(() => {
     if (visible) {
@@ -79,14 +51,6 @@ const AddTodayPlanModal = ({ visible, onClose, onSave, onLevelUp }) => {
       setCurrentWorkouts(today.workouts);
     } catch (error) {
       console.error('Error loading progress:', error);
-    }
-  };
-
-  // If any XP award reached a new level, tell the parent to show the level-up popup
-  const notifyLevelUp = (awardResults) => {
-    const levelUps = awardResults.filter((r) => r?.leveledUp);
-    if (levelUps.length && onLevelUp) {
-      onLevelUp(Math.max(...levelUps.map((r) => r.newLevel)));
     }
   };
 
@@ -115,27 +79,28 @@ const AddTodayPlanModal = ({ visible, onClose, onSave, onLevelUp }) => {
       setWorkoutsInputValue('');
 
       // This will add XP 
-      const awardResults = [];
+      const xp = {}; // what each gave, e.g. { Cardio: 50 } — shown in Home's goal popup
+      const award = async (title, type) => {
+        const result = await awardXP(type);
+        if (result.success) xp[title] = result.xpChanged;
+      };
 
       if (cardioToAdd)
       {
-        awardResults.push(await awardXP('cardio'));
+        await award('Cardio', 'cardio');
       }
 
       if(workoutsToAdd)
       {
-        awardResults.push(await awardXP('workout'));
+        await award('Workout', 'workout');
       }
 
       if(stepsToAdd)
       {
-        awardResults.push(await awardXP('steps'));
+        await award('Steps', 'steps');
       }
 
-      notifyLevelUp(awardResults);
-
-
-      if (onSave) onSave();
+      if (onSave) onSave(xp);
       onClose();
     } catch (error) {
       console.error('Error saving progress:', error);
@@ -162,27 +127,29 @@ const AddTodayPlanModal = ({ visible, onClose, onSave, onLevelUp }) => {
       });
 
       // Reverse or award XP only when an activity toggles logged/not-logged
-      const awardResults = [];
+      const xp = {}; // what each gave, e.g. { Cardio: 50 } — shown in Home's goal popup
+      const award = async (title, type) => {
+        const result = await awardXP(type);
+        if (result.success) xp[title] = result.xpChanged;
+      };
 
       if (currentCardio === 0 && newCardio > 0) {
-        awardResults.push(await awardXP('cardio'));
+        await award('Cardio', 'cardio');
       } else if (currentCardio > 0 && newCardio === 0) {
         await removeXP('cardio');
       }
 
       if (currentWorkouts === 0 && newWorkouts > 0) {
-        awardResults.push(await awardXP('workout'));
+        await award('Workout', 'workout');
       } else if (currentWorkouts > 0 && newWorkouts === 0) {
         await removeXP('workout');
       }
 
       if (currentSteps === 0 && newSteps > 0) {
-        awardResults.push(await awardXP('steps'));
+        await award('Steps', 'steps');
       } else if (currentSteps > 0 && newSteps === 0) {
         await removeXP('steps');
       }
-
-      notifyLevelUp(awardResults);
 
       setCurrentCardio(newCardio);
       setCurrentSteps(newSteps);
@@ -192,7 +159,7 @@ const AddTodayPlanModal = ({ visible, onClose, onSave, onLevelUp }) => {
       setWorkoutsInputValue('');
       setIsEditMode(false);
 
-      if (onSave) onSave();
+      if (onSave) onSave(xp);
       onClose();
     } catch (error) {
       console.error('Error editing progress:', error);
@@ -292,6 +259,7 @@ const AddTodayPlanModal = ({ visible, onClose, onSave, onLevelUp }) => {
                 color={CARDIO_COLOR}
                 label={isEditMode ? 'Cardio total' : 'Cardio'}
                 unit="min"
+                disabled={!program.cardio}
                 value={cardioInputValue}
                 onChange={setCardioInputValue}
               />
@@ -300,6 +268,7 @@ const AddTodayPlanModal = ({ visible, onClose, onSave, onLevelUp }) => {
                 color={STEPS_COLOR}
                 label={isEditMode ? 'Steps total' : 'Steps'}
                 unit="steps"
+                disabled={!program.steps}
                 value={stepsInputValue}
                 onChange={setStepsInputValue}
               />
@@ -308,6 +277,7 @@ const AddTodayPlanModal = ({ visible, onClose, onSave, onLevelUp }) => {
                 color={WORKOUT_COLOR}
                 label={isEditMode ? 'Workouts total' : 'Workouts'}
                 unit=""
+                disabled={!program.workouts} // Workout Mode still counts workouts
                 value={workoutsInputValue}
                 onChange={setWorkoutsInputValue}
               />
@@ -334,25 +304,16 @@ const AddTodayPlanModal = ({ visible, onClose, onSave, onLevelUp }) => {
           </View>
         </View>
       </TouchableWithoutFeedback>
-
-      {keyboardVisible && (
-        <View style={[ms.accessoryBar, { bottom: keyboardHeight }]}>
-          <TouchableOpacity onPress={Keyboard.dismiss}>
-            <Text style={ms.accessoryDoneText}>Done</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-    <NumpadDoneBar />
     </Modal>
   );
 };
 
 // One row per activity — coloured icon square, label, number input + unit (matches Add Food)
-const ActivityRow = ({ icon, color, label, unit, value, onChange }) => {
+const ActivityRow = ({ icon, color, label, unit, disabled = false, value, onChange }) => {
   const [focused, setFocused] = useState(false);
 
   return (
-    <View style={[ms.inputRow, focused && ms.inputRowFocused]}>
+    <View style={[ms.inputRow, focused && ms.inputRowFocused, disabled && styles.rowDisabled]}>
       <View style={styles.rowLeft}>
         <View style={[ms.inputIcon, { backgroundColor: color }]}>
           <Ionicons name={icon} size={16} color={M.WHITE} />
@@ -360,11 +321,13 @@ const ActivityRow = ({ icon, color, label, unit, value, onChange }) => {
         <Text style={ms.inputLabel}>{label}</Text>
       </View>
       <View style={styles.rowRight}>
-        <TextInput
+        <DoneInput
           style={ms.inputNumber}
+          editable={!disabled}
+          accessibilityLabel={label}
           placeholder="0"
           placeholderTextColor={M.PLACEHOLDER}
-          keyboardType="number-pad" {...numpadDoneProps}
+          keyboardType="number-pad"
           value={value}
           onChangeText={onChange}
           onFocus={() => setFocused(true)}
@@ -431,6 +394,7 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 20,
   },
+  rowDisabled: { opacity: 0.35 }, // left out of the user's plan
   rowLeft: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -445,7 +409,7 @@ const styles = StyleSheet.create({
     width: 36,
     fontSize: 12,
     ...font('600'),
-    color: M.MUTED,
+    color: M.INK,
   },
   buttonStack: {
     gap: 10,

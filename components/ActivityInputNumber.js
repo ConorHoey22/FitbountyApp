@@ -3,14 +3,14 @@ import React, {
     useState,
     useEffect
   } from 'react';
-import { numpadDoneProps } from './NumpadDone';
+import DoneInput from './NumpadDone';
+import { color } from './homeDesign';
   import {
     Modal,
     StyleSheet,
     View,
     Text,
     Pressable,
-    TextInput,
     TouchableOpacity,
     Keyboard,
     TouchableWithoutFeedback,
@@ -23,19 +23,19 @@ import { numpadDoneProps } from './NumpadDone';
   import { supabase } from '../lib/supabase';
   
   
-  const ActivityInputNumber = ({ icon, icon_color, label, value, onChange }) => {
+  const ActivityInputNumber = ({ icon, iconColor, label, value, onChange, decimal = false }) => {
   
     return (
       <View style={styles.inputWrapper}>
         <View style={styles.inputLabel}>
-          <Ionicons name={icon} size={16} color={icon_color} />
+          <Ionicons name={icon} size={16} color={iconColor} />
           <Text style={styles.label}>{label}</Text>
         </View>
-        <TextInput
+        <DoneInput
           style={styles.input}
           placeholder='....'
-          placeholderTextColor="#BABABA"
-          keyboardType="number-pad" {...numpadDoneProps}
+          placeholderTextColor={color.placeholder}
+          keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
           value={value}
           onChangeText={onChange}
         />
@@ -48,7 +48,7 @@ import { numpadDoneProps } from './NumpadDone';
   
   
   // ─── Palette ──────────────────────────────────────────────────────────────────
-  const ACCENT   = '#C6F135';
+  const ACCENT   = '#FFFFFF';
   const BG_MODAL = '#1A1A26';
   const SURFACE  = '#22222E';
   const SURFACE2 = '#2C2C3C';

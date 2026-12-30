@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import ScreenBackground from '../components/ScreenBackground';
 import {
   View,
@@ -8,19 +8,21 @@ import {
   Dimensions,
   TouchableOpacity,
   Modal,
-  TextInput,
   StatusBar,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LineChart } from 'react-native-chart-kit';
 import { M, modalStyles as ms } from '../components/modalTheme';
 import { font } from '../utils/fonts';
 import { CardFill } from '../components/GlassCard';
-import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
+import DoneInput from '../components/NumpadDone';
 import { color as ui, border as uiBorder } from '../components/homeDesign';
 import ScreenLogo from '../components/ScreenLogo';
+import { REWARD_TYPES } from '../lib/xpRewardConfig';
+import { addWeight, claimWeightXP, loadWeights } from '../utils/weightLog';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -42,16 +44,25 @@ export default function WeightTrackerScreen() {
   const [lbsInput, setLbsInput] = useState('');
   const [XPEarned, setXPEarned] = useState(null);
 
-  useEffect(() => {
-    const mockData = [
-      { date: '2025-08-19', weight: 70.2 },
-      { date: '2025-08-20', weight: 70.5 },
-      { date: '2025-08-21', weight: 70.1 },
-      { date: '2025-08-22', weight: 69.8 },
-      { date: '2025-08-23', weight: 69.6 },
-    ];
-    setWeights(mockData);
+  const [xpToday, setXpToday] = useState(false); // today's XP already earned
+  const saving = useRef(false);
+
+  const refresh = useCallback(async () => {
+    try {
+      const xp = await claimWeightXP();
+      const saved = await loadWeights();
+      setWeights(saved.weights);
+      setXpToday(saved.xpToday);
+      if (xp) {
+        setXPEarned(xp);
+        setTimeout(() => setXPEarned(null), 3000);
+      }
+    } catch (err) {
+      console.error('Weight load error:', err.message);
+    }
   }, []);
+
+  useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
 
   // ── Conversion helpers ──────────────────────────────────────────────────
   const lbsToKg  = (lbs) => lbs / 2.20462;
@@ -71,14 +82,15 @@ export default function WeightTrackerScreen() {
   };
 
   // ── Chart data ──────────────────────────────────────────────────────────
+  const recent = weights.slice(-7);
   const chartData =
     unit === 'st'
-      ? weights.map((w) => parseFloat((kgToLbs(w.weight) / 14).toFixed(2)))
-      : weights.map((w) =>
+      ? recent.map((w) => parseFloat((kgToLbs(w.weight) / 14).toFixed(2)))
+      : recent.map((w) =>
           unit === 'kg' ? w.weight : parseFloat(kgToLbs(w.weight).toFixed(1))
         );
 
-  const labels = weights.map((w) =>
+  const labels = recent.map((w) =>
     new Date(w.date).toLocaleDateString('en-GB', { weekday: 'short' })
   );
 
@@ -93,21 +105,29 @@ export default function WeightTrackerScreen() {
   const trend = getTrend();
 
   // ── Save ────────────────────────────────────────────────────────────────
-  const saveWeight = () => {
+  const saveWeight = async () => {
+    if (saving.current) return;
     let weightKg = 0;
     if (inputUnit === 'kg')       weightKg = parseFloat(inputWeight);
     else if (inputUnit === 'lbs') weightKg = lbsToKg(parseFloat(inputWeight));
     else if (inputUnit === 'st')  weightKg = stToKg(parseFloat(stoneInput) || 0, parseFloat(lbsInput) || 0);
 
     if (!isNaN(weightKg) && weightKg > 0) {
-      const newEntry = { date: new Date().toISOString(), weight: weightKg };
-      setWeights((prev) => [...prev, newEntry]);
+      saving.current = true;
+      try {
+        await addWeight(weightKg);
+      } catch (err) {
+        console.error('Weight save error:', err.message);
+        Alert.alert('Could not save weight', 'Please try again.');
+        return;
+      } finally {
+        saving.current = false;
+      }
       setInputWeight('');
       setStoneInput('');
       setLbsInput('');
       setModalVisible(false);
-      setXPEarned(100);
-      setTimeout(() => setXPEarned(null), 3000);
+      refresh();
     }
   };
 
@@ -143,7 +163,7 @@ export default function WeightTrackerScreen() {
         {/* ── XP toast ── */}
         {XPEarned && (
           <View style={styles.xpToast}>
-            <Ionicons name="flash" size={14} color="#0E0E12" />
+            <Ionicons name="flash" size={14} color="#FFFFFF" />
             <Text style={styles.xpToastText}>+{XPEarned} XP EARNED!</Text>
           </View>
         )}
@@ -221,7 +241,7 @@ export default function WeightTrackerScreen() {
             <Text style={styles.emptySubtitle}>Record your first weight to get started!</Text>
           </View>
         ) : (
-          weights.slice(-7).reverse().map((w, i) => (
+          [...recent].reverse().map((w, i) => (
             <View key={i} style={styles.entryCard}><CardFill />
               <View style={styles.entryLeft}>
                 <Ionicons name="calendar-outline" size={14} color="#FFFFFF" />
@@ -242,7 +262,7 @@ export default function WeightTrackerScreen() {
       {/* ── FAB ── */}
       <View style={styles.fabWrapper}>
         <TouchableOpacity style={styles.fab} onPress={() => setModalVisible(true)} activeOpacity={0.85}>
-          <Ionicons name="add-outline" size={20} color="#0E0E12" />
+          <Ionicons name="add-outline" size={20} color="#11142D" />
           <Text style={styles.fabText}>LOG WEIGHT</Text>
         </TouchableOpacity>
       </View>
@@ -289,46 +309,48 @@ export default function WeightTrackerScreen() {
               <View style={styles.stoneWrapper}>
                 <View style={[styles.fieldWrapper, { flex: 1, marginRight: 8 }]}>
                   <Text style={ms.fieldLabel}>STONE</Text>
-                  <TextInput
+                  <DoneInput
                     style={ms.textInput}
                     placeholder="e.g. 11"
                     placeholderTextColor={M.PLACEHOLDER}
-                    keyboardType="numeric" {...numpadDoneProps}
+                    keyboardType="numeric"
                     value={stoneInput}
-                    onChangeText={setStoneInput}
+                    onChangeText={(val) => setStoneInput(val.replace(',', '.'))} // some regions type decimals with a comma
                   />
                 </View>
                 <View style={[styles.fieldWrapper, { flex: 1, marginLeft: 8 }]}>
                   <Text style={ms.fieldLabel}>LBS</Text>
-                  <TextInput
+                  <DoneInput
                     style={ms.textInput}
                     placeholder="e.g. 6"
                     placeholderTextColor={M.PLACEHOLDER}
-                    keyboardType="numeric" {...numpadDoneProps}
+                    keyboardType="numeric"
                     value={lbsInput}
-                    onChangeText={setLbsInput}
+                    onChangeText={(val) => setLbsInput(val.replace(',', '.'))}
                   />
                 </View>
               </View>
             ) : (
               <View style={styles.fieldWrapper}>
                 <Text style={ms.fieldLabel}>{inputUnit.toUpperCase()}</Text>
-                <TextInput
+                <DoneInput
                   style={ms.textInput}
                   placeholder={`Enter weight in ${inputUnit}`}
                   placeholderTextColor={M.PLACEHOLDER}
-                  keyboardType="numeric" {...numpadDoneProps}
+                  keyboardType="numeric"
                   value={inputWeight}
-                  onChangeText={setInputWeight}
+                  onChangeText={(val) => setInputWeight(val.replace(',', '.'))}
                 />
               </View>
             )}
 
             {/* XP note */}
-            <View style={modal.xpNote}>
-              <Ionicons name="flash" size={13} color={M.NAVY} />
-              <Text style={modal.xpNoteText}>Earn 100 XP for logging today</Text>
-            </View>
+            {!xpToday && (
+              <View style={modal.xpNote}>
+                <Ionicons name="flash" size={13} color={M.NAVY} />
+                <Text style={modal.xpNoteText}>Earn {REWARD_TYPES.weight.xp} XP for logging today</Text>
+              </View>
+            )}
 
             {/* Buttons */}
             <TouchableOpacity style={ms.saveButton} onPress={saveWeight} activeOpacity={0.85}>
@@ -336,7 +358,6 @@ export default function WeightTrackerScreen() {
             </TouchableOpacity>
           </View>
         </View>
-      <NumpadDoneBar />
       </Modal>
     </View>
   );
@@ -348,7 +369,7 @@ const chartConfig = {
   backgroundGradientFrom: CARD,
   backgroundGradientTo: CARD,
   decimalPlaces: 1,
-  color: (opacity = 1) => `rgba(198, 241, 53, ${opacity})`,
+  color: (opacity = 1) => `rgba(240, 50, 60, ${opacity})`,
   labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`, // white labels (was grey 160,160,188)
   propsForDots: {
     r: '4',
@@ -411,8 +432,8 @@ const styles = StyleSheet.create({
 
   // FAB
   fabWrapper: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 18, backgroundColor: BG, borderTopWidth: 1, borderTopColor: BORDER },
-  fab:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: ACCENT, paddingVertical: 16, borderRadius: 999, gap: 8 },
-  fabText:    { color: ui.onAccent, fontSize: 13, fontWeight: '800', letterSpacing: 1.5 },
+  fab:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: ui.button, paddingVertical: 16, borderRadius: 999, gap: 8 },
+  fabText:    { color: ui.onButton, fontSize: 13, fontWeight: '800', letterSpacing: 1.5 },
 
   // Modal
   modalOverlay:   { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', alignItems: 'center' },
@@ -428,8 +449,8 @@ const styles = StyleSheet.create({
   input:          { backgroundColor: SURFACE2, borderWidth: uiBorder.width, borderColor: BORDER, borderRadius: 12, padding: 14, color: '#FFFFFF', fontSize: 15, fontWeight: '500' },
   xpNote:         { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 16 },
   xpNoteText:     { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
-  saveBtn:        { backgroundColor: ACCENT, paddingVertical: 16, borderRadius: 999, alignItems: 'center' },
-  saveBtnText:    { color: ui.onAccent, fontSize: 13, fontWeight: '800', letterSpacing: 1.5 },
+  saveBtn:        { backgroundColor: ui.button, paddingVertical: 16, borderRadius: 999, alignItems: 'center' },
+  saveBtnText:    { color: ui.onButton, fontSize: 13, fontWeight: '800', letterSpacing: 1.5 },
 });
 
 // Modal-only styles (Add Food design) — the screen's own toggle/inputs are unchanged

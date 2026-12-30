@@ -70,7 +70,7 @@ const parseTasks = (saved) => {
     .map((text, i) => ({ id: `${Date.now()}-${i}`, text, done: false }));
 };
 
-// onXPChange(levelUp?) — called when ticking a task changed XP (levelUp = new level, if reached)
+// onXPChange() — called when ticking a task changed XP
 export default function MindDumpModal({ visible, onClose, onXPChange }) {
   const [tasks, setTasks] = useState([]); // [{ id, text, done }]
   const [newTask, setNewTask] = useState('');
@@ -140,14 +140,14 @@ export default function MindDumpModal({ visible, onClose, onXPChange }) {
       if (result.success) {
         xpAwarded = true;
         saveXpCount(xpCount + 1);
-        onXPChange?.(result.leveledUp ? result.newLevel : null);
+        onXPChange?.();
       }
     } else if (!nowDone && task.xpAwarded) {
       const result = await removeXP('dailyTask');
       if (result.success) {
         xpAwarded = false;
         saveXpCount(Math.max(0, xpCount - 1));
-        onXPChange?.(null);
+        onXPChange?.();
       }
     }
 

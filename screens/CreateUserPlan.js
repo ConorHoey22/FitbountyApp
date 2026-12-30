@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import ScreenBackground from '../components/ScreenBackground';
 import { useNavigation } from '@react-navigation/native';
 import {
@@ -6,24 +6,35 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  TextInput,
   StatusBar,
   ScrollView,
   Alert,
-  Keyboard,
-  Platform,
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../lib/supabase';
 import ActivityInputNumberPad from '../components/ActivityInputNumber';
-import { NumpadDoneBar } from '../components/NumpadDone';
-import { color as ui, border as uiBorder } from '../components/homeDesign';
+import DoneInput from '../components/NumpadDone';
+import { color as ui, border as uiBorder, HomeButton, radius, space, type } from '../components/homeDesign';
+import OfflineMessage from '../components/OfflineMessage';
 import ScreenLogo from '../components/ScreenLogo';
 
+const questions = [
+  { key: 'name',          label: "What's your name?",                                required: true,  type: 'text' },
+  { key: 'goal',          label: 'What is your goal?',                               required: true,  type: 'options', options: ['Lose Weight', 'Maintenance', 'Gain Muscle', 'Just keep Fit'] },
+  { key: 'unit',          label: 'Which unit of measurement would you like to use?', required: true,  type: 'options', options: ['KG', 'Stone', 'Pounds'] },
+  { key: 'weight',        label: 'What is your current weight?',                     required: false, type: 'weight' },
+  { key: 'workoutDays',   label: 'How many days a week would you like to work out?', required: false, type: 'workoutDays' },
+  { key: 'steps',         label: 'How many steps would you like to aim for daily?',  required: false, type: 'steps' },
+  { key: 'cardioMinutes', label: 'How many minutes of cardio per week?',             required: false, type: 'cardioMinutes' },
+];
+
+const LAST_STEP = questions.length - 1;
 
 export default function CreateUserPlan() {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
   const [validationError, setValidationError] = useState('');
 
@@ -31,31 +42,6 @@ export default function CreateUserPlan() {
   // so it can't be accidentally reset by a state update mid-flight
   const submittingRef = useRef(false);
   const [submitting, setSubmitting] = useState(false);
-
-  // DONE Button For number pad
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-
-  useEffect(() => {
-    const showSub = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      (e) => {
-        setKeyboardHeight(e.endCoordinates.height);
-        setKeyboardVisible(true);
-      }
-    );
-    const hideSub = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
-      () => {
-        setKeyboardHeight(0);
-        setKeyboardVisible(false);
-      }
-    );
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, []);
 
   const [answers, setAnswers] = useState({
     name: '',
@@ -70,17 +56,6 @@ export default function CreateUserPlan() {
     cardioMinutes: '',
   });
 
-  const questions = [
-    { key: 'name',          label: "What's your name?",                                required: true,  type: 'text' },
-    { key: 'goal',          label: 'What is your goal?',                               required: true,  type: 'text' },
-    { key: 'unit',          label: 'Which unit of measurement would you like to use?', required: true,  type: 'unit' },
-    { key: 'weight',        label: 'What is your current weight?',                     required: false, type: 'weight' },
-    { key: 'workoutDays',   label: 'How many days a week would you like to work out?', required: false, type: 'workoutDays' },
-    { key: 'steps',         label: 'How many steps would you like to aim for daily?',  required: false, type: 'steps' },
-    { key: 'cardioMinutes', label: 'How many minutes of cardio per week?',             required: false, type: 'cardioMinutes' },
-  ];
-
-  const LAST_STEP = questions.length - 1;
   const currentQ  = questions[step];
   const isLast    = step === LAST_STEP;
   const progress  = (step + 1) / questions.length;
@@ -90,8 +65,7 @@ export default function CreateUserPlan() {
 
   const validate = () => {
     if (!currentQ.required) return true;
-    // For 'unit' step, check answers.unit directly
-    const val = currentQ.type === 'unit' ? answers.unit : answers[currentQ.key];
+    const val = answers[currentQ.key];
     if (!val || val.toString().trim() === '') {
       setValidationError('This field is required');
       return false;
@@ -114,6 +88,12 @@ export default function CreateUserPlan() {
     } else {
       advance();
     }
+  };
+
+  const handleBack = () => {
+    if (submittingRef.current) return;
+    setValidationError('');
+    setStep((s) => Math.max(s - 1, 0));
   };
 
   const handleSkip = () => {
@@ -184,28 +164,28 @@ export default function CreateUserPlan() {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
-      <NumpadDoneBar />
       <ScreenBackground />
 
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + space(1), paddingBottom: insets.bottom + space(6) }]}
+        automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* FitBounty logo */}
-        <ScreenLogo />
-
-        {/* Meta row */}
-        <View style={styles.meta}>
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>SETUP</Text>
-          </View>
-          <Text style={styles.stepCount}>{step + 1} of {questions.length}</Text>
+        <View>
+          <ScreenLogo style={styles.logo} />
+          {step > 0 && (
+            <HomeButton iconOnly icon="chevron-back" iconSize={22} accessibilityLabel="Back" onPress={handleBack} disabled={submitting} style={styles.back} />
+          )}
         </View>
+        <Text style={styles.title} accessibilityRole="header">Start your Journey</Text>
 
-        {/* Progress bar */}
-        <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
+        {/* Progress */}
+        <View style={styles.progress}>
+          <View style={styles.progressTrack}>
+            <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
+          </View>
+          <Text style={type.label}>{step + 1} of {questions.length}</Text>
         </View>
 
         {/* Question */}
@@ -219,24 +199,25 @@ export default function CreateUserPlan() {
           </View>
         ) : null}
 
-        {/* Unit selection */}
-        {currentQ.type === 'unit' && (
+        {/* Pick one (goal, unit) */}
+        {currentQ.type === 'options' && (
           <View style={styles.optionGroup}>
-            {['KG', 'Stone', 'Pounds'].map((u) => (
-              <TouchableOpacity
-                key={u}
-                style={[styles.optionCard, answers.unit === u && styles.optionCardSelected]}
-                onPress={() => handleChange('unit', u)}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.optionText, answers.unit === u && styles.optionTextSelected]}>
-                  {u}
-                </Text>
-                {answers.unit === u && (
-                  <Ionicons name="checkmark-circle" size={18} color={ACCENT} />
-                )}
-              </TouchableOpacity>
-            ))}
+            {currentQ.options.map((option) => {
+              const selected = answers[currentQ.key] === option;
+              return (
+                <TouchableOpacity
+                  key={option}
+                  style={[styles.optionCard, selected && styles.optionCardSelected]}
+                  onPress={() => handleChange(currentQ.key, option)}
+                  activeOpacity={0.8}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                >
+                  <Text style={[styles.optionText, selected && styles.optionTextSelected]}>{option}</Text>
+                  {selected && <Ionicons name="checkmark-circle" size={18} color={ACCENT} />}
+                </TouchableOpacity>
+              );
+            })}
           </View>
         )}
 
@@ -255,9 +236,10 @@ export default function CreateUserPlan() {
               label="Weight"
               icon="scale-outline"
               iconColor={ACCENT}
+              decimal
               value={answers.weightKg}
               onChange={(val) =>
-                handleChange('weightKg', val.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'))
+                handleChange('weightKg', val.replace(',', '.').replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'))
               }
               plain
             />
@@ -297,9 +279,10 @@ export default function CreateUserPlan() {
               label="Pounds"
               iconColor={ACCENT}
               icon="scale-outline"
+              decimal
               value={answers.weightPounds}
               onChange={(val) =>
-                handleChange('weightPounds', val.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'))
+                handleChange('weightPounds', val.replace(',', '.').replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'))
               }
               plain
             />
@@ -354,10 +337,10 @@ export default function CreateUserPlan() {
 
         {/* Default text */}
         {currentQ.type === 'text' && (
-          <TextInput
+          <DoneInput
             style={styles.input}
             placeholder="Type here…"
-            placeholderTextColor="#ffffff"
+            placeholderTextColor={ui.placeholder}
             value={String(answers[currentQ.key])}
             onChangeText={(val) => handleChange(currentQ.key, val)}
           />
@@ -381,121 +364,50 @@ export default function CreateUserPlan() {
             <Text style={styles.skipButtonText}>Skip this step</Text>
           </TouchableOpacity>
         )}
-
-        {/* Step dots */}
-        <View style={styles.dots}>
-          {questions.map((_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.dot,
-                i === step  && styles.dotActive,
-                i < step    && styles.dotDone,
-              ]}
-            />
-          ))}
-        </View>
       </ScrollView>
-
-      {keyboardVisible && (
-        <View style={[styles.accessoryBar, { bottom: keyboardHeight }]}>
-          <TouchableOpacity onPress={Keyboard.dismiss}>
-            <Text style={styles.accessoryDoneText}>Done</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+      <OfflineMessage fullScreen />
     </View>
   );
 }
 
-const ACCENT   = ui.accent;
-const BG       = ui.bg;
-const SURFACE = ui.surface;
-const BORDER   = ui.line;
+const ACCENT = ui.accent;
+
+// Dark boxes: inputs, options and the info box
+const box = { backgroundColor: ui.surface, borderWidth: uiBorder.width, borderColor: ui.lineStrong, borderRadius: radius.md };
 
 const styles = StyleSheet.create({
-  inputGroup: {
-    gap: 12,
-    marginBottom: 20,
-  },
-  fieldLabel: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#FFFFFF',
-    marginBottom: 6,
-  },
-  simpleInput: {
-    backgroundColor: SURFACE,
-    borderWidth: uiBorder.width,
-    borderColor: BORDER,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  container:     { flex: 1, backgroundColor: BG },
-  blobTopRight:  { position: 'absolute', width: 280, height: 280, borderRadius: 140, backgroundColor: ACCENT, opacity: 0.05, top: -80, right: -80 },
-  blobBottomLeft:{ position: 'absolute', width: 220, height: 220, borderRadius: 110, backgroundColor: '#5B4FE8', opacity: 0.06, bottom: 60, left: -80 },
+  container: { flex: 1, backgroundColor: ui.bg },
+  scroll:    { flexGrow: 1, paddingHorizontal: space(6) },
 
-  scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 26, paddingVertical: 60 },
+  logo:  { marginBottom: space(1) },
+  back:  { position: 'absolute', left: 0, top: 2, borderColor: 'rgba(255,255,255,0.35)' },
+  title: { ...type.display, fontSize: 28, lineHeight: 34, textAlign: 'center' },
 
-  meta:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  badge:     { backgroundColor: ACCENT + '22', borderWidth: 1, borderColor: ACCENT + '55', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  badgeText: { color: ACCENT, fontSize: 9, fontWeight: '700', letterSpacing: 1.5 },
-  stepCount: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  progress:      { flexDirection: 'row', alignItems: 'center', gap: space(3), marginTop: space(5), marginBottom: space(8) },
+  progressTrack: { flex: 1, height: 6, backgroundColor: ui.surface, borderRadius: radius.pill, overflow: 'hidden' },
+  progressFill:  { height: '100%', backgroundColor: ACCENT, borderRadius: radius.pill },
 
-  progressTrack: { height: 4, backgroundColor: SURFACE, borderRadius: 2, marginBottom: 32, overflow: 'hidden' },
-  progressFill:  { height: '100%', backgroundColor: ACCENT, borderRadius: 2 },
+  question: { ...type.title, marginBottom: space(4) },
 
-  question: { fontSize: 26, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.5, lineHeight: 32, marginBottom: 28 },
+  errorBox:  { flexDirection: 'row', alignItems: 'center', gap: space(2), borderWidth: uiBorder.width, borderColor: ui.danger, borderRadius: radius.md, padding: space(3), marginBottom: space(4) },
+  errorText: { ...type.label, color: ui.danger },
 
-  errorBox:  { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: uiBorder.width, borderColor: ui.danger, borderRadius: 12, padding: 12, marginBottom: 16 },
-  errorText: { color: '#F87171', fontSize: 13, fontWeight: '600' },
+  infoBox:  { ...box, flexDirection: 'row', alignItems: 'center', gap: space(2), padding: space(3), marginBottom: space(5) },
+  infoText: type.label,
 
-  infoBox:  { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: SURFACE, borderWidth: uiBorder.width, borderColor: BORDER, borderRadius: 12, padding: 12, marginBottom: 20 },
-  infoText: { color: '#FFFFFF', fontSize: 13 },
+  inputGroup: { gap: space(3), marginBottom: space(5) },
+  input:      { ...box, padding: space(4), marginBottom: space(5), color: ui.text, fontSize: 16, fontWeight: '500' },
 
-  input:    { backgroundColor: SURFACE, borderWidth: uiBorder.width, borderColor: BORDER, borderRadius: 12, padding: 16, marginBottom: 24, color: '#FFFFFF', fontSize: 16, fontWeight: '500' },
-  splitRow: { flexDirection: 'row', marginBottom: 24 },
+  optionGroup:        { gap: space(3), marginBottom: space(5) },
+  optionCard:         { ...box, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 54, paddingHorizontal: space(4) },
+  optionCardSelected: { borderColor: ACCENT },
+  optionText:         { color: ui.text, fontSize: 16, fontWeight: '600' },
+  optionTextSelected: { fontWeight: '700' },
 
-  optionGroup:         { gap: 10, marginBottom: 28 },
-  optionCard:          { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: SURFACE, borderWidth: uiBorder.width, borderColor: BORDER, borderRadius: 12, paddingVertical: 16, paddingHorizontal: 16 },
-  optionCardSelected:  { borderColor: ACCENT, backgroundColor: ACCENT + '14' },
-  optionText:          { color: '#ffffff', fontSize: 16, fontWeight: '600' },
-  optionTextSelected:  { color: '#FFFFFF', fontWeight: '700' },
-
-  nextButton:         { backgroundColor: ACCENT, paddingVertical: 16, borderRadius: 999, alignItems: 'center', marginBottom: 12 },
+  nextButton:         { backgroundColor: ui.button, paddingVertical: space(4), borderRadius: radius.pill, alignItems: 'center', marginBottom: space(3) },
   nextButtonDisabled: { opacity: 0.4 },
-  nextButtonText:     { color: ui.onAccent, fontSize: 14, fontWeight: '800', letterSpacing: 2 },
+  nextButtonText:     { color: ui.onButton, fontSize: 14, fontWeight: '800', letterSpacing: 2 },
 
-  skipButton:     { alignItems: 'center', paddingVertical: 13, borderRadius: 999, borderWidth: uiBorder.width, borderColor: ui.lineStrong, marginBottom: 32 },
-  skipButtonText: { color: '#ffffff', fontSize: 14, fontWeight: '600' },
-
-  dots:      { flexDirection: 'row', justifyContent: 'center', gap: 6 },
-  dot:       { width: 6, height: 6, borderRadius: 3, backgroundColor: BORDER },
-  dotActive: { width: 18, backgroundColor: ACCENT },
-  dotDone:   { backgroundColor: ACCENT + '55' },
-
-  accessoryBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    alignItems: 'flex-end',
-  },
-  accessoryDoneText: {
-    backgroundColor: ui.surface,
-    borderWidth: 1,
-    borderRadius: 41,
-    borderColor: ACCENT,
-    padding: 10,
-    color: ACCENT,
-    fontSize: 16,
-    fontWeight: '700',
-    overflow: 'hidden',
-  },
+  skipButton:     { alignItems: 'center', paddingVertical: space(3), borderRadius: radius.pill, borderWidth: uiBorder.width, borderColor: ui.lineStrong },
+  skipButtonText: { ...type.button, color: ui.text },
 });

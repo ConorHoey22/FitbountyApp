@@ -2,6 +2,8 @@ import 'react-native-gesture-handler';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, StatusBar, AppState } from 'react-native';
 import { syncPendingWorkouts } from './utils/offlineWorkouts';
+import { checkConnection } from './utils/connection';
+import OfflineMessage from './components/OfflineMessage';
 import { startHealthBackgroundSync } from './utils/healthSync';
 
 // Apple Health background updates — started as soon as the app's code loads, including
@@ -10,13 +12,14 @@ startHealthBackgroundSync().catch((err) => console.error('Apple Health listener 
 import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { BottomTabBar, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppLayout from './components/AppLayout';
 import { Ionicons } from '@expo/vector-icons';
 import LoadingScreen from './components/LoadingScreen';
+import LevelUpPopup from './components/LevelUpPopup';
 import LoginScreen from './screens/LoginScreen';
 import RegisterScreen from './screens/RegisterScreen';
 import Home from './screens/Home';
@@ -28,6 +31,7 @@ import CreateMyPlan from './screens/CreateMyPlan';
 import CreateUserPlan from './screens/CreateUserPlan';
 import WeightTrackerScreen from './screens/WeightTrackerScreen';
 import SettingsScreen from './screens/SettingsScreen';
+import NotificationsScreen from './screens/NotificationsScreen';
 import CreateWorkoutScreen from './screens/CreateWorkoutScreen';
 import PRScreen from './screens/PRScreen';
 import RewardSystemScreen from './screens/RewardSystemScreen';
@@ -60,7 +64,7 @@ const TAB_ICONS = {
   PlanYourWeekScreen: 'calendar',
 };
 
-const TAB_ACTIVE = '#C6F135';   // lime — the app's accent (was iOS blue '#0A84FF')
+const TAB_ACTIVE = '#F0323C';   // red — the app's accent (was iOS blue '#0A84FF')
 const TAB_INACTIVE = '#FFFFFF'; // white (was grey '#8E8E93')
 
 const Stack = createNativeStackNavigator();
@@ -92,8 +96,17 @@ function AppTabs() {
 
   return (
     <Tab.Navigator
+      tabBar={(props) => (
+        <>
+          <OfflineMessage />
+          <BottomTabBar {...props} />
+        </>
+      )}
       screenListeners={({ route }) => ({
-        focus: () => setFocusedTab(route.name),
+        focus: () => {
+          setFocusedTab(route.name);
+          checkConnection();
+        },
       })}
       screenOptions={({ route }) => ({
         // Standard iOS tab bar (dark) — system blue active, system grey inactive
@@ -108,7 +121,7 @@ function AppTabs() {
           backgroundColor: '#000000',
         },
         
-        headerTintColor: '#C6FF00',
+        headerTintColor: '#F0323C',
         
         headerTitleStyle: {
           fontWeight: 'bold',
@@ -149,7 +162,7 @@ function AppStack() {
   return (
     <Stack.Navigator>
       <Stack.Screen name="AppTabs" component={AppTabs} options={{ headerShown: false }} />
-      <Stack.Screen name="CreateUserPlan" component={withLayout(CreateUserPlan, 'CreateUserPlan')} options={{ title: 'Start your Journey' }} />
+      <Stack.Screen name="CreateUserPlan" component={withLayout(CreateUserPlan, 'CreateUserPlan')} options={{ headerShown: false }} />
       <Stack.Screen name="CreateMyPlan" component={withLayout(CreateMyPlan,'CreateMyPlan') }options={{ headerShown: false }} />
       <Stack.Screen
           name="UpdateMacrosPlan"
@@ -163,6 +176,7 @@ function AppStack() {
       <Stack.Screen name="PRScreen" component={PRScreen} options={{ headerShown: false }} />
       <Stack.Screen name="LockInModeScreen" component={LockInModeScreen} options={{ headerShown: false }} />
       <Stack.Screen name="SettingsScreen" component={withLayout(SettingsScreen,'SettingsScreen')} options={{ headerShown: false }} />
+      <Stack.Screen name="NotificationsScreen" component={NotificationsScreen} options={{ headerShown: false }} />
     </Stack.Navigator>
   );
 }
@@ -188,6 +202,9 @@ export default function App() {
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
       // Ignore SIGNED_UP events to prevent auto-navigation to Home
       if (_event === 'SIGNED_UP') return;
+      // Offline, Supabase can report no login at launch when it just can't renew it —
+      // init() above decides that. A real sign-out is its own event.
+      if (_event === 'INITIAL_SESSION' && !session) return;
       setHasSession(!!session);
     });
 
@@ -224,6 +241,12 @@ export default function App() {
             {hasSession ? <AppStack /> : <AuthStack />}
           </NavigationContainer>
         )}
+
+        {/* Level up — on any screen */}
+        {hasSession && <LevelUpPopup />}
+
+        {/* Signed in, it sits above the tab bar instead (AppTabs) */}
+        {(isCheckingSession || !hasSession) && <OfflineMessage fullScreen />}
 
     </SafeAreaProvider>
   );

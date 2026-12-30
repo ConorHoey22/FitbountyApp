@@ -1,6 +1,8 @@
 import { supabase } from '../lib/supabase';
+import { awardXP } from '../lib/rewards';
 import { cacheGet, cacheSet } from './offlineCache';
-import { getActivityDay, saveActivityDay } from './activityHistory';
+import { getActivityDateKey, getActivityDay, saveActivityDay } from './activityHistory';
+import { checkRingRewards } from './ringRewards';
 
 // Offline support for Workout Mode.
 // - PRs are kept on the phone (per user) so placeholders and the PR check
@@ -50,7 +52,7 @@ export const mergePersonalRecords = async (userId, prs) => {
 
 // ─── Saving a finished workout ───────────────────────────────────────────────
 
-// payload: { id, userId, date, logRows, prRows, logsDone?, prsDone?, activityDone? }
+// payload: { id, userId, date, logRows, prRows, logsDone?, prsDone?, activityDone?, xpDone? }
 // Each step is marked done as it succeeds, so a retry never saves anything twice.
 const uploadWorkout = async (payload) => {
   if (!payload.logsDone) {
@@ -77,6 +79,33 @@ const uploadWorkout = async (payload) => {
     await saveActivityDay({ ...day, workouts: day.workouts + 1 }, payload.userId);
     payload.activityDone = true;
   }
+
+  // Same XP as logging a workout in Record Activity
+  if (!payload.xpDone) {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user?.id !== payload.userId) throw new Error('Workout belongs to another account');
+    const result = await awardXP('workout');
+    if (!result.success) throw new Error('Workout XP not added');
+    payload.xpDone = true;
+    if (payload.date === getActivityDateKey()) todayXP += result.xpChanged;
+  }
+};
+
+// ─── Telling Home ────────────────────────────────────────────────────────────
+
+// XP just given for today's workouts, for Home's goal popup. Taking it clears it.
+let todayXP = 0;
+export const takeWorkoutXP = () => {
+  const xp = todayXP;
+  todayXP = 0;
+  return xp;
+};
+
+// callback() when workouts finished offline have uploaded
+let listener = null;
+export const onWorkoutsUploaded = (callback) => {
+  listener = callback;
+  return () => { if (listener === callback) listener = null; };
 };
 
 const getPending = async () => (await cacheGet(PENDING_KEY)) || [];
@@ -119,6 +148,11 @@ export const syncPendingWorkouts = async () => {
       } catch (err) {
         // still offline (or failed) — try again next time
       }
+    }
+
+    if (uploaded.size) {
+      checkRingRewards();
+      listener?.();
     }
 
     // Re-read so a workout queued while this was running isn't lost

@@ -1,6 +1,7 @@
-import React from 'react';
-import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { AppState, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
 import ProgressRing from '../components/ProgressRing';
@@ -8,15 +9,15 @@ import ScreenBackground from '../components/ScreenBackground';
 import ScreenLogo from '../components/ScreenLogo';
 import { cardSurface, progressOf } from '../components/home/Card';
 import { color, space, type } from '../components/homeDesign';
+import { getBodyDataFromHealth } from '../utils/appleHealth';
 import useTabBarSpace from '../utils/useTabBarSpace';
 
 // My Health — dashboard for health metrics (HRV, resting heart rate, recovery,
 // sleep, water intake, VO₂ max).
 //
-// No data source is connected yet, so every value is null and shows "—".
-// To display real data, fill in `health` below (e.g. from Apple Health / a
-// wearable) — the cards update automatically.
-const health = {
+// Sleep, HRV and resting heart rate come from Apple Health (Apple Watch). The rest have
+// no data source yet, so they stay null and show "—".
+const NO_DATA = {
   recovery: null,      // %   (0–100)
   hrv: null,           // ms
   restingHeartRate: null, // bpm
@@ -29,15 +30,15 @@ const health = {
 
 // Metrics with a daily goal — shown as rings
 const GOALS = [
-  { key: 'sleepHours',  goalKey: 'sleepGoal', label: 'Sleep',        icon: 'moon',  unit: 'hrs', color: '#818CF8' },
-  { key: 'waterLitres', goalKey: 'waterGoal', label: 'Water Intake', icon: 'water', unit: 'L',   color: '#06B6D4' },
+  { key: 'sleepHours',  goalKey: 'sleepGoal', label: 'Sleep',        icon: 'moon',  unit: 'hrs', color: '#8EA2FF' },
+  { key: 'waterLitres', goalKey: 'waterGoal', label: 'Water Intake', icon: 'water', unit: 'L',   color: '#6CCBFA' },
 ];
 
 // Latest readings — just a number
 const READINGS = [
-  { key: 'hrv',              label: 'HRV',        icon: 'pulse',       unit: 'ms',        color: '#8B5CF6' },
-  { key: 'restingHeartRate', label: 'Resting HR', icon: 'heart',       unit: 'bpm',       color: '#F43F5E' },
-  { key: 'vo2Max',           label: 'VO₂ Max',    icon: 'speedometer', unit: 'ml/kg/min', color: '#F59E0B' },
+  { key: 'hrv',              label: 'HRV',        icon: 'pulse',       unit: 'ms',        color: '#B9A0FF' },
+  { key: 'restingHeartRate', label: 'Resting HR', icon: 'heart',       unit: 'bpm',       color: '#FF9DB5' },
+  { key: 'vo2Max',           label: 'VO₂ Max',    icon: 'speedometer', unit: 'ml/kg/min', color: '#7FDCCB' },
 ];
 
 const hasValue = (v) => v !== null && v !== undefined;
@@ -54,7 +55,26 @@ const spoken = (label, value, unit) => `${label}, ${hasValue(value) ? `${value} 
 export default function MyHealthScreen() {
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace(); // room for the floating tab bar
+  const [body, setBody] = useState(null); // from Apple Health; null = not connected
+  const health = { ...NO_DATA, ...body };
   const { recovery } = health;
+
+  // Read again each time this tab is opened, or the app comes back to it
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      const load = () =>
+        getBodyDataFromHealth()
+          .then((data) => active && setBody(data))
+          .catch((err) => console.error('Could not read Apple Health:', err.message));
+      load();
+      const sub = AppState.addEventListener('change', (state) => state === 'active' && load());
+      return () => {
+        active = false;
+        sub.remove();
+      };
+    }, [])
+  );
 
   return (
     <View style={styles.container}>
@@ -74,15 +94,14 @@ export default function MyHealthScreen() {
 
         <View style={[cardSurface, styles.recovery]} accessible accessibilityLabel={spoken('Recovery', recovery, '%')}>
           <View style={styles.recoveryText}>
-            <MetricLabel icon="battery-charging" tint={color.done} label="Recovery" textStyle={type.title} />
+            <MetricLabel icon="battery-charging" tint={color.accent} label="Recovery" textStyle={type.title} />
             <Text style={type.body}>{recoveryCaption(recovery)}</Text>
           </View>
           <ProgressRing
             progress={progressOf(recovery, 100)}
-            color={color.done}
+            color={color.accent}
             size={104}
             stroke={9}
-            trackAlpha="59"
             label={hasValue(recovery) ? `${recovery}%` : '—'}
             labelStyle={styles.ringNumber}
           />
@@ -116,9 +135,11 @@ export default function MyHealthScreen() {
           ))}
         </View>
 
-        <Text style={[styles.small, styles.footnote]}>
-          Health data will appear here once a data source is connected.
-        </Text>
+        {!body && (
+          <Text style={[styles.small, styles.footnote]}>
+            Health data will appear here once a data source is connected.
+          </Text>
+        )}
       </ScrollView>
     </View>
   );

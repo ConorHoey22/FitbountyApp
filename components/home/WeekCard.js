@@ -1,18 +1,14 @@
 import React, { memo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import ProgressRing from '../ProgressRing';
 import { HomeButton, color, space, type } from '../homeDesign';
-import Card, { formatNumber, progressOf } from './Card';
+import Card, { BarRow, formatNumber, progressOf } from './Card';
+import getWeekGoals, { isLeftOut } from './weekGoals';
 
 function WeekCard({ totals, status, profile, onUpdatePlan, onEditWeek, onRetry }) {
   const [open, setOpen] = useState(false);
 
-  const metrics = [
-    { label: 'Cardio', unit: 'minutes', value: totals.cardio, goal: profile.cardioGoal, tint: color.cardio },
-    { label: 'Steps', unit: 'Keep Moving!', value: totals.steps, goal: (profile.stepGoal || 0) * 7, tint: color.steps }, // stepGoal is daily
-    { label: 'Workouts', unit: 'sessions', value: totals.workouts, goal: profile.workoutSessionsGoal, tint: color.workout },
-  ];
+  const metrics = getWeekGoals(profile, totals);
 
   return (
     <Card
@@ -40,23 +36,19 @@ function WeekCard({ totals, status, profile, onUpdatePlan, onEditWeek, onRetry }
       )}
 
       {status === 'ready' && (
-        <View style={styles.row}>
-          {metrics.map(({ label, unit, value, goal, tint }) => {
-            const progress = progressOf(value, goal);
+        <View style={styles.bars}>
+          {metrics.map((metric) => {
+            const { label, unit, value, goal, tint } = metric;
+            const leftOut = isLeftOut(metric);
             return (
-              <View key={label} style={styles.metric}>
-                <ProgressRing
-                  progress={progress}
-                  color={progress >= 1 ? color.done : tint}
-                  size={76}
-                  stroke={7}
-                  label={`${Math.round(progress * 100)}%`}
-                  labelStyle={styles.percent}
-                />
-                <Text style={[type.label, styles.label]}>{label}</Text>
-                <Text style={type.value} numberOfLines={1} adjustsFontSizeToFit>{formatNumber(value)}/{formatNumber(goal)}</Text>
-                <Text style={[type.label, styles.unit]} numberOfLines={1}>{unit}</Text>
-              </View>
+              <BarRow
+                key={label}
+                title={`${label} · ${unit}`}
+                value={leftOut ? 'N/A' : `${formatNumber(value)}/${formatNumber(goal)}`}
+                progress={leftOut ? 1 : progressOf(value, goal)}
+                color={tint}
+                dim={leftOut}
+              />
             );
           })}
         </View>
@@ -69,10 +61,6 @@ export default memo(WeekCard);
 
 const styles = StyleSheet.create({
   flex1: { flex: 1 },
-  row: { flexDirection: 'row', gap: space(2) },
-  metric: { flex: 1, alignItems: 'center', gap: 2 },
-  percent: { fontWeight: '700' },
-  label: { marginTop: space(2) },
-  unit: { fontWeight: '500' },
+  bars: { gap: space(3) },
   state: { flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: 44 },
 });

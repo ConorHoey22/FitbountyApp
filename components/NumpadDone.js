@@ -1,47 +1,50 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, InputAccessoryView, Keyboard, Platform } from 'react-native';
+import React, { useId } from 'react';
+import { InputAccessoryView, Keyboard, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { color, radius } from './homeDesign';
 
-// "Done" for number pads — the iOS number pad has no Done / return key.
-//
-// Usage on a numeric TextInput:   {...numpadDoneProps}
-// and render <NumpadDoneBar /> once on that screen (inside the Modal, for inputs in a modal).
-// - iOS: a bar with "Done" sits on top of the number pad
-// - Android: the keyboard's action key becomes Done (✓) and closes the keyboard
+// A TextInput with a "Done" button that closes the keyboard. Use it just like TextInput.
+// - iOS: a "Done" button floats above the keyboard. iOS attaches it to only one text box, so
+//   each box has its own.
+// - Android: the keyboard's action key becomes Done (✓)
+export default function DoneInput(props) {
+  const id = useId();
+  // Multiline: the return key still starts a new line
+  const returnKey = props.multiline ? null : { returnKeyType: 'done', onSubmitEditing: Keyboard.dismiss };
 
-export const NUMPAD_DONE_ID = 'numpadDone';
-
-export const numpadDoneProps = {
-  inputAccessoryViewID: NUMPAD_DONE_ID,
-  returnKeyType: 'done',
-  onSubmitEditing: Keyboard.dismiss,
-};
-
-export function NumpadDoneBar() {
-  if (Platform.OS !== 'ios') return null;
   return (
-    <InputAccessoryView nativeID={NUMPAD_DONE_ID}>
-      <View style={styles.bar}>
-        <TouchableOpacity onPress={Keyboard.dismiss} hitSlop={10}>
-          <Text style={styles.done}>Done</Text>
-        </TouchableOpacity>
-      </View>
-    </InputAccessoryView>
+    <>
+      <TextInput {...returnKey} {...props} inputAccessoryViewID={id} />
+      {Platform.OS === 'ios' && (
+        <InputAccessoryView nativeID={id}>
+          <View style={styles.row} pointerEvents="box-none">
+            <TouchableOpacity style={styles.button} onPress={Keyboard.dismiss} hitSlop={10} activeOpacity={0.8} accessibilityRole="button">
+              <Text style={styles.done}>Done</Text>
+            </TouchableOpacity>
+          </View>
+        </InputAccessoryView>
+      )}
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    backgroundColor: '#1C1C1E',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.12)',
+  // No background — only the button shows
+  row: {
+    alignItems: 'flex-end',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  button: {
+    backgroundColor: '#111111',
+    borderWidth: 1,
+    borderColor: color.accent,
+    borderRadius: radius.pill,
     paddingHorizontal: 18,
-    paddingVertical: 10,
+    paddingVertical: 9,
   },
   done: {
-    color: '#C6F135', // lime
-    fontSize: 16,
+    color: color.accent,
+    fontSize: 15,
     fontWeight: '700',
   },
 });

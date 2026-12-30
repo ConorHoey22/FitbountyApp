@@ -78,3 +78,18 @@ weight
 reps
 date
 created_at
+
+
+XP REWARDS - test checklist
+
+[ ] Each reward adds the right XP to totalXP (Today's Plan 100, Nutrition 100, Weekly Plan 200)
+[ ] Closing and reopening the app does not award again
+[ ] Going over calories does not award again
+[ ] One workout completing both Today's Plan and Weekly Plan gives 300 XP in total
+[ ] Rewards can be earned again next day and next week
+[ ] A failed or offline award is retried and only added once
+[ ] Steps, cardio or a workout alone plays the arrow, with no ring XP until all of Today's Plan is complete
+[ ] Each goal's alert and arrow shows once per day (not again after reopening), but again if it drops below the goal and is completed again
+[ ] Weekly Cardio, Weekly Steps and Weekly Workouts each show an alert when completed, once per week
+[ ] Steps, Cardio, Workout, Today's Plan, Nutrition and Weekly Plan each show a popup when completed, with the right XP
+[ ] Completing several at once shows one popup with each goal and the total XP

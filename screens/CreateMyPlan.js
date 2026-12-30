@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { M, modalStyles as ms } from '../components/modalTheme';
 import { font } from '../utils/fonts';
 import { color, border, radius } from '../components/homeDesign';
-import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
+import DoneInput from '../components/NumpadDone';
 import ScreenLogo from '../components/ScreenLogo';
 
 const STORAGE_KEY = 'fitbounty.weeklyPlanner.v1';
@@ -129,7 +129,7 @@ export default function CreateMyPlan() {
       </View>
 
       <TouchableOpacity style={styles.fab} onPress={openAddModal}>
-        <Ionicons name="add" size={28} color={color.onAccent} />
+        <Ionicons name="add" size={28} color={color.onButton} />
       </TouchableOpacity>
 
       <Modal visible={isModalVisible} animationType="slide" transparent>
@@ -158,7 +158,7 @@ export default function CreateMyPlan() {
             </View>
 
             <Text style={[ms.fieldLabel, styles.fieldGap]}>XP</Text>
-            <TextInput keyboardType="numeric" {...numpadDoneProps} value={newTaskXp} onChangeText={setNewTaskXp} style={ms.textInput} />
+            <DoneInput keyboardType="numeric" value={newTaskXp} onChangeText={setNewTaskXp} style={ms.textInput} />
 
             <View style={styles.modalActions}>
               <TouchableOpacity style={[ms.secondaryButton, styles.modalBtn]} onPress={() => setIsModalVisible(false)}>
@@ -170,7 +170,6 @@ export default function CreateMyPlan() {
             </View>
           </View>
         </View>
-      <NumpadDoneBar />
       </Modal>
     </View>
   );
@@ -199,7 +198,7 @@ const styles = StyleSheet.create({
   taskTitleDone: { textDecorationLine: 'line-through', color: color.text, opacity: 0.6 },
   taskMeta: { fontSize: 12, color: color.text, marginTop: 4 },
   deleteBtn: { padding: 8 },
-  fab: { position: 'absolute', right: 20, bottom: 32, backgroundColor: color.accent, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  fab: { position: 'absolute', right: 20, bottom: 32, backgroundColor: color.button, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   // Add Task modal — Add Food design (components/modalTheme.js)
   fieldGap: { marginTop: 10 },
   typesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },

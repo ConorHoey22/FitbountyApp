@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import {
   Modal,
   StyleSheet,
@@ -7,21 +7,38 @@ import {
   TouchableOpacity,
   Animated,
   Easing,
+  Platform,
 } from 'react-native';
+import { FullWindowOverlay } from 'react-native-screens';
+import { Ionicons } from '@expo/vector-icons';
+import { color } from './homeDesign';
+import Target, { CARD, POPUP_DELAY_MS } from './home/Target';
 
-// Level-up popup — shown when an XP award takes the user to a new level
-const XPRewardSuccessModal = ({ visible, level, onClose }) => {
+// Celebration popup:
+//   level — an XP award took the user to a new level
+//   goals — [{ title, xp }] goals just completed, with the XP each gave (0 = not shown).
+//           Today's Cardio shows the target with the arrow hitting it instead of an icon
+// iOS can't open a Modal while another is open, so the level popup uses a layer above everything
+const TopLayer = ({ visible, children }) => (visible ? <FullWindowOverlay>{children}</FullWindowOverlay> : null);
+
+const XPRewardSuccessModal = ({ visible, level, goals, onClose }) => {
+  const ready = goals != null || level != null;
+  const done = goals && GOAL_ORDER.map((title) => goals.find((g) => g.title === title)).filter(Boolean);
+  const look = done && (done.length === 1 ? GOALS[done[0].title] : SEVERAL_GOALS);
+  const totalXP = done?.reduce((sum, g) => sum + g.xp, 0);
   const cardScale = useRef(new Animated.Value(0.6)).current;
   const cardOpacity = useRef(new Animated.Value(0)).current;
   const iconScale = useRef(new Animated.Value(0)).current;
   const burst = useRef(new Animated.Value(0)).current;
   const pulse = useRef(new Animated.Value(0)).current;
 
-  const accent = LEVEL_COLOR;
+  const accent = look?.color ?? LEVEL_COLOR;
+  const showTarget = !!done?.some((g) => g.title === 'Cardio');
+  const hit = useMemo(() => (visible && showTarget ? { id: 'popup' } : null), [visible, showTarget]);
 
   // Replay the entrance every time the popup opens
   useEffect(() => {
-    if (!visible || level == null) return;
+    if (!visible || !ready) return;
 
     cardScale.setValue(0.6);
     cardOpacity.setValue(0);
@@ -40,7 +57,7 @@ const XPRewardSuccessModal = ({ visible, level, onClose }) => {
     ]).start();
 
     Animated.sequence([
-      Animated.delay(200),
+      Animated.delay(showTarget ? POPUP_DELAY_MS + 380 : 200), // the target's bursts as the arrow hits
       Animated.timing(burst, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
     ]).start();
 
@@ -53,12 +70,14 @@ const XPRewardSuccessModal = ({ visible, level, onClose }) => {
     pulseLoop.start();
 
     return () => pulseLoop.stop();
-  }, [visible, level]);
+  }, [visible, level, goals]);
 
-  if (level == null) return null;
+  if (!ready) return null;
+
+  const Layer = !goals && Platform.OS === 'ios' ? TopLayer : Modal;
 
   return (
-    <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
+    <Layer transparent animationType="fade" visible={visible} onRequestClose={onClose}>
       <View style={styles.overlay}>
         <Animated.View style={[styles.card, { opacity: cardOpacity, transform: [{ scale: cardScale }] }]}>
 
@@ -66,7 +85,7 @@ const XPRewardSuccessModal = ({ visible, level, onClose }) => {
           <View style={styles.iconArea}>
             {BURST_DOTS.map((angle, i) => {
               const rad = (angle * Math.PI) / 180;
-              const distance = i % 2 === 0 ? 70 : 54;
+              const distance = (i % 2 === 0 ? 70 : 54) + (showTarget ? 34 : 0); // clear of the bigger target
               return (
                 <Animated.View
                   key={angle}
@@ -89,6 +108,7 @@ const XPRewardSuccessModal = ({ visible, level, onClose }) => {
             <Animated.View
               style={[
                 styles.pulseRing,
+                showTarget && styles.targetSize,
                 {
                   borderColor: accent,
                   opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.6, 0] }),
@@ -97,23 +117,45 @@ const XPRewardSuccessModal = ({ visible, level, onClose }) => {
               ]}
             />
 
-            <Animated.View style={[styles.iconCircle, { backgroundColor: accent, transform: [{ scale: iconScale }] }]}>
-              <Text style={styles.levelNumber}>{level}</Text>
+            <Animated.View
+              style={[
+                styles.iconCircle,
+                showTarget && styles.targetSize,
+                { backgroundColor: showTarget ? CARD : accent, transform: [{ scale: iconScale }] },
+              ]}
+            >
+              {showTarget ? <Target hit={hit} /> : look ? <Ionicons name={look.icon} size={44} color={look.iconColor ?? WHITE} /> : <Text style={styles.levelNumber}>{level}</Text>}
             </Animated.View>
           </View>
 
           {/* Text */}
           <View style={styles.badge}>
-            <Text style={styles.badgeText}>LEVEL UP</Text>
+            <Text style={styles.badgeText}>{!done ? 'LEVEL UP' : done.length === 1 ? 'GOAL COMPLETE' : 'GOALS COMPLETE'}</Text>
           </View>
 
           <Text style={styles.title}>
-            You reached Level {level}!
+            {!done ? `You reached Level ${level}!` : done.length === 1 ? look.message : `You completed ${done.length} goals!`}
           </Text>
 
-          <Text style={styles.subtitle}>
-            Keep it up — your next level is waiting.
-          </Text>
+          {done?.length > 1 && (
+            <View style={styles.goals}>
+              {done.map((g) => (
+                <View key={g.title} style={styles.goalRow}>
+                  <Ionicons name={GOALS[g.title].icon} size={18} color={GOALS[g.title].color} />
+                  <Text style={styles.goalName}>{g.title}</Text>
+                  {g.xp > 0 ? <Text style={styles.goalXP}>+{g.xp} XP</Text> : <Ionicons name="checkmark" size={18} color={INK} />}
+                </View>
+              ))}
+            </View>
+          )}
+
+          {done ? (
+            totalXP > 0 && <Text style={styles.xp}>+{totalXP} XP</Text>
+          ) : (
+            <Text style={styles.subtitle}>
+              Keep it up — your next level is waiting.
+            </Text>
+          )}
 
           <TouchableOpacity style={styles.button} onPress={onClose} activeOpacity={0.85}>
             <Text style={styles.buttonText}>Nice!</Text>
@@ -121,7 +163,7 @@ const XPRewardSuccessModal = ({ visible, level, onClose }) => {
 
         </Animated.View>
       </View>
-    </Modal>
+    </Layer>
   );
 };
 
@@ -131,6 +173,21 @@ const INK = '#111111';
 const WHITE = '#FFFFFF';
 const MUTED = '#8C8C8C';
 const LEVEL_COLOR = '#ff7722';   // same as the XP ring on Home
+
+// Same colours as the rings on Home
+const GOALS = {
+  Steps: { icon: 'footsteps', color: color.steps, message: 'You completed your Steps goal!' },
+  Cardio: { icon: 'heart', color: color.cardio, message: 'You completed your Cardio goal!' },
+  Workout: { icon: 'barbell', color: color.workout, message: 'You completed your Workout goal!' },
+  'Weekly Steps': { icon: 'footsteps', color: color.steps, message: 'You completed your weekly Steps goal!' },
+  'Weekly Cardio': { icon: 'heart', color: color.cardio, message: 'You completed your weekly Cardio goal!' },
+  'Weekly Workouts': { icon: 'barbell', color: color.workout, message: 'You completed your weekly Workouts goal!' },
+  "Today's Plan": { icon: 'today', color: color.todayPlan, message: "You completed Today's Plan!" },
+  Nutrition: { icon: 'restaurant', color: color.nutrition, message: 'You completed your Nutrition goal!' },
+  'Weekly Plan': { icon: 'calendar', color: color.weeklyPlan, iconColor: INK, message: 'You completed your Weekly Plan!' },
+};
+const GOAL_ORDER = Object.keys(GOALS);
+const SEVERAL_GOALS = { icon: 'trophy', color: color.done };
 
 const BURST_DOTS = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
 
@@ -182,6 +239,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  targetSize: { width: 124, height: 124, borderRadius: 62 },
   levelNumber: {
     color: WHITE,
     fontSize: 40,
@@ -208,6 +266,35 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
     textAlign: 'center',
     marginBottom: 6,
+  },
+  goals: {
+    alignSelf: 'stretch',
+    gap: 10,
+    marginTop: 8,
+    marginBottom: 14,
+  },
+  goalRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  goalName: {
+    flex: 1,
+    fontSize: 15,
+    fontWeight: '700',
+    color: INK,
+  },
+  goalXP: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: INK,
+  },
+  xp: {
+    color: INK,
+    fontSize: 28,
+    fontWeight: '900',
+    letterSpacing: -0.5,
+    marginBottom: 16,
   },
   subtitle: {
     fontSize: 13,

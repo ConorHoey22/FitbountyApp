@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { Modal, StyleSheet, View, Text, Pressable, TextInput, TouchableOpacity, Keyboard, Platform } from "react-native";
+import React, { useState, useEffect, useRef } from 'react';
+import { Modal, StyleSheet, View, Text, Pressable, TouchableOpacity, ScrollView, Keyboard } from "react-native";
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocalDateKey, setTodayMacrosTotals } from '../utils/dailyMacros';
-import { numpadDoneProps, NumpadDoneBar } from './NumpadDone';
+import { oneDecimal } from '../utils/oneDecimal';
+import DoneInput from './NumpadDone';
 
 
 // ─── Palette — matches Login / Home (navy, white, black) ─────────
@@ -25,6 +26,7 @@ const MACRO_FAT      = '#FF2D92'; // bright pink
 const AddMacrosModal = ({
     visible,
     onClose,
+    onSave,
 
     caloriesConsumed = 0,
     proteinConsumed = 0,
@@ -67,44 +69,36 @@ const AddMacrosModal = ({
     if (visible) switchMode('add');
   }, [visible]);
 
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
+  // Keyboard open: slide up so all four boxes and Save stay in view above it, then back when it closes
+  const scroll = useRef(null);
+  const cardBottom = useRef(0);
   useEffect(() => {
-
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-
-    const showSub = Keyboard.addListener(showEvent, (e) => {
-      setKeyboardHeight(e.endCoordinates?.height ?? 0);
-      setKeyboardVisible(true);
+    if (!visible) return undefined;
+    const show = Keyboard.addListener('keyboardDidShow', (e) => {
+      const covered = cardBottom.current + 12 - e.endCoordinates.screenY;
+      if (covered > 0) scroll.current?.scrollTo({ y: covered });
     });
-
-    const hideSub = Keyboard.addListener(hideEvent, () => {
-      setKeyboardVisible(false);
-      setKeyboardHeight(0);
-    });
-
+    const hide = Keyboard.addListener('keyboardDidHide', () => scroll.current?.scrollTo({ y: 0 }));
     return () => {
-      showSub.remove();
-      hideSub.remove();
+      show.remove();
+      hide.remove();
     };
-  }, []);
-
+  }, [visible]);
 
   const handleUpdate = async () => {
     // Convert the local string inputs to numbers
-    const cals = parseInt(calsInputValue) || 0;
-    const protein = parseInt(proteinInputValue) || 0;
-    const carbs = parseInt(carbsInputValue) || 0;
-    const fats = parseInt(fatsInputValue) || 0;
+    const cals = oneDecimal(calsInputValue);
+    const protein = oneDecimal(proteinInputValue);
+    const carbs = oneDecimal(carbsInputValue);
+    const fats = oneDecimal(fatsInputValue);
 
     const isSet = mode === 'set';
     // Set total: the numbers entered ARE today's totals (empty = 0). Add: added on top.
-    const newCalories = isSet ? cals : caloriesConsumed + cals;
-    const newProtein = isSet ? protein : proteinConsumed + protein;
-    const newCarbs = isSet ? carbs : carbohydratesConsumed + carbs;
-    const newFats = isSet ? fats : fatsConsumed + fats;
+    const newCalories = isSet ? cals : oneDecimal(caloriesConsumed + cals);
+    const newProtein = isSet ? protein : oneDecimal(proteinConsumed + protein);
+    const newCarbs = isSet ? carbs : oneDecimal(carbohydratesConsumed + carbs);
+    const newFats = isSet ? fats : oneDecimal(fatsConsumed + fats);
 
     try {
       setSaving(true);
@@ -139,6 +133,7 @@ const AddMacrosModal = ({
       setCarbsInputValue(""); // Clear carbs input
       setFatsInputValue(""); // Clear fats input
 
+      if (onSave) onSave();
       onClose(); // Close modal
     } catch (err) {
       console.error('Error saving macros locally:', err.message);
@@ -156,8 +151,18 @@ const AddMacrosModal = ({
 
   return (
             <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
-            <View style={styles.overlay}>
-                <View style={styles.modalContainer}>
+            <ScrollView
+              ref={scroll}
+              style={styles.overlay}
+              contentContainerStyle={styles.overlayContent}
+              automaticallyAdjustKeyboardInsets
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
+                <View
+                  style={styles.modalContainer}
+                  onLayout={({ nativeEvent: { layout } }) => { cardBottom.current = layout.y + layout.height; }}
+                >
 
                     {/* Header */}
                     <View style={styles.header}>
@@ -235,17 +240,7 @@ const AddMacrosModal = ({
                     </TouchableOpacity>
                 </View>
 
-
-                        {Platform.OS === 'ios' && keyboardVisible && (
-                                <View style={[styles.accessoryBar, { bottom: keyboardHeight }]}>
-                                  <TouchableOpacity onPress={() => Keyboard.dismiss()}>
-                                  <Text style={styles.accessoryDoneText}>Done</Text>
-                                  </TouchableOpacity>
-                                </View>
-                        )}
-
-            </View>
-        <NumpadDoneBar />
+            </ScrollView>
         </Modal>
   );
 
@@ -267,13 +262,13 @@ const MacroInput = ({ label, color, value, onChange, unit, icon }) => {
       </View>
 
       <View style={styles.inputRight}>
-        <TextInput
+        <DoneInput
           style={styles.input}
           placeholder="0"
           placeholderTextColor={PLACEHOLDER}
-          keyboardType="number-pad" {...numpadDoneProps}
+          keyboardType="decimal-pad"
           value={value}
-          onChangeText={onChange}
+          onChangeText={(text) => onChange(text.replace(',', '.').replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'))}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
         />
@@ -288,8 +283,12 @@ const styles = StyleSheet.create({
   overlay: {
       flex: 1,
       backgroundColor: NAVY + 'CC',
+  },
+  overlayContent: {
+      flexGrow: 1,
       justifyContent: "center",
       alignItems: "center",
+      paddingVertical: 24,
   },
   modalContainer: {
       width: "88%",
@@ -479,7 +478,7 @@ const styles = StyleSheet.create({
       width: 30,
       fontSize: 12,
       fontWeight: '600',
-      color: MUTED,
+      color: INK,
   },
 
   // Save
@@ -506,26 +505,6 @@ const styles = StyleSheet.create({
       fontWeight: '800',
       letterSpacing: 0.3,
   },
-
-  // iOS keyboard "Done" bar
-  accessoryBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    alignItems: 'flex-end',
-  },
-  accessoryDoneText: {
-    backgroundColor: INK,
-    borderRadius: 41,
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-    color: WHITE,
-    fontSize: 16,
-    fontWeight: '700',
-    overflow: 'hidden',
-  }
 });
 
 export default AddMacrosModal;

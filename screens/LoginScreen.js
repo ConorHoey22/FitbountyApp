@@ -3,7 +3,6 @@ import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   KeyboardAvoidingView,
@@ -20,6 +19,7 @@ import { supabase } from '../lib/supabase';
 import { getProfile } from '../lib/GetProfile';
 import { Ionicons } from '@expo/vector-icons';
 import AuthBackground from '../components/AuthBackground';
+import DoneInput from '../components/NumpadDone';
 import { APP_BG_GRADIENT } from '../components/ScreenBackground';
 import GlassCard from '../components/GlassCard';
 import { font } from '../utils/fonts';
@@ -127,7 +127,7 @@ export default function LoginScreen() {
           {/* Header */}
           <View style={styles.header}>
             <Image
-              source={require('../lib/assets/FBLogo.png')}
+              source={require('../lib/assets/FBLogoFull.png')}
               style={styles.image}
             />
           </View>
@@ -153,7 +153,7 @@ export default function LoginScreen() {
                   color={emailFocused ? ACCENT : WHITE}
                   style={styles.inputIcon}
                 />
-                <TextInput
+                <DoneInput
                   style={styles.input}
                   placeholder="Enter your email"
                   placeholderTextColor={PLACEHOLDER}
@@ -182,7 +182,7 @@ export default function LoginScreen() {
                   color={passwordFocused ? ACCENT : WHITE}
                   style={styles.inputIcon}
                 />
-                <TextInput
+                <DoneInput
                   style={[styles.input, { flex: 1 }]}
                   placeholder="Enter your password"
                   placeholderTextColor={PLACEHOLDER}
@@ -259,13 +259,13 @@ const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.j
 const TEXT = '#FFFFFF';                      // headings / labels / input text
 const WHITE = '#FFFFFF';
 const MUTED = '#FFFFFF';                     // secondary text / icons
-const PLACEHOLDER = '#FFFFFF';              // placeholder text — white
+const PLACEHOLDER = color.placeholder;              // placeholder text — light grey
 const INPUT_BG = color.surfaceRaised;   // translucent input fill
 const INPUT_BORDER = color.line;
 const INPUT_FOCUS_BG = color.pressed;
 const DIVIDER = color.line;
-const ACCENT = color.accent;                    // soft lime — main button, focus, links
-const ON_ACCENT = color.onAccent;                 // text on lime
+const ACCENT = color.accent;                    // red — focus, links
+const ON_ACCENT = color.onButton;                 // text on the white button
 const BORDER_ERROR = color.danger;
 
 const styles = StyleSheet.create({
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
 
   // Button
   button: {
-    backgroundColor: ACCENT,
+    backgroundColor: color.button,
     paddingVertical: 18,
     borderRadius: 999,
     alignItems: 'center',

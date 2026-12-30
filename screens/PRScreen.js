@@ -10,6 +10,7 @@ import GlassCard from '../components/GlassCard';
 import GlassButton from '../components/GlassButton';
 import { font } from '../utils/fonts';
 import { color, border, radius } from '../components/homeDesign';
+import OfflineMessage from '../components/OfflineMessage';
 import ScreenLogo from '../components/ScreenLogo';
 
 // My PRs — every exercise the user has a record for.
@@ -138,6 +139,7 @@ export default function PRScreen() {
           </GlassCard>
         ))}
       </ScrollView>
+      <OfflineMessage fullScreen />
     </View>
   );
 }

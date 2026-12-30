@@ -1,16 +1,19 @@
-import React, { useState, useCallback } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import { supabase } from '../lib/supabase';
+import { useOfflineWatch } from '../utils/connection';
+import { getProgram } from '../utils/program';
 import { REPLAN_MODE_KEY } from '../utils/replanMode';
 import useTabBarSpace from '../utils/useTabBarSpace';
 import { cardSurface } from '../components/home/Card';
 import { Divider, HomeButton, color, radius, space, type } from '../components/homeDesign';
-import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
+import DoneInput from '../components/NumpadDone';
+import InternetRequired from '../components/InternetRequired';
 import ScreenBackground from '../components/ScreenBackground';
 import ScreenLogo from '../components/ScreenLogo';
 
@@ -31,6 +34,16 @@ const isWorkoutDay = (entry) => entry?.workout ?? entry?.type === 'Workout';
 const isCardioDay = (entry) =>
   entry?.workout !== undefined ? Number(entry.cardio) > 0 : entry?.type === 'Cardio';
 
+// The first part: what to follow. Goals left out are saved as 0 on the profile (utils/program.js);
+// { workouts, cardio, steps } keeps them on the phone, so ticking one again later brings it back.
+const ACTIVITIES = [
+  { key: 'workouts', label: 'Weightlifting' },
+  { key: 'cardio', label: 'Cardio' },
+  { key: 'steps', label: 'Steps' }, // only offered with a steps goal
+];
+const NOTHING = { workouts: false, cardio: false, steps: false };
+const pausedGoalsKey = (userId) => `planOption:${userId}`;
+
 export default function PlanYourWeekScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace(); // room for the floating tab bar
@@ -41,12 +54,30 @@ export default function PlanYourWeekScreen({ navigation }) {
   const workoutsOnly = mode === 'workouts';
 
   const [step, setStep] = useState(0);
+  const [program, setProgram] = useState(NOTHING); // what's ticked
+  const [infoOpen, setInfoOpen] = useState(false);
 
   const [maxGymDays, setMaxGymDays] = useState(0);
   const [cardioGoal, setCardioGoal] = useState(0);
+  const [stepGoal, setStepGoal] = useState(0);
 
   const [selectedGymDays, setSelectedGymDays] = useState([]);
   const [cardioPlan, setCardioPlan] = useState({});
+
+  // The goals come from the internet. Without them the plan would be saved empty over the
+  // saved one, so everything is disabled until they've loaded and there's a connection.
+  const offline = useOfflineWatch();
+  const [goals, setGoals] = useState('loading'); // 'loading' | 'loaded' | 'failed'
+  const [attempt, setAttempt] = useState(0);
+  const needsInternet = offline || goals === 'failed';
+  const disabled = needsInternet || goals !== 'loaded';
+
+  // Couldn't load them → try again once there's a connection
+  useEffect(() => {
+    if (offline || goals !== 'failed') return undefined;
+    const timer = setTimeout(() => setAttempt((n) => n + 1), 2000);
+    return () => clearTimeout(timer);
+  }, [offline, goals]);
 
   // This screen is also a tab, so it can stay mounted between visits —
   // reload goals, mode and saved plan every time it comes into focus.
@@ -55,28 +86,38 @@ export default function PlanYourWeekScreen({ navigation }) {
       let isActive = true;
 
       const load = async () => {
+        setGoals('loading');
         try {
           const { data: { user } } = await supabase.auth.getUser();
 
-          const [{ data }, savedMode, savedPlanJson] = await Promise.all([
+          const [{ data, error }, savedMode, savedPlanJson, pausedJson] = await Promise.all([
             supabase
               .from('userProfiles')
-              .select('workoutSessionsGoal, cardioGoal')
+              .select('workoutSessionsGoal, cardioGoal, stepGoal')
               .eq('id', user.id)
               .single(),
             AsyncStorage.getItem(REPLAN_MODE_KEY),
             AsyncStorage.getItem('weeklyPlan'),
+            AsyncStorage.getItem(pausedGoalsKey(user.id)),
           ]);
 
           if (!isActive) return;
+          if (error) throw error;
 
           const nextMode = savedMode === 'cardio' || savedMode === 'workouts' ? savedMode : 'full';
           const savedPlan = savedPlanJson ? JSON.parse(savedPlanJson) : {};
 
-          setMaxGymDays(data?.workoutSessionsGoal ?? 0);
-          setCardioGoal(data?.cardioGoal ?? 0);
+          const paused = pausedJson ? JSON.parse(pausedJson) : null;
+          const planned = paused || Object.keys(savedPlan).length > 0;
+
+          const steps = data?.stepGoal || paused?.steps || 0;
+
+          setProgram(planned ? { ...getProgram(data), steps: data?.stepGoal > 0 } : NOTHING);
+          setMaxGymDays(data?.workoutSessionsGoal || paused?.workouts || 0);
+          setCardioGoal(data?.cardioGoal || paused?.cardio || 0);
+          setStepGoal(steps);
           setMode(nextMode);
-          setStep(nextMode === 'cardio' ? 1 : 0);
+          setStep(0);
 
           // Keep the activity that isn't being re-planned, since savePlan rebuilds the whole plan
           setSelectedGymDays(
@@ -93,14 +134,16 @@ export default function PlanYourWeekScreen({ navigation }) {
                 )
               : {}
           );
+          setGoals('loaded');
         } catch (err) {
           console.error('Plan Your Week load error:', err.message);
+          if (isActive) setGoals('failed');
         }
       };
 
       load();
       return () => { isActive = false; };
-    }, [])
+    }, [attempt])
   );
 
   const toggleGymDay = (day) => {
@@ -110,7 +153,7 @@ export default function PlanYourWeekScreen({ navigation }) {
         selectedGymDays.filter(d => d !== day)
       );
 
-    } else if (selectedGymDays.length < maxGymDays) {
+    } else if (selectedGymDays.length < (maxGymDays || daysOfWeek.length)) {
       setSelectedGymDays([
         ...selectedGymDays,
         day
@@ -149,6 +192,10 @@ export default function PlanYourWeekScreen({ navigation }) {
     Object.values(cardioPlan)
       .reduce((a, b) => a + (Number(b) || 0), 0);
 
+  // Updating one activity (Home → Update Plan) keeps the rest of the plan as it is
+  const hasWorkouts = mode !== 'full' || program.workouts;
+  const hasCardio = mode !== 'full' || program.cardio;
+
   const savePlan = async () => {
 
     try {
@@ -157,8 +204,8 @@ export default function PlanYourWeekScreen({ navigation }) {
       const weeklyPlan = {};
 
       daysOfWeek.forEach(day => {
-        const workout = selectedGymDays.includes(day);
-        const cardio = Number(cardioPlan[day]) || 0;
+        const workout = hasWorkouts && selectedGymDays.includes(day);
+        const cardio = hasCardio ? Number(cardioPlan[day]) || 0 : 0;
 
         if (!workout && cardio === 0) return;
 
@@ -181,6 +228,12 @@ export default function PlanYourWeekScreen({ navigation }) {
         .from('userProfiles')
         .update({
           UserHasWeeklyPlanSetup: true,
+          ...(mode === 'full' && {
+            // No goal yet (skipped in setup) → what was just planned becomes the goal. 0 = left out (utils/program.js)
+            workoutSessionsGoal: hasWorkouts ? maxGymDays || selectedGymDays.length : 0,
+            cardioGoal: hasCardio ? cardioGoal || totalCardioMinutes : 0,
+            stepGoal: program.steps ? stepGoal : 0,
+          }),
           lastupdate_at: new Date().toISOString(),
         })
         .eq('id', user.id);
@@ -189,6 +242,13 @@ export default function PlanYourWeekScreen({ navigation }) {
         throw error;
       }
 
+      if (mode === 'full') {
+        await AsyncStorage.setItem(pausedGoalsKey(user.id), JSON.stringify({
+          workouts: maxGymDays || (hasWorkouts ? selectedGymDays.length : 0),
+          cardio: cardioGoal || (hasCardio ? totalCardioMinutes : 0),
+          steps: stepGoal,
+        }));
+      }
       await AsyncStorage.removeItem(REPLAN_MODE_KEY);
 
       navigation.reset({
@@ -204,15 +264,22 @@ export default function PlanYourWeekScreen({ navigation }) {
     }
   };
 
-  const gymDaysComplete = selectedGymDays.length === maxGymDays;
-  const cardioComplete = totalCardioMinutes === cardioGoal;
-  const onWorkouts = step === 0;
-  const complete = onWorkouts ? gymDaysComplete : cardioComplete;
+  // With no goal set, any number of days or minutes will do
+  const gymDaysComplete = maxGymDays ? selectedGymDays.length === maxGymDays : selectedGymDays.length > 0;
+  const cardioComplete = cardioGoal ? totalCardioMinutes === cardioGoal : totalCardioMinutes > 0;
+  const ticked = Object.values(program).some(Boolean);
+  const pages = mode !== 'full'
+    ? [mode]
+    : ['program', (program.workouts || !ticked) && 'workouts', (program.cardio || !ticked) && 'cardio'].filter(Boolean);
+  const page = pages[step];
+  const onWorkouts = page === 'workouts';
+  const lastPage = step === pages.length - 1;
+  const complete = !disabled && { program: ticked, workouts: gymDaysComplete, cardio: cardioComplete }[page];
+  const goalsKnown = goals === 'loaded';
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
-      <NumpadDoneBar />
       <ScreenBackground />
 
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
@@ -228,95 +295,143 @@ export default function PlanYourWeekScreen({ navigation }) {
             <Text style={type.body}>Fail to Plan, Plan to Fail</Text>
           </View>
 
+          <View style={styles.info}>
+            <Pressable
+              style={({ pressed }) => [styles.infoHeader, pressed && styles.pressed]}
+              onPress={() => setInfoOpen((o) => !o)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: infoOpen }}
+            >
+              <Ionicons name="information-circle" size={20} color={AMBER} />
+              <Text style={[type.body, styles.fill]}>Why plan your week?</Text>
+              <Ionicons name={infoOpen ? 'chevron-up' : 'chevron-down'} size={18} color={color.text} />
+            </Pressable>
+            {infoOpen && (
+              <Text style={[type.body, styles.infoText]}>
+                Plan your week ahead of time. This allows FitBounty to know when you have scheduled a workout or a cardio session.
+              </Text>
+            )}
+          </View>
+
           {/* One segment per step (updating only one activity has a single step) */}
           <View style={styles.steps}>
             <View style={styles.segments}>
-              {(mode === 'full' ? [0, 1] : [step]).map((i) => (
-                <View key={i} style={[styles.segment, i <= step && styles.segmentDone]} />
+              {pages.map((name, i) => (
+                <View key={name} style={[styles.segment, i <= step && styles.segmentDone]} />
               ))}
             </View>
             <Text style={type.label}>
-              {cardioOnly ? 'Update your cardio days' : workoutsOnly ? 'Update your workout days' : `Step ${step + 1} of 2`}
+              {cardioOnly ? 'Update your cardio days' : workoutsOnly ? 'Update your workout days' : `Step ${step + 1} of ${pages.length}`}
             </Text>
           </View>
 
-          <View style={cardSurface}>
-            <View style={styles.cardHeader}>
-              <Ionicons name={onWorkouts ? 'barbell' : 'heart'} size={20} color={onWorkouts ? color.workout : color.cardio} />
-              <Text style={[type.heading, styles.fill]}>
-                {onWorkouts ? `Select ${maxGymDays} Workout Days` : 'Plan your Cardio Days'}
-              </Text>
-              <Text style={[styles.count, complete && styles.countDone]}>
-                {onWorkouts ? `${selectedGymDays.length}/${maxGymDays}` : `${totalCardioMinutes}/${cardioGoal} min`}
-              </Text>
-            </View>
-            <Text style={[type.label, styles.hint]}>
-              {onWorkouts ? 'Tap the days you plan to train.' : 'Tap a day to add cardio, then enter the minutes.'}
-            </Text>
+          {needsInternet && (
+            <InternetRequired>
+              Plan Your Week requires an Internet Connection. This functionality is disabled until an Internet connection is found.
+            </InternetRequired>
+          )}
 
-            {daysOfWeek.map((day, index) => {
-              const selected = onWorkouts ? selectedGymDays.includes(day) : cardioPlan[day] !== undefined;
-              return (
-                <React.Fragment key={day}>
+          {page === 'program' ? (
+            <View style={cardSurface}>
+              <Text style={[type.heading, styles.programTitle]}>What do you want to follow?</Text>
+              {ACTIVITIES.filter(({ key }) => key !== 'steps' || stepGoal > 0).map(({ key, label }, index) => (
+                <React.Fragment key={key}>
                   {index > 0 && <Divider style={styles.divider} />}
                   <DayRow
-                    day={day}
-                    selected={selected}
-                    dimmed={onWorkouts && gymDaysComplete && !selected} // all days picked
-                    onPress={() => (onWorkouts ? toggleGymDay(day) : toggleCardioDay(day))}
-                  >
-                    {!onWorkouts && selected && (
-                      <View style={styles.minutes}>
-                        <TextInput
-                          style={styles.input}
-                          placeholder="0"
-                          placeholderTextColor="#9A9A9E"
-                          accessibilityLabel={`${day} cardio minutes`}
-                          keyboardType="number-pad"
-                          {...numpadDoneProps}
-                          value={String(cardioPlan[day])}
-                          onChangeText={(val) => updateCardioMinutes(day, val)}
-                        />
-                        <Text style={type.label}>min</Text>
-                      </View>
-                    )}
-                  </DayRow>
+                    day={label}
+                    selected={program[key]}
+                    disabled={disabled}
+                    dimmed={needsInternet}
+                    onPress={() => setProgram((p) => ({ ...p, [key]: !p[key] }))}
+                  />
                 </React.Fragment>
-              );
-            })}
-          </View>
+              ))}
+            </View>
+          ) : (
+            <View style={cardSurface}>
+              <View style={styles.cardHeader}>
+                <Ionicons name={onWorkouts ? 'barbell' : 'heart'} size={20} color={onWorkouts ? color.workout : color.cardio} />
+                <Text style={[type.heading, styles.fill]}>
+                  {onWorkouts ? `Select ${goalsKnown && maxGymDays ? `${maxGymDays} ` : ''}Workout Days` : 'Plan your Cardio Days'}
+                </Text>
+                {goalsKnown && (
+                  <Text style={[styles.count, complete && styles.countDone]}>
+                    {onWorkouts ? `${selectedGymDays.length}${maxGymDays ? `/${maxGymDays}` : ''}` : `${totalCardioMinutes}${cardioGoal ? `/${cardioGoal}` : ''} min`}
+                  </Text>
+                )}
+              </View>
+              <Text style={[type.label, styles.hint]}>
+                {onWorkouts ? 'Tap the days you plan to train.' : 'Tap a day to add cardio, then enter the minutes.'}
+              </Text>
+
+              {daysOfWeek.map((day, index) => {
+                const selected = onWorkouts ? selectedGymDays.includes(day) : cardioPlan[day] !== undefined;
+                return (
+                  <React.Fragment key={day}>
+                    {index > 0 && <Divider style={styles.divider} />}
+                    <DayRow
+                      day={day}
+                      selected={selected}
+                      disabled={disabled}
+                      dimmed={needsInternet || (goalsKnown && onWorkouts && maxGymDays > 0 && gymDaysComplete && !selected)} // offline, or all days picked
+                      onPress={() => (onWorkouts ? toggleGymDay(day) : toggleCardioDay(day))}
+                    >
+                      {!onWorkouts && selected && (
+                        <View style={styles.minutes}>
+                          <DoneInput
+                            style={styles.input}
+                            editable={!disabled}
+                            placeholder="0"
+                            placeholderTextColor={color.placeholder}
+                            accessibilityLabel={`${day} cardio minutes`}
+                            keyboardType="number-pad"
+                            value={String(cardioPlan[day])}
+                            onChangeText={(val) => updateCardioMinutes(day, val)}
+                          />
+                          <Text style={type.label}>min</Text>
+                        </View>
+                      )}
+                    </DayRow>
+                  </React.Fragment>
+                );
+              })}
+            </View>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
 
       <View style={[styles.footer, { paddingBottom: space(3) + tabSpace }]}>
-        {!onWorkouts && !cardioOnly && (
-          <HomeButton iconOnly icon="arrow-back" iconSize={20} accessibilityLabel="Back to workout days" style={styles.quiet} onPress={() => setStep(0)} />
+        {step > 0 && (
+          <HomeButton iconOnly icon="arrow-back" iconSize={20} accessibilityLabel="Back" style={styles.quiet} onPress={() => setStep(step - 1)} />
         )}
-        {onWorkouts && !workoutsOnly ? (
-          <HomeButton variant="primary" label="Continue" style={styles.fill} disabled={!complete} onPress={() => setStep(1)} />
-        ) : (
+        {lastPage ? (
           <HomeButton variant="primary" icon="checkmark" iconSize={18} label="Save Plan" style={styles.fill} disabled={!complete} onPress={savePlan} />
+        ) : (
+          <HomeButton variant="primary" label="Continue" style={styles.fill} disabled={!complete} onPress={() => setStep(step + 1)} />
         )}
       </View>
     </View>
   );
 }
 
-const DayRow = ({ day, selected, dimmed, onPress, children }) => (
+const DayRow = ({ day, selected, disabled, dimmed, onPress, children }) => (
   <View style={[styles.row, dimmed && styles.dimmed]}>
     <Pressable
       style={({ pressed }) => [styles.day, pressed && styles.pressed]}
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="checkbox"
-      accessibilityState={{ checked: selected }}
+      accessibilityState={{ checked: selected, disabled }}
       accessibilityLabel={day}
     >
       <Ionicons name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={selected ? color.accent : color.text} />
-      <Text style={type.heading}>{day}</Text>
+      <Text style={[type.heading, styles.fill]}>{day}</Text>
     </Pressable>
     {children}
   </View>
 );
+
+const AMBER = '#F59E0B';
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: color.bg },
@@ -325,6 +440,12 @@ const styles = StyleSheet.create({
   logo: { marginBottom: 0 },
   title: { ...type.display, fontSize: 28, lineHeight: 34 },
   pressed: { opacity: 0.6 },
+
+  info: { borderRadius: radius.md, borderWidth: 1, borderColor: AMBER, backgroundColor: 'rgba(245,158,11,0.22)', paddingHorizontal: space(3) },
+  infoHeader: { flexDirection: 'row', alignItems: 'center', gap: space(2), minHeight: 44 },
+  infoText: { paddingBottom: space(3) },
+
+  programTitle: { marginBottom: space(1) },
 
   steps: { gap: space(2) },
   segments: { flexDirection: 'row', gap: space(2) },

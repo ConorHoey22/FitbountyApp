@@ -2,7 +2,6 @@ import React, { useEffect, useState, useRef } from 'react';
 import { APP_BG_GRADIENT } from '../components/ScreenBackground';
 import {
   View,
-  TextInput,
   Text,
   Alert,
   StyleSheet,
@@ -17,6 +16,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AuthBackground from '../components/AuthBackground';
+import DoneInput from '../components/NumpadDone';
 import GlassCard from '../components/GlassCard';
 import { font } from '../utils/fonts';
 import { color, border } from '../components/homeDesign';
@@ -173,7 +173,7 @@ export default function RegisterScreen({ navigation }) {
           {/* Header */}
           <View style={styles.header}>
             <Image
-              source={require('../lib/assets/FBLogo.png')}
+              source={require('../lib/assets/FBLogoFull.png')}
               style={styles.image}
             />
           </View>
@@ -204,7 +204,7 @@ export default function RegisterScreen({ navigation }) {
                   color={focusedField === 'email' ? ACCENT : MUTED}
                   style={styles.inputIcon}
                 />
-                <TextInput
+                <DoneInput
                   placeholder="Enter your email"
                   placeholderTextColor={PLACEHOLDER}
                   value={email}
@@ -233,7 +233,7 @@ export default function RegisterScreen({ navigation }) {
                   color={focusedField === 'password' ? ACCENT : MUTED}
                   style={styles.inputIcon}
                 />
-                <TextInput
+                <DoneInput
                   placeholder="Enter your password"
                   placeholderTextColor={PLACEHOLDER}
                   value={password}
@@ -276,7 +276,7 @@ export default function RegisterScreen({ navigation }) {
                   color={focusedField === 'confirm' ? ACCENT : MUTED}
                   style={styles.inputIcon}
                 />
-                <TextInput
+                <DoneInput
                   placeholder="Confirm your password"
                   placeholderTextColor={PLACEHOLDER}
                   value={confirmPassword}
@@ -338,13 +338,13 @@ const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.j
 const TEXT = '#FFFFFF';                      // headings / labels / input text
 const WHITE = '#FFFFFF';
 const MUTED = '#FFFFFF';                     // secondary text / icons
-const PLACEHOLDER = '#6E6E73';
+const PLACEHOLDER = color.placeholder;
 const INPUT_BG = color.surfaceRaised;   // translucent input fill
 const INPUT_BORDER = color.line;
 const INPUT_FOCUS_BG = color.pressed;
 const DIVIDER = color.line;
-const ACCENT = color.accent;                    // soft lime — main button, focus, links
-const ON_ACCENT = color.onAccent;                 // text on lime
+const ACCENT = color.accent;                    // red — focus, links
+const ON_ACCENT = color.onButton;                 // text on the white button
 const BORDER_ERROR = color.danger;
 
 const styles = StyleSheet.create({
@@ -464,7 +464,7 @@ const styles = StyleSheet.create({
 
   // Button
   button: {
-    backgroundColor: ACCENT,
+    backgroundColor: color.button,
     paddingVertical: 18,
     borderRadius: 999,
     alignItems: 'center',

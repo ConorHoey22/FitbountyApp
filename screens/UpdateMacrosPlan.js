@@ -5,8 +5,7 @@ import {
   View, 
   Text, 
   StyleSheet, 
-  TouchableOpacity, 
-  TextInput, 
+  TouchableOpacity,  
   StatusBar,
   ScrollView,
   KeyboardAvoidingView,
@@ -16,7 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
 import AuthBackground from '../components/AuthBackground';
 import useTabBarSpace from '../utils/useTabBarSpace';
-import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
+import DoneInput from '../components/NumpadDone';
 import { color, border } from '../components/homeDesign';
 import ScreenLogo from '../components/ScreenLogo';
 
@@ -141,7 +140,6 @@ export default function UpdateMacrosPlan() {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
-      <NumpadDoneBar />
 
       {/* Background — matches Login / Home */}
       <AuthBackground colors={BG_GRADIENT} />
@@ -230,17 +228,18 @@ export default function UpdateMacrosPlan() {
                       validationError && styles.inputError,
                     ]}
                   >
-                    <TextInput
+                    <DoneInput
                       key={currentQ.key}
                       style={styles.input}
                       placeholder="0"
                       placeholderTextColor={PLACEHOLDER}
-                      keyboardType="decimal-pad" {...numpadDoneProps}
+                      keyboardType="decimal-pad"
                       value={answers[currentQ.key]}
                       onFocus={() => setInputFocused(true)}
                       onBlur={() => setInputFocused(false)}
                       onChangeText={(val) => {
                         const numeric = val
+                          .replace(',', '.') // some regions type decimals with a comma
                           .replace(/[^0-9.]/g, '')
                           .replace(/(\..*)\./g, '$1');
                         handleChange(currentQ.key, numeric);
@@ -276,7 +275,7 @@ export default function UpdateMacrosPlan() {
                   activeOpacity={0.85}
                 >
                   <Text style={styles.nextButtonText}>{isLast ? 'Finish' : 'Next'}</Text>
-                  <Ionicons name={isLast ? 'checkmark-outline' : 'arrow-forward-outline'} size={20} color={color.onAccent} />
+                  <Ionicons name={isLast ? 'checkmark-outline' : 'arrow-forward-outline'} size={20} color={color.onButton} />
                 </TouchableOpacity>
               </View>
 
@@ -292,7 +291,7 @@ export default function UpdateMacrosPlan() {
 // ─── Palette — matches Login / Home ─────────────────────────────
 const NAVY        = '#0B1F4D';   // page background
 const BG_GRADIENT = APP_BG_GRADIENT; // shared — components/ScreenBackground.js
-// Home's design: dark card, 1px borders, lime primary button.
+// Home's design: dark card, 1px borders, white primary button.
 // (Before: white card '#FFFFFF', inputs '#F2F2F2', black '#111111' buttons.)
 const INK         = color.text;          // primary text (white on the dark card)
 const WHITE       = '#FFFFFF';
@@ -300,7 +299,7 @@ const CARD        = color.surface;       // card
 const SURFACE     = color.surfaceRaised; // inner panels / inputs
 const BORDER      = color.line;
 const MUTED       = color.textSecondary; // secondary text
-const PLACEHOLDER = '#9A9A9E';
+const PLACEHOLDER = color.placeholder;
 const DANGER      = color.danger;
 // Same macro colours as Home's Nutrition card
 const CALORIES_COLOR = color.calories;
@@ -535,13 +534,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: color.accent, // primary — lime
+    backgroundColor: color.button, // primary — white
     paddingVertical: 16,
     borderRadius: 999,
     gap: 8,
   },
   nextButtonText: {
-    color: color.onAccent,
+    color: color.onButton,
     fontSize: 15,
     fontWeight: '800',
     letterSpacing: 0.3,

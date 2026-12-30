@@ -9,6 +9,12 @@ eas update --branch preview --message "what changed"
 NEw command 
 
 
+onBoarding Optimize , Explain the app , how to use 
+
+
+
+
+
 
 
 ----

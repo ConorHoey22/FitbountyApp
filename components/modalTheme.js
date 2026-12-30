@@ -235,24 +235,4 @@ export const modalStyles = StyleSheet.create({
     fontSize: 14,
     ...font('700'),
   },
-
-  // iOS keyboard "Done" bar
-  accessoryBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    alignItems: 'flex-end',
-  },
-  accessoryDoneText: {
-    backgroundColor: M.INK,
-    borderRadius: 41,
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-    color: M.WHITE,
-    fontSize: 16,
-    ...font('700'),
-    overflow: 'hidden',
-  },
 });

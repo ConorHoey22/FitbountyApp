@@ -11,7 +11,7 @@ export default function LoadingScreen() {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
-      <Image source={require('../lib/assets/FBLogo.png')} style={styles.logo} resizeMode="contain" />
+      <Image source={require('../lib/assets/FBLogoFull.png')} style={styles.logo} resizeMode="contain" />
       <ActivityIndicator size="small" color="#FFFFFF" style={styles.spinner} />
     </View>
   );

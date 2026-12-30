@@ -9,7 +9,6 @@ import {
   StatusBar,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -30,7 +29,7 @@ import { cardSurface } from '../components/home/Card';
 import { HomeButton, color, radius, space, type } from '../components/homeDesign';
 import { M, modalStyles as ms } from '../components/modalTheme';
 import EditWorkoutModal from '../components/EditWorkoutModal';
-import { NumpadDoneBar, numpadDoneProps } from '../components/NumpadDone';
+import DoneInput from '../components/NumpadDone';
 import RestTimer from '../components/RestTimer';
 import ScreenBackground from '../components/ScreenBackground';
 import ScreenLogo from '../components/ScreenLogo';
@@ -564,6 +563,7 @@ export default function WorkoutModeScreen() {
       <ScrollView
         style={styles.list}
         keyboardDismissMode="on-drag"
+        automaticallyAdjustKeyboardInsets // slides up so the box being typed in stays above the keyboard
         contentContainerStyle={[styles.content, { paddingBottom: space(8) + tabSpace }]}
         showsVerticalScrollIndicator={false}
       >
@@ -619,8 +619,6 @@ export default function WorkoutModeScreen() {
         <HomeButton variant="primary" icon="checkmark-done" iconSize={20} label="Finish Workout" onPress={toggleWorkoutComplete} />
       </ScrollView>
 
-      {/* "Done" above the number pad (components/NumpadDone.js) */}
-      <NumpadDoneBar />
 
       {/* Edit Workout — custom workouts only */}
       {customWorkoutId && (
@@ -728,11 +726,11 @@ export default function WorkoutModeScreen() {
   );
 }
 
-const PLACEHOLDER = '#9A9A9E';
+const PLACEHOLDER = color.placeholder;
 
 const NoteInput = memo(function NoteInput({ id, name, value, focused, on }) {
   return (
-    <TextInput
+    <DoneInput
       style={[styles.input, styles.note, focused && styles.inputFocused]}
       placeholder="Add a note"
       placeholderTextColor={PLACEHOLDER}
@@ -754,29 +752,27 @@ const SetRow = memo(function SetRow({ id, name, index, done, current, reps, weig
   return (
     <View style={[styles.set, current && styles.setCurrent, done && styles.setDone]}>
       <Text style={[type.value, styles.setNumber]}>{index + 1}</Text>
-      <TextInput
+      <DoneInput
         style={[styles.input, styles.number, repsFocused && styles.inputFocused]}
         placeholder={repsHint}
         placeholderTextColor={PLACEHOLDER}
         accessibilityLabel={`${label}, reps`}
         keyboardType="numeric"
-        {...numpadDoneProps}
         value={reps}
         onFocus={() => on.focus(`${key}-reps`)}
         onBlur={on.blur}
-        onChangeText={(val) => on.reps(key, val)}
+        onChangeText={(val) => on.reps(key, val.replace(',', '.'))}
       />
-      <TextInput
+      <DoneInput
         style={[styles.input, styles.number, weightFocused && styles.inputFocused]}
         placeholder={weightHint}
         placeholderTextColor={PLACEHOLDER}
         accessibilityLabel={`${label}, weight`}
         keyboardType="numeric"
-        {...numpadDoneProps}
         value={weight}
         onFocus={() => on.focus(`${key}-weight`)}
         onBlur={on.blur}
-        onChangeText={(val) => on.weight(key, val)}
+        onChangeText={(val) => on.weight(key, val.replace(',', '.'))} // some regions type decimals with a comma
       />
       <Pressable
         style={({ pressed }) => [styles.tick, pressed && styles.pressed]}

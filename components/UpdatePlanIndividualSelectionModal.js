@@ -6,17 +6,15 @@ import {
   View,
   Text,
   TouchableOpacity,
-  TextInput,
   Keyboard,
   TouchableWithoutFeedback,
-  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { supabase } from '../lib/supabase';
 import { M, modalStyles as ms } from './modalTheme';
 import { font } from '../utils/fonts';
-import { numpadDoneProps, NumpadDoneBar } from './NumpadDone';
+import DoneInput from './NumpadDone';
 
 const UpdatePlanIndividualSelectionModal = ({ visible, onClose, onSave }) => {
 
@@ -33,31 +31,6 @@ const UpdatePlanIndividualSelectionModal = ({ visible, onClose, onSave }) => {
   const [currentWorkoutsGoal, setCurrentWorkoutsGoal] = useState(0);
 
   const [saving, setSaving] = useState(false);
-
-  // DONE Button For number Pad
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-
-  useEffect(() => {
-    const showSub = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      (e) => {
-        setKeyboardHeight(e.endCoordinates.height);
-        setKeyboardVisible(true);
-      }
-    );
-    const hideSub = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
-      () => {
-        setKeyboardHeight(0);
-        setKeyboardVisible(false);
-      }
-    );
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, []);
 
   useEffect(() => {
     if (visible) {
@@ -312,15 +285,6 @@ const UpdatePlanIndividualSelectionModal = ({ visible, onClose, onSave }) => {
           </View>
         </View>
       </TouchableWithoutFeedback>
-
-      {keyboardVisible && (
-        <View style={[ms.accessoryBar, { bottom: keyboardHeight }]}>
-          <TouchableOpacity onPress={Keyboard.dismiss}>
-            <Text style={ms.accessoryDoneText}>Done</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-    <NumpadDoneBar />
     </Modal>
   );
 };
@@ -332,11 +296,11 @@ const GoalInput = ({ label, value, onChange }) => {
   return (
     <View style={[ms.inputRow, styles.goalInput, focused && ms.inputRowFocused]}>
       <Text style={ms.inputLabel}>{label}</Text>
-      <TextInput
+      <DoneInput
         style={ms.inputNumber}
         placeholder="0"
         placeholderTextColor={M.PLACEHOLDER}
-        keyboardType="number-pad" {...numpadDoneProps}
+        keyboardType="number-pad"
         value={value}
         onChangeText={onChange}
         onFocus={() => setFocused(true)}

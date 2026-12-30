@@ -37,7 +37,7 @@ export default function SettingsScreen() {
       return;
     }
     if (healthState === 'on') {
-      Alert.alert('Apple Health', 'Stop reading your steps and nutrition from Apple Health?', [
+      Alert.alert('Apple Health', 'Stop reading your steps, nutrition, sleep and heart data from Apple Health?', [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Disconnect',
@@ -102,7 +102,7 @@ export default function SettingsScreen() {
           <TouchableOpacity
             style={styles.row}
             activeOpacity={0.7}
-            onPress={() => navigation.navigate('Register')}
+            onPress={() => navigation.navigate('NotificationsScreen')}
           >
             <View style={styles.iconCircle}>
               <Ionicons name="notifications" size={18} color={WHITE} />

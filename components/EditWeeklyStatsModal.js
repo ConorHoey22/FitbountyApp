@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
   getActivityDateKey,
@@ -7,9 +7,9 @@ import {
   getWeeklyTotals,
   saveActivityDay,
 } from '../utils/activityHistory';
-import { numpadDoneProps, NumpadDoneBar } from './NumpadDone';
+import DoneInput from './NumpadDone';
 
-const EditWeeklyActivityModal = ({ visible, onClose, onSave }) => {
+const EditWeeklyActivityModal = ({ visible, program, onClose, onSave }) => {
   const [cardioValue, setCardioValue] = useState('');
   const [workoutValue, setWorkoutValue] = useState('');
   const [stepsValue, setStepsValue] = useState('');
@@ -72,33 +72,39 @@ const EditWeeklyActivityModal = ({ visible, onClose, onSave }) => {
             Correct your totals for this week if something was logged wrong.
           </Text>
 
-          <View style={styles.inputWrapper}>
+          <View style={[styles.inputWrapper, !program.cardio && styles.rowDisabled]}>
             <Text style={styles.label}>Cardio (minutes)</Text>
-            <TextInput
+            <DoneInput
+              editable={program.cardio}
+              accessibilityLabel="Cardio (minutes)"
               style={styles.input}
-              keyboardType="number-pad" {...numpadDoneProps}
+              keyboardType="number-pad"
               placeholderTextColor={PLACEHOLDER}
               value={cardioValue}
               onChangeText={setCardioValue}
             />
           </View>
 
-          <View style={styles.inputWrapper}>
+          <View style={[styles.inputWrapper, !program.workouts && styles.rowDisabled]}>
             <Text style={styles.label}>Workouts</Text>
-            <TextInput
+            <DoneInput
+              editable={program.workouts}
+              accessibilityLabel="Workouts"
               style={styles.input}
-              keyboardType="number-pad" {...numpadDoneProps}
+              keyboardType="number-pad"
               placeholderTextColor={PLACEHOLDER}
               value={workoutValue}
               onChangeText={setWorkoutValue}
             />
           </View>
 
-          <View style={styles.inputWrapper}>
+          <View style={[styles.inputWrapper, !program.steps && styles.rowDisabled]}>
             <Text style={styles.label}>Steps</Text>
-            <TextInput
+            <DoneInput
+              editable={program.steps}
+              accessibilityLabel="Steps"
               style={styles.input}
-              keyboardType="number-pad" {...numpadDoneProps}
+              keyboardType="number-pad"
               placeholderTextColor={PLACEHOLDER}
               value={stepsValue}
               onChangeText={setStepsValue}
@@ -112,7 +118,6 @@ const EditWeeklyActivityModal = ({ visible, onClose, onSave }) => {
 
         </View>
       </View>
-    <NumpadDoneBar />
     </Modal>
   );
 };
@@ -144,6 +149,7 @@ const styles = StyleSheet.create({
     backgroundColor: SURFACE, borderRadius: 14,
     paddingHorizontal: 14, paddingVertical: 10, marginBottom: 10,
   },
+  rowDisabled: { opacity: 0.35 }, // left out of the user's plan
   label: { fontSize: 15, fontWeight: '700', color: INK },
   input: {
     minWidth: 80, paddingVertical: 4,

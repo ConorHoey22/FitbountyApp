@@ -59,10 +59,10 @@ const Timer = ({ startedAt, pausedAt = null, pausedMs = 0, onStart, onPause, onR
 
 export default Timer;
 
-const ACCENT = '#C6F135'; // lime
+const ACCENT = '#F0323C'; // red
 const WHITE = '#FFFFFF';
-const LIME = '#C6F135';       // Start button — same lime as Workout Mode's borders
-const START_TEXT = '#000000'; // dark text so it reads on lime
+const LIME = '#FFFFFF';       // Start button — white
+const START_TEXT = '#11142D'; // dark text so it reads on white
 
 const styles = StyleSheet.create({
   pill: {

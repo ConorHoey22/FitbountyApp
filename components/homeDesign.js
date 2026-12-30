@@ -24,11 +24,16 @@ export const color = {
   cardBorder: 'rgba(255,255,255,0.22)', // card edges — brighter so cards stand out from the background
   text: '#FFFFFF',
   textSecondary: '#FFFFFF', // kept white — grey text was too dark on the dark background
+  placeholder: '#B4B4BC',   // hint text in dark input boxes
 
   // The single accent
-  accent: '#C6F135',
-  accentPressed: '#A9D21F',
-  onAccent: '#000000',
+  accent: '#F0323C',
+  onAccent: '#FFFFFF', // text and icons on red
+
+  // Main buttons — white
+  button: '#FFFFFF',
+  buttonPressed: '#DADADA',
+  onButton: '#11142D', // text and icons on white buttons
 
   // Status
   danger: '#F87171',
@@ -42,6 +47,11 @@ export const color = {
   steps: '#30D158',   // bright green (was cyan '#06B6D4')
   workout: '#5AC8FA', // light blue (was amber '#F59E0B')
   done: '#16A34A',
+
+  // The target's rings, and their goal popups
+  todayPlan: '#FF3B30',  // red
+  nutrition: '#FF9F0A',  // orange
+  weeklyPlan: '#FFD60A', // yellow
 };
 
 // System font: San Francisco on iOS, Roboto on Android — no fontFamily set,
@@ -66,7 +76,7 @@ export const type = {
 };
 
 // ─── HomeButton ──────────────────────────────────────────────────────────────
-// variant: 'primary' (lime fill) | 'secondary' (1px outline)
+// variant: 'primary' (white fill) | 'secondary' (1px outline)
 // size:    'md' (44 tall) | 'sm' (32 tall)
 // icon:    Ionicons name (optional); iconOnly → round button, needs accessibilityLabel
 // States:  pressed (tonal shift), disabled (faded + not tappable).
@@ -84,7 +94,7 @@ export function HomeButton({
   iconSize: iconSizeProp, // optional — overrides the size's default icon size
 }) {
   const primary = variant === 'primary';
-  const fg = primary ? color.onAccent : color.text;
+  const fg = primary ? color.onButton : color.text;
   const iconSize = iconSizeProp ?? (size === 'sm' ? 14 : 16);
 
   return (
@@ -133,8 +143,8 @@ const btn = StyleSheet.create({
   iconSm: { width: 32, paddingHorizontal: 0 },
   smText: { fontSize: 13, lineHeight: 16 },
 
-  primary: { backgroundColor: color.accent, borderColor: color.accent },
-  primaryPressed: { backgroundColor: color.accentPressed, borderColor: color.accentPressed },
+  primary: { backgroundColor: color.button, borderColor: color.button },
+  primaryPressed: { backgroundColor: color.buttonPressed, borderColor: color.buttonPressed },
   secondary: { backgroundColor: 'transparent', borderColor: color.lineStrong },
   secondaryPressed: { backgroundColor: color.pressed },
   disabled: { opacity: 0.4 },

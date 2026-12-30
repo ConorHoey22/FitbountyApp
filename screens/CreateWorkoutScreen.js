@@ -21,7 +21,8 @@ import GlassButton, { GLASS_BUTTON_TEXT } from '../components/GlassButton';
 import { font } from '../utils/fonts';
 import { color, border, radius } from '../components/homeDesign';
 import { createCustomWorkout, getExerciseNames, formatReps } from '../utils/customWorkouts';
-import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
+import DoneInput from '../components/NumpadDone';
+import OfflineMessage from '../components/OfflineMessage';
 import ScreenLogo from '../components/ScreenLogo';
 
 // Create Workout — the user builds their own workout (name + exercises) and
@@ -112,7 +113,7 @@ export default function CreateWorkoutScreen() {
   };
 
   const inputProps = (key) => ({
-    placeholderTextColor: '#9A9A9E',
+    placeholderTextColor: color.placeholder,
     onFocus: () => setFocusedInput(key),
     onBlur: () => setFocusedInput(null),
     style: [styles.input, focusedInput === key && styles.inputFocused],
@@ -121,7 +122,6 @@ export default function CreateWorkoutScreen() {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
-      <NumpadDoneBar />
       <ScreenBackground />
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -187,10 +187,10 @@ export default function CreateWorkoutScreen() {
             <View style={styles.row}>
               <View style={styles.rowItem}>
                 <Text style={styles.label}>SETS</Text>
-                <TextInput
+                <DoneInput
                   {...inputProps('sets')}
                   placeholder="3"
-                  keyboardType="number-pad" {...numpadDoneProps}
+                  keyboardType="number-pad"
                   value={sets}
                   onChangeText={setSets}
                   maxLength={2}
@@ -198,10 +198,10 @@ export default function CreateWorkoutScreen() {
               </View>
               <View style={styles.rowItem}>
                 <Text style={styles.label}>MIN REPS</Text>
-                <TextInput
+                <DoneInput
                   {...inputProps('repsMin')}
                   placeholder="8"
-                  keyboardType="number-pad" {...numpadDoneProps}
+                  keyboardType="number-pad"
                   value={repsMin}
                   onChangeText={setRepsMin}
                   maxLength={3}
@@ -209,10 +209,10 @@ export default function CreateWorkoutScreen() {
               </View>
               <View style={styles.rowItem}>
                 <Text style={styles.label}>MAX REPS</Text>
-                <TextInput
+                <DoneInput
                   {...inputProps('repsMax')}
                   placeholder="10"
-                  keyboardType="number-pad" {...numpadDoneProps}
+                  keyboardType="number-pad"
                   value={repsMax}
                   onChangeText={setRepsMax}
                   maxLength={3}
@@ -220,10 +220,10 @@ export default function CreateWorkoutScreen() {
               </View>
               <View style={styles.rowItem}>
                 <Text style={styles.label}>REST (S)</Text>
-                <TextInput
+                <DoneInput
                   {...inputProps('rest')}
                   placeholder={String(DEFAULT_REST)}
-                  keyboardType="number-pad" {...numpadDoneProps}
+                  keyboardType="number-pad"
                   value={rest}
                   onChangeText={setRest}
                   maxLength={3}
@@ -263,22 +263,23 @@ export default function CreateWorkoutScreen() {
           {/* Save */}
           <GlassButton gradient={BUTTON_LIME} style={styles.saveButton} onPress={handleSave} disabled={saving}>
             {saving ? (
-              <ActivityIndicator color={color.onAccent} size="small" />
+              <ActivityIndicator color={color.onButton} size="small" />
             ) : (
               <>
-                <Ionicons name="checkmark-done" size={18} color={color.onAccent} />
-                <Text style={[styles.buttonText, { color: color.onAccent }]}>Save Workout</Text>
+                <Ionicons name="checkmark-done" size={18} color={color.onButton} />
+                <Text style={[styles.buttonText, { color: color.onButton }]}>Save Workout</Text>
               </>
             )}
           </GlassButton>
         </ScrollView>
       </KeyboardAvoidingView>
+      <OfflineMessage fullScreen />
     </View>
   );
 }
 
 // ─── Palette — matches Home ──────────────────────────────────────────────────
-const BUTTON_LIME = [color.accent, color.accent]; // primary button — Home's lime
+const BUTTON_LIME = [color.button, color.button]; // primary button — Home's white
 const WHITE = '#FFFFFF';
 const MUTED = '#FFFFFF';
 const ACCENT = '#5AC8FA'; // light blue — workout colour (was amber '#F59E0B')

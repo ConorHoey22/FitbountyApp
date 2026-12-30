@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -12,16 +12,19 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
+import { spendXP } from '../lib/rewards';
 import { supabase } from '../lib/supabase';
+import { useOfflineWatch } from '../utils/connection';
 import useTabBarSpace from '../utils/useTabBarSpace';
 import { IconButton, cardSurface } from '../components/home/Card';
 import { HomeButton, color, space, type } from '../components/homeDesign';
 import { M, modalStyles as ms } from '../components/modalTheme';
-import { numpadDoneProps, NumpadDoneBar } from '../components/NumpadDone';
+import DoneInput from '../components/NumpadDone';
+import InternetRequired from '../components/InternetRequired';
 import ProgressRing from '../components/ProgressRing';
 import ScreenBackground from '../components/ScreenBackground';
 import ScreenLogo from '../components/ScreenLogo';
@@ -36,6 +39,30 @@ export default function RewardSystemScreen() {
   const [loading, setLoading] = useState(true);
   const [currentXP, setCurrentXP] = useState(0);
   const [userId, setUserId] = useState(null);
+
+  // Rewards load from and save to the internet — nothing can be changed without it
+  const offline = useOfflineWatch();
+  const [loadState, setLoadState] = useState('loading'); // 'loading' | 'loaded' | 'failed'
+  const needsInternet = offline || loadState === 'failed';
+
+  // XP may have been earned elsewhere — show the latest each time the screen opens
+  useFocusEffect(
+    useCallback(() => {
+      if (!userId) return undefined; // first load is loadData
+      let active = true;
+      supabase.from('userProfiles').select('totalXP').eq('id', userId).single().then(({ data }) => {
+        if (active && data) setCurrentXP(data.totalXP ?? 0);
+      });
+      return () => { active = false; };
+    }, [userId])
+  );
+
+  // Couldn't load them → try again once there's a connection
+  useEffect(() => {
+    if (offline || loadState !== 'failed') return undefined;
+    const timer = setTimeout(loadData, 2000);
+    return () => clearTimeout(timer);
+  }, [offline, loadState]);
 
   // Create reward modal
   const [showInfoModal, setShowInfoModal] = useState(false);
@@ -59,6 +86,7 @@ export default function RewardSystemScreen() {
   const loadData = async () => {
     try {
       setLoading(true);
+      setLoadState('loading');
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) {
         navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
@@ -87,20 +115,25 @@ export default function RewardSystemScreen() {
 
       if (rewardsError) throw rewardsError;
       setRewards(rewardsData ?? []);
+      setLoadState('loaded');
     } catch (err) {
       console.error('RewardSystemScreen load error:', err.message);
+      setLoadState('failed');
     } finally {
       setLoading(false);
     }
   };
 
   // ── Redeem a reward ───────────────────────────────────────────────────────
+  const redeeming = useRef(false); // a quick double tap must not spend the XP twice
   const redeemReward = async (reward) => {
+    if (redeeming.current) return;
     if (currentXP < reward.xp_required) {
       Alert.alert('Not enough XP', `You need ${reward.xp_required} XP to redeem this reward. You have ${currentXP} XP.`);
       return;
     }
 
+    redeeming.current = true;
     try {
       const { error } = await supabase
         .from('rewards')
@@ -110,15 +143,14 @@ export default function RewardSystemScreen() {
 
       if (error) throw error;
 
-      // Deduct XP from profile
-      const { error: xpError } = await supabase
-        .from('userProfiles')
-        .update({ totalXP: currentXP - reward.xp_required })
-        .eq('id', userId);
+      // Take the cost off the latest total, so XP earned since this screen loaded isn't lost
+      const spent = await spendXP(reward.xp_required);
+      if (!spent.success) {
+        await supabase.from('rewards').update({ redeemedStatus: false }).eq('id', reward.id).eq('user_id', userId);
+        throw new Error(spent.reason || 'XP not updated');
+      }
 
-      if (xpError) throw xpError;
-
-      setCurrentXP((prev) => prev - reward.xp_required);
+      setCurrentXP(spent.newXP);
       setRewards((prev) =>
         prev.map((r) => (r.id === reward.id ? { ...r, redeemedStatus: true } : r))
       );
@@ -127,6 +159,8 @@ export default function RewardSystemScreen() {
     } catch (err) {
       console.error('redeemReward error:', err.message);
       Alert.alert('Error', 'Failed to redeem reward. Please try again.');
+    } finally {
+      redeeming.current = false;
     }
   };
 
@@ -254,7 +288,7 @@ export default function RewardSystemScreen() {
   // Kept between renders, so typing in a pop-up doesn't redraw every reward
   const list = useMemo(() => (
     <FlatList
-      data={rewards}
+      data={needsInternet ? [] : rewards}
       keyExtractor={(item) => item.id.toString()}
       renderItem={({ item }) => (
         <RewardCard reward={item} currentXP={currentXP} onEdit={handleEditReward} onDelete={deleteReward} onRedeem={redeemReward} />
@@ -266,10 +300,12 @@ export default function RewardSystemScreen() {
           <ScreenLogo style={styles.logo} />
           <View style={styles.titleRow}>
             <Text style={styles.title} accessibilityRole="header">Your Rewards</Text>
-            <View style={styles.xp}>
-              <Ionicons name="flash" size={16} color={color.accent} />
-              <Text style={type.heading}>{currentXP.toLocaleString()} XP</Text>
-            </View>
+            {!needsInternet && (
+              <View style={styles.xp}>
+                <Ionicons name="flash" size={16} color={color.accent} />
+                <Text style={type.heading}>{currentXP.toLocaleString()} XP</Text>
+              </View>
+            )}
           </View>
           <Pressable
             style={({ pressed }) => [styles.info, pressed && styles.pressed]}
@@ -280,18 +316,24 @@ export default function RewardSystemScreen() {
             <Ionicons name="information-circle-outline" size={18} color={color.text} />
             <Text style={type.label}>Why have a Reward System?</Text>
           </Pressable>
-          <HomeButton variant="primary" icon="add" iconSize={20} label="Create Reward" onPress={() => setShowCreateModal(true)} />
+          {needsInternet ? (
+            <InternetRequired>
+              Rewards requires an Internet Connection. This functionality is disabled until an Internet connection is found. Existing rewards will appear once a connection is found.
+            </InternetRequired>
+          ) : (
+            <HomeButton variant="primary" icon="add" iconSize={20} label="Create Reward" onPress={() => setShowCreateModal(true)} />
+          )}
         </View>
       }
-      ListEmptyComponent={
+      ListEmptyComponent={!needsInternet && (
         <View style={[cardSurface, styles.empty]}>
           <Ionicons name="gift" size={32} color={color.accent} />
           <Text style={type.heading}>No rewards yet</Text>
           <Text style={[type.body, styles.centred]}>Create your first reward to get motivated!</Text>
         </View>
-      }
+      )}
     />
-  ), [rewards, currentXP, userId, insets.top, tabSpace]);
+  ), [rewards, currentXP, userId, needsInternet, insets.top, tabSpace]);
 
   return (
     <View style={styles.container}>
@@ -340,7 +382,7 @@ export default function RewardSystemScreen() {
 }
 
 function RewardCard({ reward, currentXP, onEdit, onDelete, onRedeem }) {
-  const { reward_name: name, xp_required: cost, redeemed } = reward;
+  const { reward_name: name, xp_required: cost, redeemedStatus: redeemed } = reward;
   const unlocked = currentXP >= cost;
   const ready = unlocked && !redeemed;
   const progress = redeemed ? 1 : Math.min(currentXP / cost, 1);
@@ -405,7 +447,6 @@ function Popup({ visible, badge, title, onClose, children }) {
           <View style={styles.popupBody}>{children}</View>
         </View>
       </View>
-      <NumpadDoneBar />
     </Modal>
   );
 }
@@ -426,12 +467,11 @@ function RewardForm({ visible, badge, title, saveLabel, name, onChangeName, xp, 
       </View>
       <View>
         <Text style={ms.fieldLabel}>XP REQUIRED</Text>
-        <TextInput
+        <DoneInput
           style={ms.textInput}
           placeholder="e.g. 500"
           placeholderTextColor={M.PLACEHOLDER}
           keyboardType="number-pad"
-          {...numpadDoneProps}
           value={xp}
           onChangeText={onChangeXP}
         />
