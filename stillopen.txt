@@ -1,6 +1,6 @@
 FITBOUNTY - STILL OPEN
 ==============================================================================
-Last updated: 30 Dec 2026
+Last updated: 31 Dec 2026
 
 Numbers stay the same, so an item keeps its number after others are fixed.
 
@@ -129,6 +129,18 @@ STILL OPEN
        The screen is there, but the switches don't do or save anything yet.
        You'll decide what each one does.
        Until then, "Rest over" is still sent even with its switch off.
+
+[ ] 22. Delete my account
+       Settings > Delete my account. Erases all of that user's data from the
+       database, their login, and what's saved on the phone. Can't be undone.
+       Needed before release: Apple and Google ask for it.
+       Full plan in openitemsplan.txt.
+
+[ ] 23. Privacy policy
+       A plain-words policy on a web page, linked from Settings and Register,
+       and a clear yes before health data is saved.
+       Needed before release. Have it checked by a professional.
+       Full plan in openitemsplan.txt.
 
 
 FIXED OR CLOSED

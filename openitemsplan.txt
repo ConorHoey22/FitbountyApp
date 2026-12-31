@@ -1,11 +1,12 @@
 FITBOUNTY - PLAN FOR THE OPEN ITEMS
 ==============================================================================
-Written: 31 Dec 2026     Based on: branch DEV, commit 1fec76a5
+Updated: 31 Dec 2026     Based on: branch DEV, commit 1fec76a5
 
 This is a plan only. No code, database or setting was changed.
 Nothing here gets built until you approve it.
 
-It covers all 18 items in stillopen.txt, with the same numbers.
+It covers all 20 items in stillopen.txt, with the same numbers. Delete account
+(22) and Privacy policy (23) are new. Number 24, safety, is my suggestion.
 "File names (line 12)" are there for whoever builds it. You can skip them.
 
 
@@ -27,7 +28,7 @@ THE BIG ONE: NUMBER 16, CHECK-IN DAY
 GOOD NEWS
   - The app adds up the week in one place, and saves activity day by day. So
     the week can start on any day without losing old activity.
-  - 15 of the 18 items should only need "eas update". 7 and 13 need a new
+  - 18 of the 21 plans should only need "eas update". 7 and 13 need a new
     Android build, and 8 needs one to test on.
 
 THE THREE THINGS THAT WORRY ME MOST
@@ -135,9 +136,8 @@ D17. Should Macros Setup have a "Skip for now"?
      Suggestion: yes. Today a new user can't reach Home without typing four
      nutrition numbers they may not know.
 
-D18. Before the App Store: add "Delete my account" and a privacy policy?
-     Suggestion: yes. Apple and Google both ask for in-app account deletion.
-     It's not on your list, so I haven't planned it in detail. (F4)
+D18. ANSWERED 31 Dec: yes, plan "Delete my account" and a privacy policy.
+     They are numbers 22 and 23.
 
 D19. Number 18: which small labels should go?
      Suggestion: remove labels that only repeat the title. Keep the ones that
@@ -160,32 +160,62 @@ D24. Number 6: when does Health debug go?
      Suggestion: after your Apple Health tests pass, and before anyone outside
      your test group gets the app.
 
+ Added 31 Dec. The numbers carry on, but D25 to D28 matter as much as D9.
+
+D25. Number 22: delete the account straight away, or wait 30 days?
+     Suggestion: straight away.
+
+D26. Number 23: who checks the privacy policy?
+     Suggestion: a solicitor or privacy adviser, once, before release.
+
+D27. Number 24: add a safety message and terms?
+     Suggestion: yes. It's a suggestion of mine, not on your list yet.
+
+D28. Is there an age limit?
+     Suggestion: 18 and over to begin with.
+
+D29. XP for the check-in, not for the weight?
+     Today, logging a weight gives 100 XP once a day. That can push people to
+     weigh themselves when it isn't good for them.
+     A) 100 XP for finishing the weekly check-in, with or without a weight. No
+        XP for logging a weight   B) Keep it as it is
+     Suggestion: A. Someone who weighs in daily would earn less than today.
+
 
 ==============================================================================
 RECOMMENDED BUILD ORDER, AND WHY
 ==============================================================================
 
- First    F1 and F2, if you say yes to D9. Small and urgent.
+ First    The Supabase check. Make sure users can only see their own data.
+          No code. It's the list "TO CHECK IN SUPABASE" near the end.
+          Then F1 and F2, if you say yes to D9. Small and urgent.
 
  Step 1   16   Everything about "the week" depends on it.
 
- Step 2   (on hold until you confirm 16)
+ Step 2   22   Delete account. Uses the work from F2.
+          23   Privacy policy.
+          24   Safety message, if you say yes to D27. Same screens as 23.
+          These come before anything new is saved to accounts (3 and D10), and
+          before the food advice in 9. The policy and terms can be written while
+          16 is being built.
+
+ Step 3   (on hold until you confirm 16)
           21   Tiny fix. Makes the weights right before the graph is changed.
           20   Same graph as 19, so do them together.
           19   Needs the check-in day.
           18   Quick, and new screens should not get labels you'll remove.
           9    Needs the goal question's final place and wording.
 
- Step 3    4   Small. Stops people collecting XP that has to be taken back.
+ Step 4    4   Small. Stops people collecting XP that has to be taken back.
            2   Needed before release. People are locked out without it.
           17   Reminders use the check-in day from 16.
            5   One line of text.
 
- Step 4   14   Mostly done already. Finish it with 15.
+ Step 5   14   Mostly done already. Finish it with 15.
           15   Colours before layout, so screens aren't checked twice.
           12   Last of the design work, one screen at a time.
 
- Step 5   13   The icon needs a new Android build, so do it just before 8.
+ Step 6   13   The icon needs a new Android build, so do it just before 8.
            8   Test the new build.
            7   A big job. Only once the app is known to work on Android.
            3   A new feature. It uses 17, and nothing is waiting for it.
@@ -432,9 +462,11 @@ STEP 1
  THE CHECK-IN CARD (part D)
      "It's your check-in day"
       Last week: 3 of 3 workouts. 90 of 120 cardio minutes. 52,000 steps.
-      [Log my weight]   [Skip this week]
+      [Log my weight]   [Check in without it]
    After logging: "Thanks! Your new week has started."
-   - No extra XP for it. Logging a weight already gives 100 XP.
+   - Both buttons finish the check-in and give the same 100 XP, once a week.
+     Nobody is paid for weighing themselves. (D29)
+   - A small "Not this week" link closes the card, with no XP.
    - Last week's result is compared with the goals saved NOW. Old goals aren't
      kept, so if the goals were changed, last week could look different.
 
@@ -500,7 +532,226 @@ STEP 1
 
 
 ==============================================================================
-STEP 2 - ON HOLD UNTIL YOU CONFIRM NUMBER 16
+STEP 2 - PRIVACY AND SAFETY (ADDED 31 DEC 2026)
+==============================================================================
+
+------------------------------------------------------------------------------
+22. DELETE MY ACCOUNT        Needed for release   Size: medium
+------------------------------------------------------------------------------
+
+1. TODAY
+   There's no way to delete an account. Log out is the last row in Settings
+   (screens/SettingsScreen.js, lines 157-173), and it only logs out.
+2. CHANGE
+   Deleting erases everything saved about THAT user, for good. Nobody else's data
+   is touched.
+
+   What gets erased
+    In the database
+      userProfiles              name, goal, weight, goals, macros, XP, level
+      daily_activity            steps, cardio and workouts for each day
+      exercise_logs             every set they did
+      personal_records          their PRs
+      rewards                   their own rewards
+      user_workouts             their custom workouts, and the exercises in them
+      Login                     email and password
+      Later: any table added by 3 (Lock in Mode) or D10 (weights)
+    Not erased, because it isn't personal
+      tempWorkouts              the workouts every user sees
+      weekly_activity           only a sum of daily_activity, so it empties itself
+    On this phone
+      Weights, plan, food, tasks, notes, workout in progress, workouts waiting
+      to upload, rewards given, saved copies and reminders.
+    What we can't erase
+      Data in Apple Health or MyFitnessPal. It belongs to those apps.
+      Supabase backups. On the paid Pro plan, daily backups are kept for 7 days.
+      On the free plan there are none. I don't know which plan you have. The
+      privacy policy must say how long backups last.
+
+   Steps to build
+    a. In Supabase: check that every table above is linked to the user's login,
+       so deleting the login deletes the rows too. Only the custom workouts
+       tables show this in the project. The others need checking first.
+    b. Add one small server function (a Supabase "Edge Function"). It checks who
+       is logged in and deletes that person only. It must never accept a user id
+       sent by the app, or someone could delete another person's account.
+       The app can't do this itself. It needs a secret key that must never be
+       put inside the app.
+    c. Add the row and the screen. Clear the phone only after the server says
+       the account is gone.
+   Files: SettingsScreen.js, App.js, new files: screens/DeleteAccountScreen.js,
+   utils/clearUserData.js and supabase/functions/delete-account
+3. USER
+   Settings > "Delete my account", under Log out. Then three short steps:
+     Step 1   "Delete your account?
+               This erases your profile, workouts, PRs, weights, food, rewards
+               and XP. It can't be undone."
+               [Continue]   [Keep my account]
+     Step 2   "Enter your password to confirm."
+               [Delete for good]   [Cancel]
+     Step 3   "Your account is deleted. Thanks for training with us."   [OK]
+   Then the Login screen shows. No begging to stay, and no guilt.
+   If it fails: "We couldn't delete your account. Nothing was lost. Please try
+   again." Needs internet.
+4. CONFLICTS AND CONFUSION
+   - F2: the phone must know whose data is whose first. Do F2 before this.
+   - 2: someone who forgot their password can't confirm. They reset it first.
+   - 17: cancel their reminders too.
+   - Log out and Delete are both red and close together. Leave a gap.
+   - Any new table added later must be added here too. Make it a rule.
+5. RISKS
+   - High: it can't be undone. Try it on a test project or test accounts first.
+   - Half deleted is the worst result. Linking the tables to the login means it
+     all goes together, or nothing goes.
+   - A second phone may show old saved data until it's online again. When the
+     app sees the account is gone, it should clear that phone too.
+6. QUESTIONS
+   - D25: straight away, or after 30 days to change their mind?
+     Suggestion: straight away. It's simple, and it's what they asked for.
+   - Offer "Download my data" first? Suggestion: not at first. Users have the
+     right to ask for their data, so for now they can email you.
+   - Google also mentions a web link where people can ask for deletion without
+     having the app. Suggestion: make one simple web page, next to the policy.
+7. TEST
+   Use two test accounts, both with data in everything. Delete one.
+   - Check every table: nothing left for the first, all still there for the
+     second.
+   - Log in with the deleted account: refused. Register again with the same
+     email: starts empty.
+   - Wrong password, no internet, app closed halfway, a second phone, and an
+     offline workout still waiting.
+8. "eas update" is enough for the app. The server function and any database
+   links go in first.
+
+------------------------------------------------------------------------------
+23. PRIVACY POLICY        Needed for release   Size: medium
+------------------------------------------------------------------------------
+I'm not a lawyer. This is a plan, and a draft to have checked, not legal advice.
+
+1. TODAY
+   There's no privacy policy or link in the app. Apple asks for one from any app
+   that reads Apple Health. Google asks for one in the store and in the app.
+2. CHANGE
+   a. Write the policy in plain words. These are the parts, with what I know from
+      the code. Anything in [ ] is for you to fill in.
+       Who we are          [your name or company, and a contact email]
+       What we save        Email. First name. Goal, weight at setup, workout,
+                           cardio and step goals. Macros targets. Daily steps,
+                           cardio and workouts. Sets, reps, weights and PRs.
+                           Custom workouts and rewards. XP and level.
+       Stays on the phone  Weights you log, food totals, week plan, Mind Dump
+                           tasks and exercise notes.
+       Apple Health        Read only, and only if you say yes. Steps are saved to
+                           your account. Food, sleep, heart rate variability and
+                           resting heart rate are not.
+       Why                 To run the app and show your progress. Nothing else.
+       Who else sees it    Supabase stores it. Expo sends app updates. Later, the
+                           email service from number 2. I found no adverts and no
+                           tracking in the code. We never sell your data.
+       Where it's kept     [the Supabase region. Look in the dashboard]
+       How long            Until you delete your account, plus backups.
+                           [how many days]
+       Your rights         See it, correct it, delete it, change your mind, and
+                           complain to the ICO (the UK privacy regulator).
+       Age                 See D28.
+       Changes             We'll tell you in the app.
+   b. Put it on a web page. The stores need a link.
+   c. Show the link in Settings, and on Register above the button.
+   d. Ask clearly about health data. In the UK, health data needs extra care, and
+      a clear yes is the usual way. On Register, one box, not ticked for them:
+        "I agree to FitBounty saving my health and fitness data, such as my
+         weight and activity, to run the app."
+      Save the date they agreed. Existing users see it once.
+   e. Fill in the privacy questions in both stores, so they match the policy.
+   Files: RegisterScreen.js, SettingsScreen.js, Home.js, and a new column on
+   userProfiles for the date
+3. USER
+   Reads one short sentence and ticks one box. The full policy is one tap away.
+4. CONFLICTS AND CONFUSION
+   - It must always match the app. Update it when 2, 3, 7 or D10 is built.
+   - 6: Health debug can share raw health data. Remove it before release.
+   - 24 adds to Register too. Build them together, so it stays short.
+5. RISKS
+   - A policy that says something untrue is worse than a short one.
+   - The Supabase check in "First" matters most. A policy can't promise privacy
+     if one user can read another's data. I couldn't confirm that they can't.
+   - If someone says no, the app can't save their data. Say so kindly.
+6. QUESTIONS
+   - D26: who checks it? Suggestion: a solicitor or a privacy adviser, once,
+     before release.
+   - Where does the page live? Suggestion: on the web domain you need for
+     number 2 anyway.
+   - Do you need to register with the ICO and pay a small yearly fee? Probably,
+     but I couldn't confirm it. The ICO website has a short self-check.
+   - You may also need a short written risk check, called a DPIA. The ICO says
+     it's more likely with health data. Ask the adviser.
+7. TEST
+   Links open on iPhone and Android. Register is off until the box is ticked.
+   The date is saved. Existing users are asked once. Then read the policy next
+   to the app, line by line.
+8. "eas update" is enough. The new database column goes in first.
+
+------------------------------------------------------------------------------
+24. SAFETY MESSAGE AND TERMS                          Suggested      Size: small
+------------------------------------------------------------------------------
+From your question: "If a user gets injured, it's not our fault, is it?"
+This one is my suggestion. It's not in stillopen.txt until you say yes.
+I'm not a lawyer. Please ask one, because this matters.
+
+THE HONEST ANSWER
+   Not automatically your fault, but not automatically safe either.
+   - If someone hurts themselves by choosing a weight that's too heavy, that
+     alone doesn't make it your fault.
+   - If the app was careless, for example with unsafe advice, you could be
+     responsible.
+   - A line saying "we're not responsible for injuries" doesn't fix that. In the
+     UK, a business can't use its terms to escape responsibility for injury or
+     death caused by its own carelessness (Consumer Rights Act 2015, section 65).
+     It also says that agreeing to the terms doesn't mean the user accepted the
+     risk. Other countries have other rules.
+   What really protects you, and your users: safe content, clear warnings,
+   insurance and legal advice.
+
+1. TODAY
+   The only warning is about macros (UpdateMacrosPlan.js 199). There's nothing
+   before a workout, and no terms.
+2. CHANGE
+   a. One screen before the first workout:
+        "Before you start
+         Check with your doctor first if you have a health condition, an injury,
+         or you're pregnant.
+         Start light. Stop if you feel pain, dizzy or short of breath.
+         FitBounty isn't medical advice."
+         [I understand]
+      Save the date. Keep the text in Settings > Safety.
+   b. Ask people to confirm their age on Register. (D28)
+   c. Have a qualified trainer check the built-in workouts and rest times.
+   d. Write short terms. Have a solicitor check them with the policy.
+   e. Ask an insurer about cover for a fitness app.
+   Files: RegisterScreen.js, SettingsScreen.js, WorkoutModeScreen.js, one new
+   screen, and a new column on userProfiles
+3. USER
+   Sees it once, reads four short lines, taps one button.
+4. CONFLICTS
+   9 (food advice) and 3 (100 days in a row) carry the same kind of risk. Check
+   their words at the same time.
+5. RISKS
+   - People tap past warnings. Keep it short, so it gets read.
+   - The warning is there to keep people safe, not to shift blame to them.
+6. QUESTIONS
+   - D27: build this? Suggestion: yes, with 23.
+   - D28: age limit? Suggestion: 18 and over to begin with. Younger people need
+     extra protection, and the calorie advice isn't right for them.
+   - Are you trading as yourself or as a company? It changes what you risk
+     personally. Ask an accountant or solicitor.
+7. TEST
+   Shows once for each account, before the first workout, also offline. Saved to
+   the account, so a new phone doesn't ask again.
+8. "eas update" is enough. The new database column goes in first.
+
+
+==============================================================================
+STEP 3 - ON HOLD UNTIL YOU CONFIRM NUMBER 16
 ==============================================================================
 
 ------------------------------------------------------------------------------
@@ -647,14 +898,15 @@ On hold. PARTLY NEEDS 16 (goal question, check-in card).
      (ringRewards.js lines 113-116).
 2. CHANGE (option A: words, no number)
    a. Settings gets "My goal", with the same four choices.
-   b. Macros Setup, calories screen, shows one line based on the goal:
-        Lose weight    "Most people eat a little less than they burn. Slow and
-                        steady works best."
+   b. Macros Setup, calories screen, shows one line based on the goal. Nobody is
+      told to eat less, because the app can't know if that's safe for them:
+        Lose weight    "There's no rush. Your doctor or a dietitian can help you
+                        find a number that's safe for you."
         Stay the same  "Aim to eat about what you burn."
-        Build muscle   "Most people eat a little more than they burn, with
-                        plenty of protein."
+        Build muscle   "Regular meals with protein help your muscles recover."
         Just keep fit  "Aim for a balance that gives you energy."
       Below it, the doctor message the app already has.
+      Remove the old hint about a calorie deficit.
    c. Change the nutrition XP rule, if you agree. (D12)
    Files: UpdateMacrosPlan.js, SettingsScreen.js, a small new goal screen, and
    ringRewards.js for c.
@@ -684,7 +936,7 @@ On hold. PARTLY NEEDS 16 (goal question, check-in card).
 
 
 ==============================================================================
-STEP 3
+STEP 4
 ==============================================================================
 
 ------------------------------------------------------------------------------
@@ -871,7 +1123,7 @@ STEP 3
 
 
 ==============================================================================
-STEP 4
+STEP 5
 ==============================================================================
 
 ------------------------------------------------------------------------------
@@ -1005,7 +1257,7 @@ STEP 4
 
 
 ==============================================================================
-STEP 5
+STEP 6
 ==============================================================================
 
 ------------------------------------------------------------------------------
@@ -1232,9 +1484,7 @@ FOUND ISSUE F3. Some things are lost with a new phone or a reinstall
   Suggestion: see D10 for weights. Ask for a new plan if none is on the phone.
 
 FOUND ISSUE F4. No way to delete an account, and no privacy policy in the app
-  I found neither. Apple and Google both ask for account deletion inside the
-  app. It's also the right thing to do with health data.
-  Suggestion: add it to stillopen.txt as a release item.
+  Now on your list, as numbers 22 and 23.
 
 FOUND ISSUE F5. XP can be earned again after a reinstall or on a second phone
   What was already rewarded is only remembered on the phone
@@ -1311,4 +1561,13 @@ WHERE THE OUTSIDE FACTS CAME FROM
   Deleting an account
     developer.apple.com/support/offering-account-deletion-in-your-app
     support.google.com/googleplay/android-developer/answer/13327111
+  Supabase: deleting a user, and backups
+    supabase.com/docs/reference/javascript/auth-admin-deleteuser
+    supabase.com/docs/guides/platform/backups
+  Privacy and health data
+    developer.apple.com/documentation/healthkit/protecting-user-privacy
+    ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/
+      special-category-data/what-are-the-rules-on-special-category-data
+  Injury and terms (UK law)
+    legislation.gov.uk/ukpga/2015/15/section/65
   I read search summaries of these pages, not every page in full.
