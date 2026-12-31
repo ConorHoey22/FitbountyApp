@@ -17,6 +17,8 @@ APPROVALS
   31 Dec 2026: the owner chose an offline approach, XP included (number 27).
      Planned and APPROVED. Not built yet. Go through its risks with the owner
      when building starts, before any code.
+  31 Dec 2026: the owner approved F8 (gym weight units, with a kg or lbs choice
+     for each workout). Not built yet.
   Still open: number 16 decisions D1 to D8. Number 22 and 23 are planned, not approved.
 
 It covers 21 of the 23 items in stillopen.txt, with the same numbers. Delete
@@ -1663,10 +1665,22 @@ FOUND ISSUE F7. Record Activity can overwrite today's totals
   Suggestion: fix it with number 4.
 
 FOUND ISSUE F8. Gym weights are marked with the body weight unit
-  Pick stone in setup, and a 60 kg lift can show as "60Stone"
+  APPROVED 31 Dec 2026 by the owner, to be built later. Not built yet.
+  Today: pick stone in setup, and a 60 kg lift can show as "60Stone"
   (WorkoutModeScreen.js 608 and 694, PRScreen.js 87). No unit is saved with a
   lift, so changing units later would relabel old lifts wrongly.
-  Suggestion: gym weights in kg or lbs only. Decide before adding units to Settings.
+  Change:
+   a. Gym weights are kg or lbs only.
+   b. After picking a workout, the user can choose kg or lbs, for when they
+      travel. (Owner's idea.) Suggested: show the last one used, already picked,
+      with a kg | lbs switch at the top of Workout Mode, so there's no extra
+      step each time.
+   c. Save each lift and PR exactly as typed, with its unit.
+   d. To compare or show a PR, convert it to the chosen unit. The saved number
+      never changes, so switching back and forth can't wear it down.
+      1 kg = 2.20462 lbs. Show one decimal place.
+   e. Existing lifts have no unit. Ask the owner which they used.
+  Needs a small database change (a unit column), then "eas update".
 
 FOUND ISSUE F9. Some saves fail without telling the user
   Save Plan (PlanYourWeekScreen.js 259-264) and Edit Week
