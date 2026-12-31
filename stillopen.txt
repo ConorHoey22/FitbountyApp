@@ -162,6 +162,12 @@ STILL OPEN
        XP is given offline too, and added to the database later.
        Full plan in openitemsplan.txt.
 
+[ ] 28. Body weight unit in Settings
+       Let users change kg / stone / lbs after setup. Today it can only be
+       picked in setup. The Weight Tracker opens in this unit (F12 in
+       openitemsplan.txt). Saved weights don't change, only how they're shown.
+       Gym weights have their own kg / lbs switch (F8).
+
 
 FIXED OR CLOSED
 ------------------------------------------------------------------------------

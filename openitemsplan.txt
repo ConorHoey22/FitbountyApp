@@ -25,7 +25,7 @@ APPROVALS
   31 Dec 2026: the owner approved F12 (Weight Tracker unit). Not built yet.
   Still open: number 16 decisions D1 to D8. Number 22 and 23 are planned, not approved.
 
-It covers 21 of the 23 items in stillopen.txt, with the same numbers. Delete
+It covers 21 of the 24 items in stillopen.txt, with the same numbers. Delete
 account (22) and Privacy policy (23) are new. Number 24, safety, is my
 suggestion. Numbers 25 (subscription plan) and 26 (water intake) are on the
 list but not planned yet.
@@ -1718,8 +1718,7 @@ FOUND ISSUE F12. Weight Tracker always opens in kg
       list straight away.
    c. Next time, it opens in the chosen unit again.
   Do it with 20 and 21, which change the same screen.
-  To decide later: the chosen unit can't be changed after setup. Suggestion: add
-  "Body weight unit" to Settings.
+  Changing the chosen unit after setup is number 28 on stillopen.txt.
 
 FOUND ISSUE F13. Half pounds are dropped in setup
   In stone, "11st 6.5" is saved as 11st 6 (CreateUserPlan.js 123-125).
