@@ -126,6 +126,8 @@ STILL OPEN
        Do number 14 at the same time.
 
 [ ] 17. Make the Notifications switches work
+       Built 31 Dec 2026 on branch feature/notification-switches, except the
+       Check-in day switch, which needs 16. Not merged or tried on a phone yet.
        The screen is there, but the switches don't do or save anything yet.
        You'll decide what each one does.
        Until then, "Rest over" is still sent even with its switch off.

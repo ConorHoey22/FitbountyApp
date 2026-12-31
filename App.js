@@ -41,6 +41,7 @@ import LockInModeScreen from './screens/LockInModeScreen';
 
 import { supabase } from './lib/supabase';
 import UpdateMacrosPlan from './screens/UpdateMacrosPlan';
+import { setReminderUser, updateReminders } from './utils/reminders';
 
 
 const MyDarkTheme = {
@@ -195,6 +196,7 @@ export default function App() {
       if (!isMounted) return;
       setHasSession(!!data?.session);
       setIsCheckingSession(false);
+      setReminderUser(data?.session?.user?.id);
     };
     init();
 
@@ -206,6 +208,7 @@ export default function App() {
       // init() above decides that. A real sign-out is its own event.
       if (_event === 'INITIAL_SESSION' && !session) return;
       setHasSession(!!session);
+      setReminderUser(session?.user?.id); // the last user's reminders stop, this user's come back
     });
 
     return () => {
@@ -220,6 +223,14 @@ export default function App() {
     syncPendingWorkouts();
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') syncPendingWorkouts();
+    });
+    return () => sub.remove();
+  }, []);
+
+  // The time zone or the phone's permission may have changed while the app was away
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') updateReminders();
     });
     return () => sub.remove();
   }, []);

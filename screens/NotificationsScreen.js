@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, StatusBar, ScrollView, Switch } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import React, { useCallback, useRef, useState } from 'react';
+import { View, Text, StyleSheet, StatusBar, ScrollView, Switch, AppState, Linking } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { APP_BG_GRADIENT } from '../components/ScreenBackground';
@@ -9,23 +9,67 @@ import GlassCard from '../components/GlassCard';
 import GlassButton from '../components/GlassButton';
 import ScreenLogo from '../components/ScreenLogo';
 import { font } from '../utils/fonts';
+import { getPhonePermission, loadSwitches } from '../utils/notificationSettings';
+import { changeSwitch } from '../utils/reminders';
 import { color, border } from '../components/homeDesign';
 
-// Settings > Notifications.
-// Design only for now: the switches move, but nothing is saved, scheduled or turned off yet.
+// Settings > Notifications. Saved for each account (utils/notificationSettings.js).
 const SWITCHES = [
-  { key: 'accept', icon: 'notifications', label: 'Accept notifications' },
+  { key: 'all', icon: 'notifications', label: 'All notifications' },
   { key: 'rest', icon: 'timer', label: 'Rest timer' },
   { key: 'today', icon: 'today', label: "Today's Plan reminder" },
   { key: 'food', icon: 'restaurant', label: 'Log your food' },
-  { key: 'week', icon: 'calendar', label: 'Plan your week' },
-  { key: 'weight', icon: 'scale', label: 'Weigh-in reminder' },
 ];
 
 export default function NotificationsScreen() {
   const navigation = useNavigation();
-  // The rest timer is the one notification the app already sends, so it starts on
-  const [on, setOn] = useState({ accept: true, rest: true });
+  const [switches, setSwitches] = useState(null); // null until loaded
+  const [permission, setPermission] = useState(null); // the phone's: 'granted', 'denied' or 'undetermined'
+  const [changing, setChanging] = useState(null); // the switch just tapped, until that's done
+  const taps = useRef(0);
+
+  const load = useCallback(async () => {
+    const tap = taps.current;
+    try {
+      const [saved, phone] = await Promise.all([loadSwitches(), getPhonePermission()]);
+      if (tap !== taps.current) return; // tapped again meanwhile — that tap loads it
+      setSwitches(saved);
+      setPermission(phone);
+    } catch (err) {
+      console.error('Notification switches load error:', err.message);
+    }
+  }, []);
+
+  // Also when coming back from the phone's settings
+  useFocusEffect(useCallback(() => {
+    load();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') load();
+    });
+    return () => sub.remove();
+  }, [load]));
+
+  const handleChange = async (key, value) => {
+    const tap = ++taps.current;
+    setChanging(key);
+    setSwitches((prev) => ({ ...prev, [key]: value }));
+    try {
+      await changeSwitch(key, value);
+    } catch (err) {
+      console.error('Notification switch save error:', err.message);
+    }
+    await load();
+    if (tap === taps.current) setChanging(null);
+  };
+
+  // Only show a switch as on if its notifications can arrive. The rest timer may still be waiting
+  // for the phone's permission: that's asked at the first rest (utils/restNotifications.js).
+  const blocked = permission === 'denied';
+  const isShownOn = (key) => {
+    if (blocked || !switches.all) return false;
+    if (key === 'all' || key === 'rest') return switches[key];
+    return switches[key] && (permission === 'granted' || changing === key); // on while the phone asks
+  };
 
   return (
     <View style={styles.container}>
@@ -42,7 +86,18 @@ export default function NotificationsScreen() {
           <Text style={styles.title}>Notifications</Text>
         </View>
 
-        {SWITCHES.map(({ key, icon, label }) => (
+        {blocked && (
+          <GlassCard style={styles.card}>
+            <View style={styles.blocked}>
+              <Text style={styles.blockedText}>Notifications are off for FitBounty in your phone's settings.</Text>
+              <GlassButton style={styles.settingsButton} onPress={() => Linking.openSettings()} accessibilityLabel="Open settings">
+                <Text style={styles.settingsButtonText}>Open settings</Text>
+              </GlassButton>
+            </View>
+          </GlassCard>
+        )}
+
+        {switches && SWITCHES.map(({ key, icon, label }) => (
           <GlassCard key={key} style={styles.card}>
             <View style={styles.row}>
               <View style={styles.iconCircle}>
@@ -51,8 +106,9 @@ export default function NotificationsScreen() {
               <Text style={styles.rowLabel}>{label}</Text>
               <Switch
                 style={styles.switch}
-                value={!!on[key]}
-                onValueChange={(value) => setOn((prev) => ({ ...prev, [key]: value }))}
+                value={isShownOn(key)}
+                onValueChange={(value) => handleChange(key, value)}
+                disabled={blocked || (key !== 'all' && !switches.all)}
                 trackColor={{ false: color.lineStrong, true: color.accent }}
                 ios_backgroundColor={color.lineStrong}
                 thumbColor="#FFFFFF"
@@ -85,6 +141,10 @@ const styles = StyleSheet.create({
     borderWidth: border.width,
     borderColor: color.line,
   },
+  blocked: { gap: 12, paddingVertical: 14, paddingHorizontal: 16 },
+  blockedText: { color: color.text, fontSize: 16, ...font('600') },
+  settingsButton: { height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
+  settingsButtonText: { color: color.text, fontSize: 16, ...font('700') },
   switch: { alignSelf: 'center' },
   rowLabel: { flex: 1, color: color.text, fontSize: 16, ...font('600') },
 });

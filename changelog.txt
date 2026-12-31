@@ -38,6 +38,43 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+31 Dec 2026 - Number 17: the Notifications switches work
+  Files and lines : utils/notificationSettings.js (new): saves the switches for
+                    each account, and checks the phone's permission.
+                    utils/reminders.js (new): the 9 am and 7 pm reminders.
+                    utils/restNotifications.js: checks the switch first.
+                    screens/NotificationsScreen.js: the four switches, and a
+                    message when the phone blocks notifications.
+                    App.js: 44, 199, 211 and 230-236. Says who is logged in.
+  Why             : The switches moved but did nothing. Now:
+                    - All notifications (starts on): turns the rest on or off
+                    - Rest timer (starts on): "Rest over"
+                    - Today's Plan reminder (starts off): every day at 9 am
+                    - Log your food (starts off): every day at 7 pm
+                    Logging out stops that person's reminders.
+                    "Plan your week" and "Weigh-in reminder" are gone. They
+                    become one Check-in day switch, once number 16 is in.
+  Bugs            : None known. To be aware of:
+                    - Android can deliver late, because exact timing needs a new
+                      build. Opening the app while one is late skips it that
+                      day. "Rest over" could already be late on Android.
+                    - The switches are saved on the phone, not in the account.
+                    - If a login ends while the app is closed, reminders go on
+                      until the app is next opened.
+  Suggestion      : To decide: at a new user's first rest, FitBounty first asks
+                    "Know when your rest is over?" (Not now / Turn on), and only
+                    then does the phone ask. Keep it, or let the phone ask
+                    straight away as before?
+  Tested          : 74 checks in a script passed, with stand-ins for the phone.
+                    The iPhone and Android apps bundle. Reviewed by the
+                    code-reviewer agent. It found that new Android phones could
+                    never turn notifications on, which is fixed. No real
+                    notification has been sent yet.
+                    To test: turn a reminder on, allow it, and wait for 9 am or
+                    7 pm with the phone locked. Then log out: nothing arrives.
+  Commit          : Committed on branch feature/notification-switches. Not
+                    pushed.
+
 30 Dec 2026 - Number 18, second part: "BETA" label removed from Login
   Files and lines : screens/LoginScreen.js: removed the label (was lines
                     113-115) and its two styles. The empty space that keeps
