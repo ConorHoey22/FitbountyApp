@@ -156,6 +156,12 @@ STILL OPEN
        XP, and whether it's read from Apple Health too.
        Not planned yet.
 
+[ ] 27. Offline approach
+       The app saves on the phone first and shows that straight away. It
+       uploads to the database once online.
+       XP is given offline too, and added to the database later.
+       Full plan in openitemsplan.txt.
+
 
 FIXED OR CLOSED
 ------------------------------------------------------------------------------
