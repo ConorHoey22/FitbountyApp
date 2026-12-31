@@ -14,9 +14,10 @@ APPROVALS
   31 Dec 2026: F3 (lost weights and week plan) to be looked at again later.
   Still open: number 16 decisions D1 to D8. Number 22 and 23 are planned, not approved.
 
-It covers 20 of the 21 items in stillopen.txt, with the same numbers. Delete
+It covers 20 of the 22 items in stillopen.txt, with the same numbers. Delete
 account (22) and Privacy policy (23) are new. Number 24, safety, is my
-suggestion. Number 25, a subscription plan, is on the list but not planned yet.
+suggestion. Numbers 25 (subscription plan) and 26 (water intake) are on the
+list but not planned yet.
 "File names (line 12)" are there for whoever builds it. You can skip them.
 
 

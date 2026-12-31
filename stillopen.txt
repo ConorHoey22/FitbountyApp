@@ -150,6 +150,12 @@ STILL OPEN
        Workout history is already saved to the database for everyone.
        Not planned yet.
 
+[ ] 26. Record water intake
+       Let users log how much water they drink.
+       To decide: units (ml, litres or cups), whether there's a daily goal and
+       XP, and whether it's read from Apple Health too.
+       Not planned yet.
+
 
 FIXED OR CLOSED
 ------------------------------------------------------------------------------
