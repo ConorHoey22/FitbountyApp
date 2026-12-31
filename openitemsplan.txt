@@ -1672,7 +1672,7 @@ FOUND ISSUE F8. Gym weights are marked with the body weight unit
   Change:
    a. Gym weights are kg or lbs only.
    b. After picking a workout, the user can choose kg or lbs, for when they
-      travel. (Owner's idea.) Suggested: show the last one used, already picked,
+      travel. (Owner's idea.) DECIDED: show the last one used, already picked,
       with a kg | lbs switch at the top of Workout Mode, so there's no extra
       step each time.
    c. Save each lift and PR exactly as typed, with its unit.
