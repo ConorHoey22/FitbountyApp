@@ -15,7 +15,8 @@ APPROVALS
   31 Dec 2026: the owner approved F6 (missing steps). Not built yet.
   31 Dec 2026: F5 (XP given twice) left for later.
   31 Dec 2026: the owner chose an offline approach, XP included (number 27).
-     Planned. Not approved to build.
+     Planned and APPROVED. Not built yet. Go through its risks with the owner
+     when building starts, before any code.
   Still open: number 16 decisions D1 to D8. Number 22 and 23 are planned, not approved.
 
 It covers 21 of the 23 items in stillopen.txt, with the same numbers. Delete
@@ -1478,7 +1479,9 @@ before 4)
 27. OFFLINE APPROACH (THE PHONE SAVES FIRST)                       Size: large
 ------------------------------------------------------------------------------
 Your decision, 31 Dec 2026: the app should work offline. XP is given offline too,
-and added to the database once online. Planned here. Not approved to build.
+and added to the database once online.
+APPROVED 31 Dec 2026, to be built later. When building starts, REVIEW THE RISKS
+(section 5) with the owner first.
 
 1. TODAY
    - Steps, cardio and workout totals: database only
