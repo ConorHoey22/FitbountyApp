@@ -1507,12 +1507,15 @@ APPROVED 31 Dec 2026, to be built later. When building starts, REVIEW THE RISKS
    Build in this order, one approval each:
      Part A  Activity totals
      Part B  XP and level
-     Part C  Week plan, macros and goals
+     Part C  Week plan, macros and goals (including Update Plan)
+   Edit Week is in part A. It's saved as the difference, such as "-5 minutes",
+   so it adds up correctly with other waiting changes.
    Database: one new table of changes already added, and one function that adds
    a change and marks it in one go. Each user can only touch their own.
    Files: new utils/syncQueue.js, utils/activityHistory.js, lib/rewards.js,
    utils/useHomeData.js, AddTodayPlanModal.js, EditWeeklyStatsModal.js,
-   utils/appleHealth.js, utils/ringRewards.js, new SQL file
+   utils/appleHealth.js, utils/ringRewards.js,
+   UpdatePlanIndividualSelectionModal.js, PlanYourWeekScreen.js, new SQL file
    Still needs internet: sign up, first log in, forgot password, delete account,
    and spending XP on rewards (so it can't be spent twice on two phones).
 3. USER
