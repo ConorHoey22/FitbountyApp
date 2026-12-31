@@ -24,7 +24,9 @@ APPROVALS
   31 Dec 2026: the owner approved F11 (login message). Not built yet.
   31 Dec 2026: the owner approved F12 (Weight Tracker unit). Not built yet.
   31 Dec 2026: the owner approved F13 (keep and show half pounds). Not built.
-  Still open: number 16 decisions D1 to D8. Number 22 and 23 are planned, not approved.
+  31 Dec 2026: the owner APPROVED number 16, with the suggested answers for
+     D1 to D8. Not built yet. This also lifts the hold on 9 and 18 to 21.
+  Still not approved: numbers 22, 23 and 24.
 
 It covers 21 of the 25 items in stillopen.txt, with the same numbers. Delete
 account (22) and Privacy policy (23) are new. Number 24, safety, is my
@@ -78,7 +80,7 @@ WHAT I COULD NOT CHECK
 DECISIONS FOR YOU (MOST IMPORTANT FIRST)
 ==============================================================================
 Reply with the number and "yes", or the letter you want instead.
-D1 to D8 are needed before number 16 can be built.
+ANSWERED 31 Dec: D1 to D8 approved as suggested.
 
  D1. Should the weekly goals follow the check-in day?
      A) Yes, one week for everything   B) No, goals stay Monday to Sunday

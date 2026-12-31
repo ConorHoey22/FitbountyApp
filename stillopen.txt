@@ -9,6 +9,7 @@ PRIORITY 1
 ------------------------------------------------------------------------------
 
 [ ] 16. Onboarding: start day and check-in day
+       Plan approved 31 Dec 2026 (openitemsplan.txt). Not built yet.
        - Add a step where the user picks the day their 7-day program starts,
          such as Wednesday. That is also their check-in day.
        - A week is 7 days: Wednesday to Tuesday. The next Wednesday is the
