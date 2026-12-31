@@ -10,6 +10,7 @@ APPROVALS
   31 Dec 2026: the owner approved F1 (limit workouts goal to 1 to 7). Not built yet.
      Planned change: only accept 1 to 7 in Update Plan, and treat any saved
      number above 7 as 7 in the Planner, so stuck users are freed too.
+  31 Dec 2026: F2 (shared phone) has a full plan. To be built later.
   Still open: number 16 decisions D1 to D8. Number 22 and 23 are planned, not approved.
 
 It covers all 20 items in stillopen.txt, with the same numbers. Delete account
@@ -1478,13 +1479,60 @@ FOUND ISSUE F1. A user can get stuck in the Planner, locked out of Home
   for now, so this can be built and checked directly.
 
 FOUND ISSUE F2. A second person on the same phone sees the first one's data
-  Today's food, the week plan, the exercise notes and a workout in progress are
-  saved on the phone without saying whose they are, and logging out doesn't
-  clear them. (dailyMacros.js 6-8, PlanYourWeekScreen.js 221,
-  WorkoutModeScreen.js 41, activeWorkout.js 8)
-  The first person's food could also earn the second one the nutrition XP.
-  Suggestion: save them per account, as weights and tasks already are. Keep what
-  the current user has. Small to medium, "eas update".
+  FIX PLANNED 31 Dec 2026. To be built later. Not built, not approved to build.
+
+  1. TODAY
+     These are saved on the phone without saying whose they are, and logging out
+     leaves them there:
+       Today's food (3 saved items)  utils/dailyMacros.js 6-8
+                                     also written in AddMacrosModal.js 118-121
+       Week plan                     PlanYourWeekScreen.js 100 and 220,
+                                     useHomeData.js 113, ringRewards.js 101
+       Exercise notes                WorkoutModeScreen.js 41, 248 and 270
+       Workout in progress           utils/activeWorkout.js 8
+       Half-done re-plan             utils/replanMode.js 7
+       Apple Health "connected"      utils/appleHealth.js 17
+     The first person's food could also earn the second one the nutrition XP.
+     Already safe, because they carry the user's ID: weights, Mind Dump tasks,
+     rewards given, saved offline copies and workouts waiting to upload.
+  2. CHANGE
+     a. One small helper that adds the logged-in user's ID to a saved name, so
+        "weeklyPlan" becomes "weeklyPlan:(user id)". It works offline.
+        New file: utils/userStorage.js
+     b. Use it for everything in the list above, including both places that save
+        food.
+     c. Move what's already saved, once, when the updated app first starts:
+          someone is logged in   move it to their account, delete the old copy
+          nobody is logged in    delete the old copy, as we can't tell whose it
+                                 is
+     d. Don't delete a user's own saved items at log out. They get them back when
+        they log in again. Number 22 deletes them with the account.
+     e. Cancel a waiting "Rest over" reminder at log out.
+     f. Apple Health: each account connects for itself. After logging in, start
+        the background updates again if that account had connected.
+     Files: the ones above, App.js, SettingsScreen.js, HealthDebugModal.js
+  3. USER
+     Nothing looks different. A second person starts with an empty day.
+  4. CONFLICTS
+     - Do this before 22, which needs to know whose data is whose.
+     - F3 is separate. The week plan and weights still stay on this phone only.
+     - 16 changes the same Planner and Home files. Build one, then the other.
+  5. RISKS
+     - A mistake in the one-time move could lose today's food or the week plan.
+       Stay logged in when you update.
+     - Apple Health holds the phone owner's data. A second person who taps
+       Connect on that phone would still read it. The Connect message should say
+       "This reads the health data on this phone."
+  6. QUESTIONS
+     - Keep a user's items after log out, or clear them? Suggestion: keep.
+     - Ask Apple Health users to connect again? Suggestion: no. Move the setting
+       to whoever is logged in, as in 2c.
+  7. TEST
+     Two test accounts on one phone. Add food, a plan, a note, a half-done
+     workout and Apple Health to the first. Log out and into the second: all
+     empty. Back to the first: all there. Also update while logged in, and check
+     nothing is lost. Try it offline. Add a new test to testcases.txt.
+  8. "eas update" is enough. No database change.
 
 FOUND ISSUE F3. Some things are lost with a new phone or a reinstall
   Weights (weightLog.js 8-19) and the week plan (PlanYourWeekScreen.js 219-223)
