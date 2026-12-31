@@ -179,9 +179,6 @@ export default function RegisterScreen({ navigation }) {
           </View>
 
           <View style={styles.titleWrapper}>
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>NEW ACCOUNT</Text>
-            </View>
             {/* <Text style={styles.title}>Create{'\n'}Account</Text> */}
             <Text style={styles.title}>
               Start your fitness journey today
@@ -377,22 +374,6 @@ const styles = StyleSheet.create({
   },
   titleWrapper: {
     marginBottom: 24,
-  },
-  badge: {
-    alignSelf: 'flex-start',
-    backgroundColor: WHITE + '26',
-    borderWidth: 1,
-    borderColor: WHITE + '66',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-    marginBottom: 16,
-  },
-  badgeText: {
-    color: WHITE,
-    fontSize: 10,
-    ...font('700'),
-    letterSpacing: 2,
   },
   title: {
     fontSize: 20,

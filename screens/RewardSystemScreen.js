@@ -353,7 +353,6 @@ export default function RewardSystemScreen() {
 
       <RewardForm
         visible={showCreateModal}
-        badge="NEW REWARD"
         title="Create Reward"
         saveLabel="Save Reward"
         name={newRewardName}
@@ -366,7 +365,6 @@ export default function RewardSystemScreen() {
       />
       <RewardForm
         visible={showEditModal}
-        badge="EDIT REWARD"
         title="Edit Reward"
         saveLabel="Update Reward"
         name={editRewardName}
@@ -426,21 +424,16 @@ function RewardCard({ reward, currentXP, onEdit, onDelete, onRedeem }) {
   );
 }
 
-function Popup({ visible, badge, title, onClose, children }) {
+function Popup({ visible, title, onClose, children }) {
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
       <View style={ms.overlay}>
         <View style={ms.card}>
-          <View style={[ms.header, styles.popupHeader]}>
+          <View style={[ms.header, ms.headerTitleOnly, styles.popupHeader]}>
             <View style={ms.headerLeft}>
-              {badge && (
-                <View style={ms.badge}>
-                  <Text style={ms.badgeText}>{badge}</Text>
-                </View>
-              )}
               <Text style={ms.title}>{title}</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={ms.closeBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close">
+            <TouchableOpacity onPress={onClose} style={[ms.closeBtn, ms.closeBtnTitleOnly]} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close">
               <Ionicons name="close" size={20} color={M.INK} />
             </TouchableOpacity>
           </View>
@@ -452,9 +445,9 @@ function Popup({ visible, badge, title, onClose, children }) {
 }
 
 // Create and Edit share this form
-function RewardForm({ visible, badge, title, saveLabel, name, onChangeName, xp, onChangeXP, saving, onSave, onClose }) {
+function RewardForm({ visible, title, saveLabel, name, onChangeName, xp, onChangeXP, saving, onSave, onClose }) {
   return (
-    <Popup visible={visible} badge={badge} title={title} onClose={onClose}>
+    <Popup visible={visible} title={title} onClose={onClose}>
       <View>
         <Text style={ms.fieldLabel}>REWARD NAME</Text>
         <TextInput
@@ -511,7 +504,7 @@ const styles = StyleSheet.create({
   percent: { fontWeight: '700' },
   ringIcon: { position: 'absolute', width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
 
-  popupHeader: { marginBottom: space(4) },
+  popupHeader: { marginBottom: 13 },
   popupBody: { gap: space(4) },
   infoBody: { ...type.body, color: M.INK, lineHeight: 22 },
 });

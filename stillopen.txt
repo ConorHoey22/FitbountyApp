@@ -35,6 +35,8 @@ ON HOLD UNTIL NUMBER 16 IS CONFIRMED (goals and weight tracking)
        Older accounts may have their own typed goal instead of an option.
 
 [ ] 18. Remove the red labels at the top of screens
+       Last part built 31 Dec 2026 on branch feature/remove-repeated-labels. Not
+       merged or seen on a phone yet.
        - Weight Tracker: done 30 Dec 2026.
        - Login ("BETA"): done 30 Dec 2026.
        To decide: whether to remove the similar labels too, such as
