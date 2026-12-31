@@ -142,6 +142,14 @@ STILL OPEN
        Needed before release. Have it checked by a professional.
        Full plan in openitemsplan.txt.
 
+[ ] 25. Subscription plan
+       Idea: a paid plan, for example saving data to the database so it works
+       on more than one device.
+       To decide: what is paid and what stays free, the price, and whether it
+       covers weights and the week plan (see F3 in openitemsplan.txt).
+       Workout history is already saved to the database for everyone.
+       Not planned yet.
+
 
 FIXED OR CLOSED
 ------------------------------------------------------------------------------
