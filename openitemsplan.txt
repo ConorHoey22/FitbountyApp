@@ -12,6 +12,8 @@ APPROVALS
      number above 7 as 7 in the Planner, so stuck users are freed too.
   31 Dec 2026: F2 (shared phone) has a full plan. To be built later.
   31 Dec 2026: F3 (lost weights and week plan) to be looked at again later.
+  31 Dec 2026: the owner approved F6 (missing steps). Not built yet.
+  31 Dec 2026: F5 (XP given twice) left for later.
   Still open: number 16 decisions D1 to D8. Number 22 and 23 are planned, not approved.
 
 It covers 20 of the 22 items in stillopen.txt, with the same numbers. Delete
@@ -1553,10 +1555,36 @@ FOUND ISSUE F5. XP can be earned again after a reinstall or on a second phone
   account before adding friends or leaderboards.
 
 FOUND ISSUE F6. Steps can be missing for days the app wasn't opened
-  Only today's steps are copied from Apple Health (appleHealth.js 224-234).
-  Background updates help, but Apple decides when they run.
-  Suggestion: when the app opens, also fill in the earlier days of this week.
-  Worth doing soon after 16, because the check-in shows the week's total.
+  APPROVED 31 Dec 2026 by the owner. Not built yet.
+
+  1. TODAY
+     Only today's steps are copied from Apple Health (appleHealth.js 224-234).
+     Background updates help, but Apple decides when they run.
+  2. CHANGE
+     a. When the app opens, also read the steps for each earlier day of this
+        week and last week from Apple Health.
+     b. Save a day only if Apple Health has more steps than the app has.
+     c. Never fill days from before the account was made.
+     d. Use the same "week" as number 16 (Monday until 16 is built).
+     e. No daily XP for a filled-in day. The steps do count for the weekly goal.
+     Files: utils/appleHealth.js, utils/healthSync.js, utils/useHomeData.js
+  3. USER
+     Nothing to do. The weekly total is just right.
+  4. CONFLICTS
+     - Build after 16, or be ready to change the week dates.
+     - F2 first, or a second account on the phone gets the owner's steps for
+       the earlier days too.
+  5. RISKS
+     - If someone lowered a day with Edit Week, Apple Health's higher number
+       comes back. Today's steps already behave like this.
+     - It may make the app slower to open. Run it after Home is showing.
+  6. QUESTIONS
+     None open. Suggested XP rule in 2e is part of the approval.
+  7. TEST
+     On an iPhone: don't open the app for two days, walk, then open it. Both
+     days are filled and the total matches Apple Health. Open it again: nothing
+     doubles. No daily XP for the old days. Android: nothing changes.
+  8. "eas update" is enough. No database change.
 
 FOUND ISSUE F7. Record Activity can overwrite today's totals
   If today's numbers don't load, or Save is tapped before they do, it thinks
