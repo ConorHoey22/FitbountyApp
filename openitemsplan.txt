@@ -22,6 +22,7 @@ APPROVALS
   31 Dec 2026: F9 (silent failed saves) will be covered by number 27.
   31 Dec 2026: the owner approved F10 (setup not really saving). Not built yet.
   31 Dec 2026: the owner approved F11 (login message). Not built yet.
+  31 Dec 2026: the owner approved F12 (Weight Tracker unit). Not built yet.
   Still open: number 16 decisions D1 to D8. Number 22 and 23 are planned, not approved.
 
 It covers 21 of the 23 items in stillopen.txt, with the same numbers. Delete
@@ -1708,8 +1709,17 @@ FOUND ISSUE F11. Login blames the password when the internet is down
   Suggestion: a separate message for no internet. Do it with number 2.
 
 FOUND ISSUE F12. Weight Tracker always opens in kg
+  APPROVED 31 Dec 2026 by the owner, to be built later. Not built yet.
   It ignores the unit picked in setup (WeightTrackerScreen.js 39 and 43).
-  Suggestion: start with the user's own unit. Do it with 20.
+  Change:
+   a. Open in the body weight unit the user chose. The box for logging a weight
+      starts in it too.
+   b. Keep the kg / stone / lbs switch. Switching changes the graph and the
+      list straight away.
+   c. Next time, it opens in the chosen unit again.
+  Do it with 20 and 21, which change the same screen.
+  To decide later: the chosen unit can't be changed after setup. Suggestion: add
+  "Body weight unit" to Settings.
 
 FOUND ISSUE F13. Half pounds are dropped in setup
   In stone, "11st 6.5" is saved as 11st 6 (CreateUserPlan.js 123-125).
