@@ -145,7 +145,7 @@ export default function LoginScreen() {
                 <Ionicons
                   name="mail-outline"
                   size={18}
-                  color={emailFocused ? ACCENT : WHITE}
+                  color={WHITE}
                   style={styles.inputIcon}
                 />
                 <DoneInput
@@ -174,7 +174,7 @@ export default function LoginScreen() {
                 <Ionicons
                   name="lock-closed-outline"
                   size={18}
-                  color={passwordFocused ? ACCENT : WHITE}
+                  color={WHITE}
                   style={styles.inputIcon}
                 />
                 <DoneInput

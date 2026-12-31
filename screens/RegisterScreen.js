@@ -201,7 +201,7 @@ export default function RegisterScreen({ navigation }) {
                 <Ionicons
                   name="mail-outline"
                   size={18}
-                  color={focusedField === 'email' ? ACCENT : MUTED}
+                  color={WHITE}
                   style={styles.inputIcon}
                 />
                 <DoneInput
@@ -230,7 +230,7 @@ export default function RegisterScreen({ navigation }) {
                 <Ionicons
                   name="lock-closed-outline"
                   size={18}
-                  color={focusedField === 'password' ? ACCENT : MUTED}
+                  color={WHITE}
                   style={styles.inputIcon}
                 />
                 <DoneInput
@@ -273,7 +273,7 @@ export default function RegisterScreen({ navigation }) {
                 <Ionicons
                   name="lock-closed-outline"
                   size={18}
-                  color={focusedField === 'confirm' ? ACCENT : MUTED}
+                  color={WHITE}
                   style={styles.inputIcon}
                 />
                 <DoneInput
