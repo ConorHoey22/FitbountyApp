@@ -21,6 +21,7 @@ APPROVALS
      for each workout). Not built yet.
   31 Dec 2026: F9 (silent failed saves) will be covered by number 27.
   31 Dec 2026: the owner approved F10 (setup not really saving). Not built yet.
+  31 Dec 2026: the owner approved F11 (login message). Not built yet.
   Still open: number 16 decisions D1 to D8. Number 22 and 23 are planned, not approved.
 
 It covers 21 of the 23 items in stillopen.txt, with the same numbers. Delete
@@ -1702,6 +1703,7 @@ FOUND ISSUE F10. Setup might say it saved when it didn't
   Suggestion: check that a row was really saved. Do it with 16, part B.
 
 FOUND ISSUE F11. Login blames the password when the internet is down
+  APPROVED 31 Dec 2026 by the owner, to be built later (with number 2).
   Every problem shows "Invalid email or password" (LoginScreen.js 94-95).
   Suggestion: a separate message for no internet. Do it with number 2.
 
