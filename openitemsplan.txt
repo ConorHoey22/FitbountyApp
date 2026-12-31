@@ -19,6 +19,7 @@ APPROVALS
      when building starts, before any code.
   31 Dec 2026: the owner approved F8 (gym weight units, with a kg or lbs choice
      for each workout). Not built yet.
+  31 Dec 2026: F9 (silent failed saves) will be covered by number 27.
   Still open: number 16 decisions D1 to D8. Number 22 and 23 are planned, not approved.
 
 It covers 21 of the 23 items in stillopen.txt, with the same numbers. Delete
@@ -1686,6 +1687,7 @@ FOUND ISSUE F8. Gym weights are marked with the body weight unit
   Needs a small database change (a unit column), then "eas update".
 
 FOUND ISSUE F9. Some saves fail without telling the user
+  DECIDED 31 Dec 2026: no separate fix. Number 27 (offline first) covers it.
   Save Plan (PlanYourWeekScreen.js 259-264) and Edit Week
   (EditWeeklyStatsModal.js 50-53) just do nothing if the internet drops.
   Suggestion: "Couldn't save. Please try again." Part of number 12.
