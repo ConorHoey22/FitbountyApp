@@ -70,6 +70,8 @@ STILL OPEN
        Suggestion: once a day for each activity.
 
 [ ] 5. Add Food text
+       Built 31 Dec 2026 on branch fix/add-food-text. Not merged or seen on a
+       phone yet.
        Still says "Nutrition tracker integrations coming soon".
        Out of date on iPhone. Still true on Android until number 7 is done.
 
