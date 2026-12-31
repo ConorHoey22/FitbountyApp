@@ -23,6 +23,7 @@ APPROVALS
   31 Dec 2026: the owner approved F10 (setup not really saving). Not built yet.
   31 Dec 2026: the owner approved F11 (login message). Not built yet.
   31 Dec 2026: the owner approved F12 (Weight Tracker unit). Not built yet.
+  31 Dec 2026: the owner approved F13 (keep and show half pounds). Not built.
   Still open: number 16 decisions D1 to D8. Number 22 and 23 are planned, not approved.
 
 It covers 21 of the 24 items in stillopen.txt, with the same numbers. Delete
@@ -786,8 +787,11 @@ On hold. Doesn't really need 16. It's the safest one to do early.
    76 kg shows "11st 14lbs". (screens/WeightTrackerScreen.js, lines 77-82)
    The trend already does it the right way (lines 91-97).
 2. CHANGE
-   a. Turn the weight into pounds and round it first. Then split into stones.
-      76 kg is 168 lbs, so it shows "12st 0lbs".
+   a. Turn the weight into pounds and round to the nearest HALF pound first.
+      Then split into stones. 76 kg is 167.5 lbs, so it shows "11st 13.5lbs".
+      DECIDED 31 Dec 2026 by the owner: show half pounds.
+      Whole numbers show without ".0", such as "11st 6lbs". The kg down / up
+      text in stone uses the same rule.
    b. Put this in one shared place, used by the graph too.
    File: screens/WeightTrackerScreen.js. New small file: utils/weightUnits.js
 3. USER
@@ -797,9 +801,10 @@ On hold. Doesn't really need 16. It's the safest one to do early.
 5. RISKS
    Very low.
 6. QUESTIONS
-   Show half pounds, such as "11st 6.5lbs"? Suggestion: no, keep whole pounds.
+   None. Half pounds: yes.
 7. TEST
-   76 kg = 12st 0lbs. 72.6 kg = 11st 6lbs. Also try weights just under and just
+   76 kg = 11st 13.5lbs. 72.6 kg = 11st 6lbs. Enter 11st 6.5 and see it shown
+   the same. Also try weights just under and just
    over a full stone. Check Today's Weight, Lowest and Recent Entries.
 8. "eas update" is enough.
 
@@ -1721,6 +1726,8 @@ FOUND ISSUE F12. Weight Tracker always opens in kg
   Changing the chosen unit after setup is number 28 on stillopen.txt.
 
 FOUND ISSUE F13. Half pounds are dropped in setup
+  APPROVED 31 Dec 2026 by the owner, to be built later. Save and SHOW halves
+  (see number 21).
   In stone, "11st 6.5" is saved as 11st 6 (CreateUserPlan.js 123-125).
   Suggestion: fix it with 16, part B.
 
