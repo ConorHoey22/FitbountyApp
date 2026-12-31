@@ -113,7 +113,8 @@ export default function PlanYourWeekScreen({ navigation }) {
           const steps = data?.stepGoal || paused?.steps || 0;
 
           setProgram(planned ? { ...getProgram(data), steps: data?.stepGoal > 0 } : NOTHING);
-          setMaxGymDays(data?.workoutSessionsGoal || paused?.workouts || 0);
+          // Never more than the 7 days there are to tick, or the plan could never be saved
+          setMaxGymDays(Math.min(data?.workoutSessionsGoal || paused?.workouts || 0, daysOfWeek.length));
           setCardioGoal(data?.cardioGoal || paused?.cardio || 0);
           setStepGoal(steps);
           setMode(nextMode);

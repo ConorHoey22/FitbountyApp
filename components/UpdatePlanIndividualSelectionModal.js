@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import {
+  Alert,
   Modal,
   StyleSheet,
   View,
@@ -155,8 +156,11 @@ const UpdatePlanIndividualSelectionModal = ({ visible, onClose, onSave }) => {
   };
 
   const handleUpdateWorkouts = async () => {
-    const updatedWorkoutsValue = parseInt(workoutsInputValue, 10) || 0;
-    if (!updatedWorkoutsValue) return;
+    // Plan Your Week needs one day ticked per workout, and a week only has 7
+    const updatedWorkoutsValue = Number(workoutsInputValue);
+    if (!Number.isInteger(updatedWorkoutsValue) || updatedWorkoutsValue < 1 || updatedWorkoutsValue > 7) {
+      return Alert.alert('Workouts', 'Please enter a whole number from 1 to 7, as there are 7 days in a week.');
+    }
 
     try {
       setSaving(true);
