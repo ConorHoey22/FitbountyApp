@@ -5,6 +5,13 @@ Updated: 31 Dec 2026     Based on: branch DEV, commit 1fec76a5
 This is a plan only. No code, database or setting was changed.
 Nothing here gets built until you approve it.
 
+APPROVALS
+  31 Dec 2026: the owner approved this plan as a whole.
+  31 Dec 2026: the owner approved F1 (limit workouts goal to 1 to 7). Not built yet.
+     Planned change: only accept 1 to 7 in Update Plan, and treat any saved
+     number above 7 as 7 in the Planner, so stuck users are freed too.
+  Still open: number 16 decisions D1 to D8. Number 22 and 23 are planned, not approved.
+
 It covers all 20 items in stillopen.txt, with the same numbers. Delete account
 (22) and Privacy policy (23) are new. Number 24, safety, is my suggestion.
 "File names (line 12)" are there for whoever builds it. You can skip them.
@@ -1467,6 +1474,8 @@ FOUND ISSUE F1. A user can get stuck in the Planner, locked out of Home
   Way out today: Update Plan is on Home, so they can't reach it. The number has
   to be changed in the database.
   Suggestion: allow only 1 to 7. Small, "eas update". Do it first.
+  APPROVED 31 Dec 2026 by the owner. Not built yet. The owner is the only user
+  for now, so this can be built and checked directly.
 
 FOUND ISSUE F2. A second person on the same phone sees the first one's data
   Today's food, the week plan, the exercise notes and a workout in progress are
