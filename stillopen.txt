@@ -168,6 +168,11 @@ STILL OPEN
        openitemsplan.txt). Saved weights don't change, only how they're shown.
        Gym weights have their own kg / lbs switch (F8).
 
+[ ] 29. REMINDER: a skill for reviewing code changes before main
+       Set up a skill that reviews code changes, so you can check them yourself
+       before anything goes into main.
+       Do this before the first build goes into main.
+
 
 FIXED OR CLOSED
 ------------------------------------------------------------------------------

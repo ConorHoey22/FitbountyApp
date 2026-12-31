@@ -26,7 +26,7 @@ APPROVALS
   31 Dec 2026: the owner approved F13 (keep and show half pounds). Not built.
   Still open: number 16 decisions D1 to D8. Number 22 and 23 are planned, not approved.
 
-It covers 21 of the 24 items in stillopen.txt, with the same numbers. Delete
+It covers 21 of the 25 items in stillopen.txt, with the same numbers. Delete
 account (22) and Privacy policy (23) are new. Number 24, safety, is my
 suggestion. Numbers 25 (subscription plan) and 26 (water intake) are on the
 list but not planned yet.
