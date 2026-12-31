@@ -46,10 +46,14 @@ ON HOLD UNTIL NUMBER 16 IS CONFIRMED (goals and weight tracking)
        weights can be compared.
 
 [ ] 20. Weight graph: pounds text overlaps the border
+       Built 31 Dec 2026 on branch feature/weight-tracker-units. Not merged or
+       tried on a phone yet.
        "165.3 lbs" is too long for the space beside the graph.
        Suggestion: show only the number.
 
 [ ] 21. Stone can show "14lbs"
+       Built 31 Dec 2026 on branch feature/weight-tracker-units. Not merged or
+       tried on a phone yet.
        76 kg shows "11st 14lbs", not "12st 0lbs". The pounds are rounded after
        the stones are taken out.
 

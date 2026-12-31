@@ -38,6 +38,40 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+31 Dec 2026 - Numbers 20 and 21, F12 and F13: Weight Tracker units
+  Files and lines : utils/weightUnits.js (new): all kg, stone and pounds sums.
+                    utils/weightLog.js: 7-8 and 31-41, finds the chosen unit.
+                    screens/WeightTrackerScreen.js: 21 at 27, 81-93, 112-113.
+                    20 at 99, 242-251 and the two graph styles. F12 at 40-47,
+                    57, 75-78, 124-129, 230, 286-287 and 356.
+                    screens/CreateUserPlan.js: F13 at 124, 266 and 269.
+  Why             : 21: stone could show "14lbs". It now rounds to half pounds
+                    first, so 76 kg shows "11st 13.5lbs".
+                    20: the text beside the graph was too long. Only the number
+                    shows now, with a title such as "Weight (lbs)".
+                    F12: it always opened in kg, not the user's own unit.
+                    F13: setup dropped half pounds.
+  Bugs            : None found in this change. To be aware of:
+                    - When weights are very close together, the same label can
+                      show twice beside the graph.
+                    - The change can differ from the list by half a pound.
+                    - Half pounds lost in setup before now can't come back.
+                    Already there: switching kg / lbs inside the log box keeps
+                    the typed number without converting it.
+  Suggestion      : Check in Supabase that startingWeight and currentWeight in
+                    userProfiles allow decimals.
+                    To decide: the log box opens in the unit from setup, even if
+                    the screen was switched to another. Should it follow the
+                    screen instead?
+  Tested          : 266,003 conversions checked with a script, no failures. The
+                    iPhone app bundles. Reviewed by the code-reviewer agent. The
+                    last small fix (line 287, wait for the unit) was only
+                    checked to compile. Not tried on a phone or simulator.
+                    To test: log 11st 6.5 and see it shown the same. Try kg, st
+                    and lbs, on your smallest iPhone.
+  Commit          : Committed on branch feature/weight-tracker-units. Not
+                    pushed.
+
 30 Dec 2026 - Number 18, second part: "BETA" label removed from Login
   Files and lines : screens/LoginScreen.js: removed the label (was lines
                     113-115) and its two styles. The empty space that keeps
