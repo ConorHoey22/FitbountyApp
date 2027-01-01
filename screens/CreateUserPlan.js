@@ -148,7 +148,7 @@ export default function CreateUserPlan() {
         weightInKg = parseFloat(answers.weightKg) || null;
       } else if (answers.unit === 'Stone') {
         const stone = parseInt(answers.weightStone, 10) || 0;
-        const lbs   = parseInt(answers.weightLbs,   10) || 0;
+        const lbs   = parseFloat(answers.weightLbs) || 0; // half pounds count
         weightInKg  = stone * 6.35029 + lbs * 0.453592 || null;
       } else if (answers.unit === 'Pounds') {
         weightInKg = (parseFloat(answers.weightPounds) || 0) * 0.453592 || null;
@@ -288,9 +288,10 @@ export default function CreateUserPlan() {
               label="lb"
               iconColor={ACCENT}
               icon="scale-outline"
+              decimal
               value={answers.weightLbs}
               onChange={(val) =>
-                handleChange('weightLbs', val.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'))
+                handleChange('weightLbs', val.replace(',', '.').replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'))
               }
               plain
             />
