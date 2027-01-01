@@ -761,10 +761,16 @@ Skip these for now. The button has been removed from Home.
 24. SETTINGS
 ==============================================================================
 
-[ ] 141. Notifications (NOT FINISHED)
-         Do:     Tap Notifications, move the switches, then tap back.
-         Expect: The Notifications screen opens with 6 switches that move.
-                 They don't save or do anything yet. Back opens Settings.
+[ ] 141. Notifications
+         Do:     Tap Notifications. Turn All notifications off, then on, and
+                 allow notifications if asked. Turn one other switch off, tap
+                 back, then open Notifications again. Then leave only one
+                 switch on, and tap All.
+         Expect: 4 switches: All notifications, Rest timer, Today's Plan
+                 reminder and Log your food. All turns the other three on or
+                 off, and is only on when all three are on. Your choices are
+                 still there when you come back. With only one switch on, All
+                 is off, and tapping it turns all three on.
 
 [ ] 142. Health debug
          Do:     Tap Health debug (temp).

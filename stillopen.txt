@@ -131,9 +131,12 @@ STILL OPEN
        To decide: which screens look wrong.
 
 [ ] 17. Make the Notifications switches work
-       Built on branch feature/notification-switches. Being fixed and tested.
-       Not merged yet. In DEV, the switches still don't do or save anything.
-       Until then, "Rest over" is still sent even with its switch off.
+       Built on branch feature/notification-switches, except the Check-in day
+       switch, which needs 16. You tested it on the simulator: QA pass
+       (1 Jan 2027). Done once that branch is in DEV.
+       The switches are saved for each account on the phone. All notifications
+       turns every other one on or off.
+       Still to test: the daily reminders (number 44) and Android (number 8).
 
 [ ] 22. Delete my account
        Settings > Delete my account. Erases all of that user's data from the
@@ -251,6 +254,8 @@ STILL OPEN
 [ ] 38. Login can show by mistake
        On a poor connection, opening the app can show Login even though the
        user is still logged in.
+       While Login shows, their reminders are stopped too. They come back once
+       the app sees they're logged in.
        Fix: if the first check fails because of the connection and a login is
        still saved on the phone, treat the user as logged in. A late "not
        logged in" answer must not replace a newer "logged in" one. An error
@@ -289,13 +294,36 @@ STILL OPEN
 
 [ ] 42. BUG: "All notifications" doesn't turn everything on
        Found by you on 1 Jan 2027, testing number 17 on branch
-       feature/notification-switches. Not merged yet.
-       Turning it off turns the others off. Turning it on only brings back the
-       ones that were on before, so the rest stay off.
-       It should turn every other reminder and notification on or off.
-       Suggestion: show it as on while at least one of the others is on, and
-       let each one still be changed on its own.
-       Fix before number 17 is merged.
+       feature/notification-switches.
+       Turning it off turned the others off. Turning it on only brought back the
+       ones that were on before, so the rest stayed off.
+       It now turns every other reminder and notification on or off.
+       Decided by you on 1 Jan 2027: it only shows as on when every other one is
+       on. Each one can still be changed on its own.
+       Fixed, and your retest passed. Done once that branch is in DEV.
+
+[ ] 43. Choose the time of each reminder
+       Let users set what time each reminder is sent. In number 17 they are
+       fixed: Today's Plan at 9 am and Log your food at 7 pm.
+       - Pick a time for each one in Settings > Notifications.
+       - Start with 9 am and 7 pm, so nothing changes until they pick.
+       - Save it for each account, like the switches.
+       - Changing a time doesn't turn that reminder on.
+       To decide: can they pick any time? Just after midnight, "today's food"
+       would mean the new day.
+       Do after number 17 (Notifications switches).
+       Links with number 33 (smarter reminders), which needs a time for each,
+       and 41 (notification setup in onboarding).
+
+[ ] 44. Test the daily reminders on iPhone and Android
+       You decided on 1 Jan 2027 to test these later. The switches passed your
+       tests, but no daily reminder has been seen arriving yet.
+       On both phones, with the phone locked:
+       - Today's Plan arrives at 9 am.
+       - Log your food arrives at 7 pm.
+       - Nothing arrives with the switch off, or after logging out.
+       Also on Android: "Rest over", and being asked again after a reinstall.
+       Do before release, with number 8 (Android testing).
 
 
 FIXED OR CLOSED
