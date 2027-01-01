@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
   },
   errorText: {
-    color: BORDER_ERROR,
+    color: WHITE,
     fontSize: 11,
     ...font('400'),
     marginTop: 6,

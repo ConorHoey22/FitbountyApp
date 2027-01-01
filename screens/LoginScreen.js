@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   errorText: {
-    color: BORDER_ERROR,
+    color: WHITE,
     fontSize: 13,
     ...font('500'),
     flex: 1,

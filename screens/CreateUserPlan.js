@@ -389,8 +389,8 @@ const styles = StyleSheet.create({
 
   question: { ...type.title, marginBottom: space(4) },
 
-  errorBox:  { flexDirection: 'row', alignItems: 'center', gap: space(2), borderWidth: uiBorder.width, borderColor: ui.danger, borderRadius: radius.md, padding: space(3), marginBottom: space(4) },
-  errorText: { ...type.label, color: ui.danger },
+  errorBox:  { flexDirection: 'row', alignItems: 'center', gap: space(2), borderWidth: uiBorder.width, borderColor: ui.danger, backgroundColor: ui.danger + '18', borderRadius: radius.md, padding: space(3), marginBottom: space(4) },
+  errorText: { ...type.label, color: ui.text },
 
   infoBox:  { ...box, flexDirection: 'row', alignItems: 'center', gap: space(2), padding: space(3), marginBottom: space(5) },
   infoText: type.label,
