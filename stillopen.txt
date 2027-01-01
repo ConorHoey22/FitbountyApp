@@ -1,6 +1,6 @@
 FITBOUNTY - STILL OPEN
 ==============================================================================
-Last updated: 30 Dec 2026
+Last updated: 1 Jan 2027
 
 Numbers stay the same, so an item keeps its number after others are fixed.
 
@@ -35,10 +35,12 @@ ON HOLD UNTIL NUMBER 16 IS CONFIRMED (goals and weight tracking)
        Older accounts may have their own typed goal instead of an option.
 
 [ ] 18. Remove the red labels at the top of screens
+       Last part built 31 Dec 2026 on branch feature/remove-repeated-labels. You
+       tested it: QA pass (1 Jan 2027), except Lock in Mode's pop-up, which
+       can't be opened yet. Merged into DEV.
        - Weight Tracker: done 30 Dec 2026.
        - Login ("BETA"): done 30 Dec 2026.
-       To decide: whether to remove the similar labels too, such as
-       "NEW ACCOUNT" on Register and the ones at the top of pop-ups.
+       - Register, Macros Setup and the pop-ups: done 31 Dec 2026.
 
 [ ] 19. Weight graph: show the user's own week
        Show only the current week, from check-in day to check-in day, not the
@@ -47,13 +49,13 @@ ON HOLD UNTIL NUMBER 16 IS CONFIRMED (goals and weight tracking)
 
 [ ] 20. Weight graph: pounds text overlaps the border
        Built 31 Dec 2026 on branch feature/weight-tracker-units. You tested it:
-       QA pass (1 Jan 2027). Not merged yet.
+       QA pass (1 Jan 2027). Done once that branch is in DEV.
        "165.3 lbs" was too long for the space beside the graph. Only the number
        shows now, with the unit in a title above.
 
 [ ] 21. Stone can show "14lbs"
        Built 31 Dec 2026 on branch feature/weight-tracker-units. You tested it:
-       QA pass (1 Jan 2027). Not merged yet.
+       QA pass (1 Jan 2027). Done once that branch is in DEV.
        76 kg showed "11st 14lbs". It now shows the exact weight, "11st 13.6lbs".
 
 
@@ -73,7 +75,8 @@ STILL OPEN
        Suggestion: once a day for each activity.
 
 [ ] 5. Add Food text
-       Still says "Nutrition tracker integrations coming soon".
+       Built 31 Dec 2026. You tested it: QA pass (1 Jan 2027). Merged into DEV.
+       It still said "Nutrition tracker integrations coming soon".
        Out of date on iPhone. Still true on Android until number 7 is done.
 
 [ ] 6. Health debug (temp)
@@ -117,6 +120,8 @@ STILL OPEN
        Android testing (number 8). Doesn't affect iPhone.
 
 [ ] 14. Reds that could be mistaken for errors
+       Finished 31 Dec 2026. You tested it: QA pass (1 Jan 2027). Merged into
+       DEV.
        - Login and Register: the box you're typing in has a red border.
          Suggestion: make it white.
        - Weight Tracker: the "kg down" text is red.
@@ -148,7 +153,8 @@ FIXED OR CLOSED
        (components/AppTabBar.js) isn't used by the app.
 
 [x] No way to go back in setup
-       Fixed 27 Dec 2026. Back arrow at the top left from step 2 onwards.
+       Fixed 27 Dec 2026. Back arrow at the top left. Since 1 Jan 2027 it's on
+       step 1 too, where it asks Stay or Log out.
        Not yet tried on a phone (test 18 in testcases.txt).
 
 [x] No XP for finishing a workout

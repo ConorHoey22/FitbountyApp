@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocalDateKey, setTodayMacrosTotals } from '../utils/dailyMacros';
 import { oneDecimal } from '../utils/oneDecimal';
+import { isAppleHealthConnected, isAppleHealthSupported } from '../utils/appleHealth';
 import DoneInput from './NumpadDone';
 
 
@@ -68,6 +69,20 @@ const AddMacrosModal = ({
   useEffect(() => {
     if (visible) switchMode('add');
   }, [visible]);
+
+  // Checked on every open. null = not known yet, or the check failed: no Apple Health text is shown
+  const [healthConnected, setHealthConnected] = useState(null);
+  useEffect(() => {
+    if (!visible || !isAppleHealthSupported()) return undefined;
+    let current = true;
+    isAppleHealthConnected()
+      .then((connected) => { if (current) setHealthConnected(connected); })
+      .catch(() => { if (current) setHealthConnected(null); });
+    return () => { current = false; };
+  }, [visible]);
+  let addText = "Added on top of today's totals.";
+  if (healthConnected === true) addText += ' Food from Apple Health is added for you.';
+  if (healthConnected === false) addText += ' Use MyFitnessPal? Connect Apple Health in Settings.';
 
 
   // Keyboard open: slide up so all four boxes and Save stay in view above it, then back when it closes
@@ -167,9 +182,6 @@ const AddMacrosModal = ({
                     {/* Header */}
                     <View style={styles.header}>
                         <View style={styles.headerLeft}>
-                          <View style={styles.badge}>
-                            <Text style={styles.badgeText}>NUTRITION</Text>
-                          </View>
                           <Text style={styles.title}>{mode === 'set' ? 'Set Totals' : 'Add Food'}</Text>
                         </View>
                         <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={10}>
@@ -197,8 +209,8 @@ const AddMacrosModal = ({
 
                     <Text style={styles.subtitle}>
                       {mode === 'set'
-                        ? "Replaces today's totals with these numbers · Food already in Apple Health counts as included"
-                        : "Added on top of today's totals · Nutrition tracker integrations coming soon"}
+                        ? `Replaces today's totals with these numbers${healthConnected === true ? ' · Food already in Apple Health counts as included' : ''}`
+                        : addText}
                     </Text>
 
                     {/* Today so far */}
@@ -304,24 +316,12 @@ const styles = StyleSheet.create({
   header: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      alignItems: 'flex-start',
-      marginBottom: 8,
+      alignItems: 'center',
+      gap: 8,
+      marginBottom: 5,
   },
   headerLeft: {
-      gap: 6,
-  },
-  badge: {
-      alignSelf: 'flex-start',
-      backgroundColor: NAVY,
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: 4,
-  },
-  badgeText: {
-      color: WHITE,
-      fontSize: 9,
-      fontWeight: '700',
-      letterSpacing: 1.5,
+      flexShrink: 1,
   },
   title: {
       fontSize: 22,
@@ -336,7 +336,6 @@ const styles = StyleSheet.create({
       backgroundColor: SURFACE,
       justifyContent: 'center',
       alignItems: 'center',
-      marginTop: 4,
   },
   // Add / Set toggle
   modeToggle: {

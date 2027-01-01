@@ -311,14 +311,11 @@ export default function WeightTrackerScreen() {
         <View style={ms.overlay}>
           <View style={ms.card}>
             {/* Modal header */}
-            <View style={[ms.header, { marginBottom: 16 }]}>
+            <View style={[ms.header, ms.headerTitleOnly, { marginBottom: 13 }]}>
               <View style={ms.headerLeft}>
-                <View style={ms.badge}>
-                  <Text style={ms.badgeText}>LOG WEIGHT</Text>
-                </View>
                 <Text style={ms.title}>Enter Weight</Text>
               </View>
-              <TouchableOpacity onPress={() => setModalVisible(false)} style={ms.closeBtn} hitSlop={10}>
+              <TouchableOpacity onPress={() => setModalVisible(false)} style={[ms.closeBtn, ms.closeBtnTitleOnly]} hitSlop={10}>
                 <Ionicons name="close" size={20} color={M.INK} />
               </TouchableOpacity>
             </View>
