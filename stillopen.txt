@@ -1,6 +1,6 @@
 FITBOUNTY - STILL OPEN
 ==============================================================================
-Last updated: 30 Dec 2026
+Last updated: 1 Jan 2027
 
 Numbers stay the same, so an item keeps its number after others are fixed.
 
@@ -128,9 +128,9 @@ STILL OPEN
 [ ] 17. Make the Notifications switches work
        Built 31 Dec 2026 on branch feature/notification-switches, except the
        Check-in day switch, which needs 16. Not merged or tried on a phone yet.
-       The screen is there, but the switches don't do or save anything yet.
-       You'll decide what each one does.
-       Until then, "Rest over" is still sent even with its switch off.
+       The switches now work and are saved for each account on the phone.
+       "All notifications" turns every other switch on or off (1 Jan 2027).
+       Still to do: test on an iPhone and an Android phone.
 
 
 FIXED OR CLOSED

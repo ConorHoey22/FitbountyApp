@@ -38,6 +38,50 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+1 Jan 2027 - Number 17: "All notifications" and Android fixes
+  Files and lines : utils/notificationSettings.js: 1-15, 37-85, 89-95 and 105.
+                    utils/reminders.js: 1-13, 41, 52-67 and 79-91.
+                    utils/restNotifications.js: 3 and 52.
+                    screens/NotificationsScreen.js: 2, 12, 24-42, 51-54, 68-93,
+                    111-121, 132 and 165-168.
+                    package.json 23 and package-lock.json 21: expo-application,
+                    which was already installed with expo-notifications.
+                    stillopen.txt: number 17. testcases.txt: test 141.
+  Why             : - All notifications now turns every other switch on or off.
+                      Each can still be tapped on its own. All only shows as on
+                      when every other switch is on.
+                    - Android: Google's backup could bring back the note that
+                      the phone was already asked. After a reinstall or on a new
+                      phone, the switches then stayed off. The note now only
+                      counts for the install it was saved in.
+                    - Android 13 and newer may not ask unless the app has set up
+                      its "Reminders" group first. It now does that first.
+                    - You now see a message if a switch can't be saved, a
+                      reminder can't be set, or the switches can't be loaded
+                      (with "Try again").
+                    - Quick taps no longer make a switch jump back for a moment.
+  Bugs            : None known. To be aware of:
+                    - On Android 13 and newer, someone who already said no in an
+                      older version may be asked once more. If Android won't ask
+                      again, the switches only show as blocked after a tap.
+                    - Turning All or Rest timer off during a rest cancels that
+                      "Rest over". Turning it back on doesn't bring it back. The
+                      next rest works as normal.
+                    - If a reminder can't be stopped when you turn it off, no
+                      message shows. The app tries again when next opened.
+  Suggestion      : Show a message for that too. Then test on an Android phone.
+  Tested          : 479 checks in a script passed, with stand-ins for the phone.
+                    The changed files compile. Reviewed by the code-reviewer
+                    agent. It found two gaps, in the Android backup and quick
+                    taps fixes. They were fixed and reviewed again.
+                    You tested it on the simulator and found that All showed as
+                    on with only one switch on. That was the plan at first. It
+                    was changed and reviewed, and your retest passed: QA pass
+                    (1 Jan 2027).
+                    Not confirmed yet: the 9 am and 7 pm reminders arriving, and
+                    anything on Android.
+  Commit          : Committed on branch feature/notification-switches.
+
 31 Dec 2026 - Number 17: the Notifications switches work
   Files and lines : utils/notificationSettings.js (new): saves the switches for
                     each account, and checks the phone's permission.
@@ -47,14 +91,17 @@ CHANGES
                     message when the phone blocks notifications.
                     App.js: 44, 199, 211 and 230-236. Says who is logged in.
   Why             : The switches moved but did nothing. Now:
-                    - All notifications (starts on): turns the rest on or off
+                    - All notifications (starts on): off stopped the others, on
+                      brought them back. Changed on 1 Jan 2027, see above.
                     - Rest timer (starts on): "Rest over"
                     - Today's Plan reminder (starts off): every day at 9 am
                     - Log your food (starts off): every day at 7 pm
                     Logging out stops that person's reminders.
                     "Plan your week" and "Weigh-in reminder" are gone. They
                     become one Check-in day switch, once number 16 is in.
-  Bugs            : None known. To be aware of:
+  Bugs            : Found later, and changed in the 1 Jan 2027 entry above: how
+                    All works, Android not asking, no message when saving
+                    fails, and switches jumping back. To be aware of:
                     - Android can deliver late, because exact timing needs a new
                       build. Opening the app while one is late skips it that
                       day. "Rest over" could already be late on Android.
@@ -68,8 +115,9 @@ CHANGES
   Tested          : 74 checks in a script passed, with stand-ins for the phone.
                     The iPhone and Android apps bundle. Reviewed by the
                     code-reviewer agent. It found that new Android phones could
-                    never turn notifications on, which is fixed. No real
-                    notification has been sent yet.
+                    never turn notifications on. The fix was made after that
+                    review, so the review didn't cover it. No real notification
+                    has been sent yet.
                     To test: turn a reminder on, allow it, and wait for 9 am or
                     7 pm with the phone locked. Then log out: nothing arrives.
   Commit          : Committed on branch feature/notification-switches. Not

@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { View, Text, StyleSheet, StatusBar, ScrollView, Switch, AppState, Linking } from 'react-native';
+import { View, Text, StyleSheet, StatusBar, ScrollView, Switch, Alert, AppState, Linking } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -9,7 +9,7 @@ import GlassCard from '../components/GlassCard';
 import GlassButton from '../components/GlassButton';
 import ScreenLogo from '../components/ScreenLogo';
 import { font } from '../utils/fonts';
-import { getPhonePermission, loadSwitches } from '../utils/notificationSettings';
+import { changesFor, getPhonePermission, loadSwitches } from '../utils/notificationSettings';
 import { changeSwitch } from '../utils/reminders';
 import { color, border } from '../components/homeDesign';
 
@@ -21,12 +21,25 @@ const SWITCHES = [
   { key: 'food', icon: 'restaurant', label: 'Log your food' },
 ];
 
+const MessageCard = ({ text, button, onPress }) => (
+  <GlassCard style={styles.card}>
+    <View style={styles.message}>
+      <Text style={styles.messageText}>{text}</Text>
+      <GlassButton style={styles.messageButton} onPress={onPress} accessibilityLabel={button}>
+        <Text style={styles.messageButtonText}>{button}</Text>
+      </GlassButton>
+    </View>
+  </GlassCard>
+);
+
 export default function NotificationsScreen() {
   const navigation = useNavigation();
-  const [switches, setSwitches] = useState(null); // null until loaded
+  const [switches, setSwitches] = useState(null); // as saved. null until loaded
+  const [failed, setFailed] = useState(false); // couldn't load them
   const [permission, setPermission] = useState(null); // the phone's: 'granted', 'denied' or 'undetermined'
-  const [changing, setChanging] = useState(null); // the switch just tapped, until that's done
+  const [changing, setChanging] = useState({}); // what was just tapped, such as { food: true }, until that's done
   const taps = useRef(0);
+  const running = useRef(0); // changes not done yet: one can wait for the phone's question
 
   const load = useCallback(async () => {
     const tap = taps.current;
@@ -35,8 +48,10 @@ export default function NotificationsScreen() {
       if (tap !== taps.current) return; // tapped again meanwhile — that tap loads it
       setSwitches(saved);
       setPermission(phone);
+      setFailed(false);
     } catch (err) {
       console.error('Notification switches load error:', err.message);
+      if (tap === taps.current) setFailed(true);
     }
   }, []);
 
@@ -50,25 +65,32 @@ export default function NotificationsScreen() {
   }, [load]));
 
   const handleChange = async (key, value) => {
-    const tap = ++taps.current;
-    setChanging(key);
-    setSwitches((prev) => ({ ...prev, [key]: value }));
+    taps.current += 1;
+    running.current += 1;
+    setChanging((prev) => ({ ...prev, ...changesFor(key, value) }));
     try {
-      await changeSwitch(key, value);
+      const worked = await changeSwitch(key, value);
+      if (value && worked === false) Alert.alert("Couldn't set your notifications", 'Please try again.');
     } catch (err) {
       console.error('Notification switch save error:', err.message);
+      Alert.alert("Couldn't save", 'Please try again.');
     }
+    running.current -= 1;
+    if (running.current) return; // the last one to finish loads them
+    const tap = taps.current;
     await load();
-    if (tap === taps.current) setChanging(null);
+    if (tap === taps.current) setChanging({}); // now show what's really saved
   };
 
   // Only show a switch as on if its notifications can arrive. The rest timer may still be waiting
   // for the phone's permission: that's asked at the first rest (utils/restNotifications.js).
+  // "All notifications" is only on when every other switch is.
   const blocked = permission === 'denied';
   const isShownOn = (key) => {
-    if (blocked || !switches.all) return false;
-    if (key === 'all' || key === 'rest') return switches[key];
-    return switches[key] && (permission === 'granted' || changing === key); // on while the phone asks
+    if (blocked) return false;
+    if (key === 'all') return SWITCHES.every((other) => other.key === 'all' || isShownOn(other.key));
+    if (key in changing) return changing[key]; // also while the phone asks
+    return switches[key] && (key === 'rest' || permission === 'granted');
   };
 
   return (
@@ -86,18 +108,17 @@ export default function NotificationsScreen() {
           <Text style={styles.title}>Notifications</Text>
         </View>
 
-        {blocked && (
-          <GlassCard style={styles.card}>
-            <View style={styles.blocked}>
-              <Text style={styles.blockedText}>Notifications are off for FitBounty in your phone's settings.</Text>
-              <GlassButton style={styles.settingsButton} onPress={() => Linking.openSettings()} accessibilityLabel="Open settings">
-                <Text style={styles.settingsButtonText}>Open settings</Text>
-              </GlassButton>
-            </View>
-          </GlassCard>
+        {failed && <MessageCard text="Couldn't load your notification settings." button="Try again" onPress={load} />}
+
+        {blocked && !failed && (
+          <MessageCard
+            text="Notifications are off for FitBounty in your phone's settings."
+            button="Open settings"
+            onPress={() => Linking.openSettings()}
+          />
         )}
 
-        {switches && SWITCHES.map(({ key, icon, label }) => (
+        {switches && !failed && SWITCHES.map(({ key, icon, label }) => (
           <GlassCard key={key} style={styles.card}>
             <View style={styles.row}>
               <View style={styles.iconCircle}>
@@ -108,7 +129,7 @@ export default function NotificationsScreen() {
                 style={styles.switch}
                 value={isShownOn(key)}
                 onValueChange={(value) => handleChange(key, value)}
-                disabled={blocked || (key !== 'all' && !switches.all)}
+                disabled={blocked}
                 trackColor={{ false: color.lineStrong, true: color.accent }}
                 ios_backgroundColor={color.lineStrong}
                 thumbColor="#FFFFFF"
@@ -141,10 +162,10 @@ const styles = StyleSheet.create({
     borderWidth: border.width,
     borderColor: color.line,
   },
-  blocked: { gap: 12, paddingVertical: 14, paddingHorizontal: 16 },
-  blockedText: { color: color.text, fontSize: 16, ...font('600') },
-  settingsButton: { height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
-  settingsButtonText: { color: color.text, fontSize: 16, ...font('700') },
+  message: { gap: 12, paddingVertical: 14, paddingHorizontal: 16 },
+  messageText: { color: color.text, fontSize: 16, ...font('600') },
+  messageButton: { height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
+  messageButtonText: { color: color.text, fontSize: 16, ...font('700') },
   switch: { alignSelf: 'center' },
   rowLabel: { flex: 1, color: color.text, fontSize: 16, ...font('600') },
 });

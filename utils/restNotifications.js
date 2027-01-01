@@ -1,6 +1,6 @@
 import { Alert } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { askPhonePermission, getPhonePermission, isOn, loadSwitches, saveSwitch } from './notificationSettings';
+import { askPhonePermission, getPhonePermission, loadSwitches, saveSwitch } from './notificationSettings';
 
 // Phone notification when a rest timer finishes (Workout Mode).
 // It's scheduled with iOS / Android for the exact end time, so it arrives even
@@ -49,7 +49,7 @@ export const scheduleRestNotification = async (endsAt) => {
     const cancelled = cancelRestNotification();
     const turn = latest;
     await cancelled;
-    if (!isOn(await loadSwitches(), 'rest')) return;
+    if (!(await loadSwitches()).rest) return;
     let permission = await getPhonePermission();
     if (turn !== latest) return;
     if (permission === 'undetermined') permission = await askToTurnOn();
