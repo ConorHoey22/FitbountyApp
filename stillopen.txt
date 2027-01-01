@@ -149,7 +149,8 @@ FIXED OR CLOSED
        (components/AppTabBar.js) isn't used by the app.
 
 [x] No way to go back in setup
-       Fixed 27 Dec 2026. Back arrow at the top left from step 2 onwards.
+       Fixed 27 Dec 2026. Back arrow at the top left. Since 1 Jan 2027 it's on
+       step 1 too, where it asks Stay or Log out.
        Not yet tried on a phone (test 18 in testcases.txt).
 
 [x] No XP for finishing a workout

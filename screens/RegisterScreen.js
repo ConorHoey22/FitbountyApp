@@ -14,17 +14,20 @@ import {
   Image,
   Dimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AuthBackground from '../components/AuthBackground';
 import DoneInput from '../components/NumpadDone';
 import GlassCard from '../components/GlassCard';
+import GlassButton from '../components/GlassButton';
 import { font } from '../utils/fonts';
-import { color, border } from '../components/homeDesign';
+import { color, border, space } from '../components/homeDesign';
 import { supabase } from '../lib/supabase';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function RegisterScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -329,6 +332,17 @@ export default function RegisterScreen({ navigation }) {
           </GlassCard>
         </Animated.View>
       </ScrollView>
+
+      {/* Back to Login — after the ScrollView so it stays on top and gets the taps */}
+      <GlassButton
+        style={[styles.backButton, { top: insets.top + space(1) }]}
+        onPress={() => navigation.goBack()}
+        disabled={loading}
+        accessibilityRole="button"
+        accessibilityLabel="Back"
+      >
+        <Ionicons name="chevron-back" size={22} color={WHITE} />
+      </GlassButton>
     </KeyboardAvoidingView>
   );
 }
@@ -351,6 +365,15 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: color.bg,
+  },
+  backButton: {
+    position: 'absolute',
+    left: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
 

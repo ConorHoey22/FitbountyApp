@@ -38,6 +38,101 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+1 Jan 2027 - Warning after logging in fixed (log out too)
+  Files and lines : screens/LoginScreen.js: 82 and 87. Removed: the profile
+                    import (was line 20), the login check when the screen opens
+                    (were 70-85) and the jump to Home (were 104-108).
+                    Tidy-up in the same file: 32, 33 and 40. Removed a check for
+                    the profile not loading, which Login no longer does, and
+                    corrected two comments. The messages are the same.
+                    screens/SettingsScreen.js: removed the jump to Login after
+                    logging out (were lines 71-75).
+  Why             : Logging in showed "The action 'RESET'... was not handled by
+                    any navigator". App.js already opens Home after a login and
+                    Login after a log out. These screens then tried to do it
+                    again, to a screen they can't reach. Home still sends anyone
+                    who hasn't finished setup to the right step.
+  Bugs            : If a run-out login can't be renewed when the app opens,
+                    Login may show for up to about 30 seconds longer than
+                    before.
+                    Already there:
+                    - If the profile can't load after logging in, Home shows "No
+                      profile found" with Retry, not a message on Login. This
+                      answers the "Not confirmed" point in the F11 entry below.
+                    - Home, Rewards and Workout Mode have the same kind of jump
+                      to Login, so the warning could still show if the login is
+                      lost while the app is open. Home could stay on its loading
+                      screen.
+                    This moved lines up in LoginScreen.js. In the entries below:
+                    - Validation text: 400 is now 394.
+                    - Number 14, last part: 148 and 177 are now 142 and 171.
+                    - F11: 31-43 is now 30-42, and 110 is now 89.
+                    - "BETA" label: 112 is now 106.
+                    - Number 14, 30 Dec: 372 is now 346, 153 and 182 are now 142
+                      and 171, and 401 is now 375.
+  Suggestion      : Fix the jumps in Home, Rewards and Workout Mode as their own
+                    task.
+  Tested          : Reviewed by the code-reviewer agent. You tested logging in
+                    with setup finished and not finished, logging out in
+                    Settings, and reloading while logged in: QA pass
+                    (1 Jan 2027).
+                    The tidy-up was made after those tests. It was reviewed, but
+                    not tested on a screen.
+  Commit          : Committed on branch feature/register-back-button. Not pushed
+                    yet.
+
+1 Jan 2027 - Back button added to the first Setup question
+  Files and lines : screens/CreateUserPlan.js: 45, 94-111, 114-121, 204, 376 and
+                    378.
+                    testcases.txt: 99-104 (test 18). stillopen.txt: 152-153.
+  Why             : After registering, "What's your name?" had no way out except
+                    reloading the app. The back button there now asks "Leave
+                    setup?", with Stay or Log out. Log out goes to Login. On
+                    later questions it goes back one question, as before.
+  Bugs            : - Logging out loses all the answers so far, because they are
+                      only saved at the end. The pop-up now says setup starts
+                      again.
+                    - With no internet you can't log out, and a message says so.
+                      If the login has also run out (after about an hour), that
+                      message can take about 25 to 50 seconds, because Supabase
+                      keeps trying first. The buttons are faded until then.
+                    - Rare: if the login was already ended, such as by logging
+                      out on another phone, the message may wrongly blame the
+                      internet. Trying again can keep failing for up to about an
+                      hour. If Supabase ends the login itself, the message can
+                      show over Login, though the user is logged out.
+                    - Log out also logs the user out on their other devices, the
+                      same as in Settings.
+                    This moved lines down. In the entries below, 392 is now 417
+                    and 393 is now 418.
+  Suggestion      : Save each answer as it is given, as its own task.
+  Tested          : Supabase's log out code was run with a pretend connection:
+                    online, offline and login run out. Reviewed by the
+                    code-reviewer agent. You tested the pop-up, Log out, logging
+                    in again, and the message when you log out with no internet:
+                    QA pass (1 Jan 2027).
+  Commit          : Committed on branch feature/register-back-button. Not pushed
+                    yet.
+
+1 Jan 2027 - Back button added to Register
+  Files and lines : screens/RegisterScreen.js: 17, 22, 24, 30, 335-345 and
+                    369-377.
+  Why             : You asked for a way out of Register. The round button at the
+                    top left goes back to Login. It is turned off while an
+                    account is being created.
+  Bugs            : Anything typed on Register is cleared when you go back,
+                    because the screen closes.
+                    The button stays still and is see-through, so the title or
+                    form may show behind it when you scroll.
+                    This moved lines down. In the entries below, 458 is now 481,
+                    204, 233 and 276 are now 207, 236 and 279, and 437 is now
+                    460.
+  Suggestion      : If the form shows through, give the button a solid fill.
+  Tested          : Reviewed by the code-reviewer agent. You tested it: QA pass
+                    (1 Jan 2027).
+  Commit          : Committed on branch feature/register-back-button. Not pushed
+                    yet.
+
 1 Jan 2027 - Red background added to the Setup message boxes
   Files and lines : screens/CreateUserPlan.js: 392.
                     screens/UpdateMacrosPlan.js: 499.
