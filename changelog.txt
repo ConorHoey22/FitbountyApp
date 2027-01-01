@@ -38,6 +38,16 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+1 Jan 2027 - Open items 35 to 39 added
+  Files and lines : stillopen.txt: numbers 35, 36, 37, 38 and 39.
+  Why             : You asked for them. Nothing is being built yet.
+  Bugs            : No app code changed. 37, 38 and 39 are older problems found
+                    in code review. They were found by reading the code, and
+                    haven't been seen happening.
+  Suggestion      : Fix 37 before release.
+  Tested          : Nothing to run. Reviewed by the code-reviewer agent.
+  Commit          : Committed on branch docs/open-items-plan. Not pushed yet.
+
 1 Jan 2027 - Open items 32, 33 and 34 added
   Files and lines : stillopen.txt: numbers 32, 33 and 34.
   Why             : You asked for them. Nothing is being built.

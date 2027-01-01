@@ -217,6 +217,55 @@ STILL OPEN
        Think about: typed-in steps (cheating), rest days in a streak, and
        privacy for names and addresses (number 23).
 
+[ ] 35. Account Confirmation
+       Anyone can register with an email address that isn't theirs, because
+       it looks like "Confirm email" is off in Supabase (to check).
+       To decide: switch it on or leave it off. If on:
+       - Show a "Check your email" message after signing up.
+       - Let them send the email again if it doesn't arrive.
+       - If they log in before confirming, tell them to confirm first.
+       Think about: the link in the email must open the app properly (number 2
+       needs one too), and the profile may not save until the email is
+       confirmed (number 37).
+
+[ ] 36. Create the account last
+       Do after number 16 (check-in day), which rewrites the same screen.
+       Ask the setup questions first, then email and password as the last
+       step. Nothing is sent to the database until the user finishes.
+       - Back on "What's your name?" goes to Login, with no pop-up.
+       - Save the answers before Home opens, with a safe retry if the
+         connection drops.
+       - Half-finished accounts can still log in and finish setup.
+       Decide number 35 first: if emails must be confirmed, the answers have
+       to be kept until then.
+
+[ ] 37. Setup could loop forever (rare but serious)
+       If saving the profile fails during Register, finishing setup saves
+       nothing and sends the user back to question 1 every time.
+       The number 16 work (not merged yet) already checks that the save worked
+       (F10 in openitemsplan.txt), but the user would still be stuck on
+       "Couldn't save".
+       Fix: if there is no profile, create it with the user's answers. If that
+       fails too, show a clear message and let them try again.
+       Do straight after number 16 (check-in day) and before release.
+
+[ ] 38. Login can show by mistake
+       On a poor connection, opening the app can show Login even though the
+       user is still logged in.
+       Fix: if the first check fails because of the connection and a login is
+       still saved on the phone, treat the user as logged in. A late "not
+       logged in" answer must not replace a newer "logged in" one. An error
+       there must not leave the app stuck on the logo screen.
+       Do after number 16 (check-in day), which also changes App.js.
+
+[ ] 39. Home, Rewards and Workout Mode can't open Login
+       If the login is lost while the app is open, these screens try to open
+       Login themselves but can't reach it. Home can stay on its loading
+       screen.
+       Fix: remove those three jumps (the screens still stop there) and let
+       App.js show Login. Home also stops loading and shows its Retry message.
+       Do together with number 38.
+
 
 FIXED OR CLOSED
 ------------------------------------------------------------------------------
