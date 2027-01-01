@@ -35,12 +35,12 @@ ON HOLD UNTIL NUMBER 16 IS CONFIRMED (goals and weight tracking)
        Older accounts may have their own typed goal instead of an option.
 
 [ ] 18. Remove the red labels at the top of screens
-       Last part built 31 Dec 2026 on branch feature/remove-repeated-labels. Not
-       merged or seen on a phone yet.
+       Last part built 31 Dec 2026 on branch feature/remove-repeated-labels. You
+       tested it: QA pass (1 Jan 2027), except Lock in Mode's pop-up, which
+       can't be opened yet. Not merged yet.
        - Weight Tracker: done 30 Dec 2026.
        - Login ("BETA"): done 30 Dec 2026.
-       To decide: whether to remove the similar labels too, such as
-       "NEW ACCOUNT" on Register and the ones at the top of pop-ups.
+       - Register, Macros Setup and the pop-ups: done 31 Dec 2026.
 
 [ ] 19. Weight graph: show the user's own week
        Show only the current week, from check-in day to check-in day, not the

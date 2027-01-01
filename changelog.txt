@@ -61,10 +61,11 @@ CHANGES
                     label back.
                     screens/CreateMyPlan.js has a similar label, NEW TASK, but
                     nothing in the app opens that screen.
-  Tested          : All files compile and the iPhone app bundles. Reviewed by
-                    the code-reviewer agent; the alignment was fixed after that.
-                    Not seen on a phone or simulator.
-                    To test: open each pop-up above, Register and Macros Setup.
+  Tested          : Reviewed by the code-reviewer agent, with the alignment.
+                    You tested Register, Macros Setup and every pop-up above
+                    except Lock in Mode on the simulator: QA pass (1 Jan 2027).
+                    Lock in Mode was not seen, because nothing in the app opens
+                    it yet. Check it when number 3 is built.
   Commit          : Committed on branch feature/remove-repeated-labels. Not
                     pushed.
 
