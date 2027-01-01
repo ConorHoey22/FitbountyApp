@@ -38,6 +38,52 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+1 Jan 2027 - Open items list brought up to date with DEV
+  Files and lines : stillopen.txt: 5, 14 to 18, 20, 21 and 30.
+                    openitemsplan.txt (new in DEV): the plan for the open items,
+                    written 31 Dec 2026.
+                    changelog.txt: "Not pushed" removed where it's now pushed.
+  Why             : Several items are now merged into DEV.
+  Bugs            : No app code changed.
+  Suggestion      : Move finished items to FIXED OR CLOSED.
+  Tested          : Nothing to run. Reviewed by the code-reviewer agent.
+  Commit          : Committed and pushed on branch docs/open-items-plan.
+
+1 Jan 2027 - Open items 40, 41 and 42 added
+  Files and lines : stillopen.txt: numbers 40, 41 and 42. 16 now points to 41.
+  Why             : 41: you asked for it. 42: a bug you found while testing. 40:
+                    found in the code review of the Weight Tracker.
+  Bugs            : No app code changed.
+  Suggestion      : None.
+  Tested          : Nothing to run. Reviewed by the code-reviewer agent.
+  Commit          : Committed and pushed on branch docs/open-items-plan.
+
+1 Jan 2027 - Open items 35 to 39 added
+  Files and lines : stillopen.txt: numbers 35, 36, 37, 38 and 39.
+  Why             : You asked for them. Nothing is being built yet.
+  Bugs            : No app code changed. 37, 38 and 39 are older problems found
+                    in code review. They were found by reading the code, and
+                    haven't been seen happening.
+  Suggestion      : Fix 37 before release.
+  Tested          : Nothing to run. Reviewed by the code-reviewer agent.
+  Commit          : Committed and pushed on branch docs/open-items-plan.
+
+1 Jan 2027 - Open items 32, 33 and 34 added
+  Files and lines : stillopen.txt: numbers 32, 33 and 34.
+  Why             : You asked for them. Nothing is being built.
+  Bugs            : No app code changed.
+  Suggestion      : None.
+  Tested          : Nothing to run.
+  Commit          : Committed and pushed on branch docs/open-items-plan.
+
+1 Jan 2027 - Open items updated
+  Files and lines : stillopen.txt: numbers 7 and 8 updated, 30 and 31 added.
+  Why             : You asked for it.
+  Bugs            : No app code changed.
+  Suggestion      : None.
+  Tested          : Nothing to run.
+  Commit          : Committed and pushed on branch docs/open-items-plan.
+
 1 Jan 2027 - Weight Tracker: exact stone, and a safer log box
   Files and lines : utils/weightUnits.js: 9-25, stone to one decimal place.
                     utils/weightLog.js: 32 and 40, a failed load isn't "kg".
@@ -83,8 +129,8 @@ CHANGES
                     weights, the trend, the log box, the graph, and half pounds
                     in setup on the simulator: QA pass (1 Jan 2027).
                     Not tried: your smallest iPhone, and a failed load.
-  Commit          : Committed and pushed on branch
-                    feature/weight-tracker-units.
+  Commit          : Committed on branch feature/weight-tracker-units and merged
+                    into DEV.
 
 1 Jan 2027 - Warning after logging in fixed (log out too)
   Files and lines : screens/LoginScreen.js: 82 and 87. Removed: the profile
@@ -218,7 +264,7 @@ CHANGES
                     code-reviewer agent. Not seen on a phone or simulator.
                     To test: tap each box on Login and check the Done button.
                     Then try a wrong password: the error should still be red.
-  Commit          : Committed on branch fix/leftover-reds. Not pushed.
+  Commit          : Committed on branch fix/leftover-reds and merged into DEV.
 
 1 Jan 2027 - Number 5: Set Totals only mentions Apple Health if connected
   Files and lines : components/AddMacrosModal.js: line 215.
@@ -230,7 +276,6 @@ CHANGES
   Suggestion      : None.
   Tested          : You tested it: QA pass (1 Jan 2027).
   Commit          : Committed on branch fix/add-food-text and merged into DEV.
-                    Not pushed.
 
 31 Dec 2026 - Number 5: Add Food text corrected
   Files and lines : components/AddMacrosModal.js: 7, 73-86 and 215-216.
@@ -257,7 +302,7 @@ CHANGES
                     phone or simulator.
                     To test: open Add Food connected, then not connected.
   Commit          : Committed on branch fix/add-food-text and merged into
-                    DEV on 1 Jan 2027. Not pushed.
+                    DEV on 1 Jan 2027.
 
 31 Dec 2026 - F11: Login no longer blames the password when offline
   Files and lines : screens/LoginScreen.js: 18, 31-43 and 110.
@@ -287,7 +332,7 @@ CHANGES
   Your test       : All three passed (wrong password, offline, back online),
                     1 Jan 2027.
   Commit          : Committed on branch fix/login-offline-message and merged
-                    into DEV on 1 Jan 2027. Not pushed.
+                    into DEV on 1 Jan 2027.
 
 1 Jan 2027 - F1: simpler message for the workouts goal
   Files and lines : components/UpdatePlanIndividualSelectionModal.js: line 162.
@@ -303,7 +348,7 @@ CHANGES
                     validation and said it's fine (1 Jan 2027). Finishing the
                     Planner after saving a goal hasn't been confirmed.
   Commit          : Committed on branch feature/workout-goal-limit and merged
-                    into DEV. Not pushed.
+                    into DEV.
 
 31 Dec 2026 - F1: workouts goal can only be 1 to 7
   Files and lines : components/UpdatePlanIndividualSelectionModal.js: line 4 and
@@ -327,7 +372,8 @@ CHANGES
                     phone or simulator.
                     To test: Update Plan > Workouts, try 10, 0 and empty (all
                     refused), then 4. Finish the Planner. Home should open.
-  Commit          : Committed on branch feature/workout-goal-limit. Not pushed.
+  Commit          : Committed on branch feature/workout-goal-limit and merged
+                    into DEV.
 
 31 Dec 2026 - Number 18, last part: labels that repeated the title removed
   Files and lines : Labels removed (lines are from before the change):
@@ -398,8 +444,8 @@ CHANGES
                     checked to compile.
                     Reviewed again and tested by you on 1 Jan 2027, with the
                     changes above: QA pass.
-  Commit          : Committed and pushed on branch
-                    feature/weight-tracker-units.
+  Commit          : Committed on branch feature/weight-tracker-units and merged
+                    into DEV.
 
 30 Dec 2026 - Number 18, second part: "BETA" label removed from Login
   Files and lines : screens/LoginScreen.js: removed the label (was lines
