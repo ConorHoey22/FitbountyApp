@@ -1,6 +1,8 @@
 FITBOUNTY - PLAN FOR THE OPEN ITEMS
 ==============================================================================
 Updated: 31 Dec 2026     Based on: branch DEV, commit 1fec76a5
+This is how things stood on 31 Dec 2026. Some of it has been built since. See
+stillopen.txt and changelog.txt for where things are now.
 
 This is a plan only. No code, database or setting was changed.
 Nothing here gets built until you approve it.

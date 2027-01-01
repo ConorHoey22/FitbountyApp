@@ -207,14 +207,11 @@ const AddTodayPlanModal = ({ visible, program, onClose, onSave }) => {
           <View style={ms.card}>
 
             {/* Header */}
-            <View style={ms.header}>
+            <View style={[ms.header, ms.headerTitleOnly]}>
               <View style={ms.headerLeft}>
-                <View style={ms.badge}>
-                  <Text style={ms.badgeText}>ACTIVITY</Text>
-                </View>
                 <Text style={ms.title}>{isEditMode ? 'Edit Progress' : 'Update Progress'}</Text>
               </View>
-              <Pressable onPress={onClose} style={ms.closeBtn} hitSlop={10}>
+              <Pressable onPress={onClose} style={[ms.closeBtn, ms.closeBtnTitleOnly]} hitSlop={10}>
                 <Ionicons name="close" size={20} color={M.INK} />
               </Pressable>
             </View>
@@ -222,7 +219,7 @@ const AddTodayPlanModal = ({ visible, program, onClose, onSave }) => {
             <Text style={ms.subtitle}>
               {isEditMode
                 ? 'Correct today\'s totals below — this replaces the value, it doesn\'t add to it.'
-                : 'Log your activity throughout the day · Smart watch integration coming soon'}
+                : 'Log your activity throughout the day'}
             </Text>
 
             {/* Today so far */}

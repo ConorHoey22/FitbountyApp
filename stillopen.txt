@@ -9,24 +9,20 @@ PRIORITY 1
 ------------------------------------------------------------------------------
 
 [ ] 16. Onboarding: start day and check-in day
-       Plan approved 31 Dec 2026 (openitemsplan.txt). Not built yet.
+       Plan approved 31 Dec 2026 (openitemsplan.txt). Built on branch
+       feature/check-in-day. Not tested by you or merged yet.
        - Add a step where the user picks the day their 7-day program starts,
          such as Wednesday. That is also their check-in day.
        - A week is 7 days: Wednesday to Tuesday. The next Wednesday is the
          check-in, and the new week starts.
-       - Save the check-in day. The app doesn't save one yet.
-       To decide:
-       - Do the weekly goals follow the check-in day too? They run Monday to
-         Sunday today, so they wouldn't match.
-         Suggestion: yes, so the user has just one week to think about. It's a
-         bigger change: the goals, the graph and the saved weekly progress
-         would all need to match.
-       - Can the user change their check-in day later?
-       - Do existing users need to pick one?
+       - Save the check-in day. DEV doesn't save one yet.
+       Decided 31 Dec 2026: the weekly goals follow the check-in day. It can be
+       changed later in Settings. Existing users stay on Monday until they pick
+       one.
        Later: a step to set up notifications (number 41).
 
 
-ON HOLD UNTIL NUMBER 16 IS CONFIRMED (goals and weight tracking)
+GOALS AND WEIGHT TRACKING (linked to number 16)
 ------------------------------------------------------------------------------
 
 [ ] 9. Use the goal in the app
@@ -36,10 +32,12 @@ ON HOLD UNTIL NUMBER 16 IS CONFIRMED (goals and weight tracking)
        Older accounts may have their own typed goal instead of an option.
 
 [ ] 18. Remove the red labels at the top of screens
+       Last part built 31 Dec 2026 on branch feature/remove-repeated-labels. You
+       tested it: QA pass (1 Jan 2027), except Lock in Mode's pop-up, which
+       can't be opened yet. Merged into DEV.
        - Weight Tracker: done 30 Dec 2026.
        - Login ("BETA"): done 30 Dec 2026.
-       To decide: whether to remove the similar labels too, such as
-       "NEW ACCOUNT" on Register and the ones at the top of pop-ups.
+       - Register, Macros Setup and the pop-ups: done 31 Dec 2026.
 
 [ ] 19. Weight graph: show the user's own week
        Show only the current week, from check-in day to check-in day, not the
@@ -47,12 +45,15 @@ ON HOLD UNTIL NUMBER 16 IS CONFIRMED (goals and weight tracking)
        weights can be compared.
 
 [ ] 20. Weight graph: pounds text overlaps the border
-       "165.3 lbs" is too long for the space beside the graph.
-       Suggestion: show only the number.
+       Built 31 Dec 2026 on branch feature/weight-tracker-units. You tested it:
+       QA pass (1 Jan 2027). Merged into DEV.
+       "165.3 lbs" was too long for the space beside the graph. Only the number
+       shows now, with the unit in a title above.
 
 [ ] 21. Stone can show "14lbs"
-       76 kg shows "11st 14lbs", not "12st 0lbs". The pounds are rounded after
-       the stones are taken out.
+       Built 31 Dec 2026 on branch feature/weight-tracker-units. You tested it:
+       QA pass (1 Jan 2027). Merged into DEV.
+       76 kg showed "11st 14lbs". It now shows the exact weight, "11st 13.6lbs".
 
 
 STILL OPEN
@@ -71,8 +72,9 @@ STILL OPEN
        Suggestion: once a day for each activity.
 
 [ ] 5. Add Food text
-       Still says "Nutrition tracker integrations coming soon".
-       Out of date on iPhone. Still true on Android until number 7 is done.
+       Built 31 Dec 2026. You tested it: QA pass (1 Jan 2027). Merged into DEV.
+       The old "coming soon" text is gone. Android still can't read food from
+       other apps until number 7 is done.
 
 [ ] 6. Health debug (temp)
        Remove from Settings before release.
@@ -120,20 +122,17 @@ STILL OPEN
        Android testing (number 8). Doesn't affect iPhone.
 
 [ ] 14. Reds that could be mistaken for errors
-       - Login and Register: the box you're typing in has a red border.
-         Suggestion: make it white.
-       - Weight Tracker: the "kg down" text is red.
-         Suggestion: make it green.
+       Finished 31 Dec 2026. You tested it: QA pass (1 Jan 2027). Merged into
+       DEV.
 
 [ ] 15. Update the reds across the whole app
        The red doesn't look right on some screens. Go through every screen
        and fix it where needed.
        To decide: which screens look wrong.
-       Do number 14 at the same time.
 
 [ ] 17. Make the Notifications switches work
-       The screen is there, but the switches don't do or save anything yet.
-       You'll decide what each one does.
+       Built on branch feature/notification-switches. Being fixed and tested.
+       Not merged yet. In DEV, the switches still don't do or save anything.
        Until then, "Rest over" is still sent even with its switch off.
 
 [ ] 22. Delete my account
@@ -182,8 +181,8 @@ STILL OPEN
 [ ] 30. Update Plan: clearer button and pop-up
        - Button on Home: it only shows an icon that looks like a filter, so
          it's not clear what it does. Show the words "Update Plan" instead.
-       - Pop-up: remove the "YOUR PLAN" label above the title. Already done on
-         feature/remove-repeated-labels, not merged yet.
+       - Pop-up: remove the "YOUR PLAN" label above the title. Done, and merged
+         into DEV (number 18).
        - Pop-up: change the colour scheme.
        To decide: words only or icon and words, and which colours.
 
@@ -313,7 +312,8 @@ FIXED OR CLOSED
        (components/AppTabBar.js) isn't used by the app.
 
 [x] No way to go back in setup
-       Fixed 27 Dec 2026. Back arrow at the top left from step 2 onwards.
+       Fixed 27 Dec 2026. Back arrow at the top left. Since 1 Jan 2027 it's on
+       step 1 too, where it asks Stay or Log out.
        Not yet tried on a phone (test 18 in testcases.txt).
 
 [x] No XP for finishing a workout

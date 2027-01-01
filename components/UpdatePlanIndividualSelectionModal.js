@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import {
+  Alert,
   Modal,
   StyleSheet,
   View,
@@ -155,8 +156,11 @@ const UpdatePlanIndividualSelectionModal = ({ visible, onClose, onSave }) => {
   };
 
   const handleUpdateWorkouts = async () => {
-    const updatedWorkoutsValue = parseInt(workoutsInputValue, 10) || 0;
-    if (!updatedWorkoutsValue) return;
+    // Plan Your Week needs one day ticked per workout, and a week only has 7
+    const updatedWorkoutsValue = Number(workoutsInputValue);
+    if (!Number.isInteger(updatedWorkoutsValue) || updatedWorkoutsValue < 1 || updatedWorkoutsValue > 7) {
+      return Alert.alert('Workouts', 'Please enter a number from 1 to 7.');
+    }
 
     try {
       setSaving(true);
@@ -215,16 +219,13 @@ const UpdatePlanIndividualSelectionModal = ({ visible, onClose, onSave }) => {
           <View style={ms.card}>
 
             {/* Header */}
-            <View style={ms.header}>
+            <View style={[ms.header, ms.headerTitleOnly]}>
               <View style={ms.headerLeft}>
-                <View style={ms.badge}>
-                  <Text style={ms.badgeText}>YOUR PLAN</Text>
-                </View>
                 <Text style={ms.title}>
                   {updateActivitySelection === '' ? 'Update your Plan' : `${updateActivitySelection} Goal`}
                 </Text>
               </View>
-              <TouchableOpacity onPress={handleHeaderBack} style={ms.closeBtn} hitSlop={10}>
+              <TouchableOpacity onPress={handleHeaderBack} style={[ms.closeBtn, ms.closeBtnTitleOnly]} hitSlop={10}>
                 <Ionicons
                   name={updateActivitySelection === '' ? 'close' : 'chevron-back'}
                   size={20}

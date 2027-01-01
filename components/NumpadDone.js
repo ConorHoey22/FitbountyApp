@@ -37,13 +37,13 @@ const styles = StyleSheet.create({
   button: {
     backgroundColor: '#111111',
     borderWidth: 1,
-    borderColor: color.accent,
+    borderColor: color.text,
     borderRadius: radius.pill,
     paddingHorizontal: 18,
     paddingVertical: 9,
   },
   done: {
-    color: color.accent,
+    color: color.text,
     fontSize: 15,
     fontWeight: '700',
   },

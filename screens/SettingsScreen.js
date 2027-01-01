@@ -68,11 +68,6 @@ export default function SettingsScreen() {
       setLoading(true);
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-
-      navigation.reset({
-        index: 0,
-        routes: [{ name: 'Login' }],
-      });
     } catch (err) {
       Alert.alert('Logout Error', err.message);
     } finally {
