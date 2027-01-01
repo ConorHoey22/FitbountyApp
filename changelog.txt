@@ -38,6 +38,45 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+1 Jan 2027 - Red background added to the Setup message boxes
+  Files and lines : screens/CreateUserPlan.js: 392.
+                    screens/UpdateMacrosPlan.js: 499.
+  Why             : Your test failed: they had no red background, unlike Login.
+  Bugs            : None expected. Macros Setup lines below 498 moved down by
+                    one, so its line in the entry below is now 506.
+  Suggestion      : None.
+  Tested          : Reviewed by the code-reviewer agent. You tested it: QA pass
+                    (1 Jan 2027).
+  Commit          : Committed on branch fix/leftover-reds and merged into DEV.
+
+1 Jan 2027 - Validation text changed from red to white
+  Files and lines : screens/CreateUserPlan.js: 393.
+                    screens/LoginScreen.js: 400.
+                    screens/RegisterScreen.js: 458.
+                    screens/UpdateMacrosPlan.js: 505.
+  Why             : You asked for it, so the messages stand out.
+  Bugs            : None expected, as only the text colour changed. The red
+                    border, bar and icon stay, so it still looks like an error.
+  Suggestion      : Pop-up messages are drawn by the phone and are unchanged.
+  Tested          : Reviewed by the code-reviewer agent. You tested it: QA pass
+                    (1 Jan 2027).
+  Commit          : Committed on branch fix/leftover-reds and merged into DEV.
+
+31 Dec 2026 - Number 14, last part: leftover reds changed to white
+  Files and lines : screens/LoginScreen.js: 148 and 177, the box icons.
+                    screens/RegisterScreen.js: 204, 233 and 276, the same. These
+                    already looked white, so nothing changes on screen there.
+                    components/NumpadDone.js: 40 and 46, the iPhone Done button.
+  Why             : Red should only appear when something is wrong.
+  Bugs            : None found.
+  Suggestion      : The "Register here!" and "Sign In" links are still red.
+                    Decide on them with number 15.
+  Tested          : The files compile and the iPhone app bundles. Reviewed by the
+                    code-reviewer agent. Not seen on a phone or simulator.
+                    To test: tap each box on Login and check the Done button.
+                    Then try a wrong password: the error should still be red.
+  Commit          : Committed on branch fix/leftover-reds. Not pushed.
+
 1 Jan 2027 - Number 5: Set Totals only mentions Apple Health if connected
   Files and lines : components/AddMacrosModal.js: line 215.
   Why             : You asked for it. iPhone users who hadn't connected Apple

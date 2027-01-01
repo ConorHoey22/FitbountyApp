@@ -116,6 +116,8 @@ STILL OPEN
        Android testing (number 8). Doesn't affect iPhone.
 
 [ ] 14. Reds that could be mistaken for errors
+       Finished 31 Dec 2026 on branch fix/leftover-reds. Not merged or seen on a
+       phone yet.
        - Login and Register: the box you're typing in has a red border.
          Suggestion: make it white.
        - Weight Tracker: the "kg down" text is red.

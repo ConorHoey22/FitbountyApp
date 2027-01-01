@@ -160,7 +160,7 @@ export default function LoginScreen() {
                 <Ionicons
                   name="mail-outline"
                   size={18}
-                  color={emailFocused ? ACCENT : WHITE}
+                  color={WHITE}
                   style={styles.inputIcon}
                 />
                 <DoneInput
@@ -189,7 +189,7 @@ export default function LoginScreen() {
                 <Ionicons
                   name="lock-closed-outline"
                   size={18}
-                  color={passwordFocused ? ACCENT : WHITE}
+                  color={WHITE}
                   style={styles.inputIcon}
                 />
                 <DoneInput
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   errorText: {
-    color: BORDER_ERROR,
+    color: WHITE,
     fontSize: 13,
     ...font('500'),
     flex: 1,
