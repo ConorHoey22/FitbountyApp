@@ -1,0 +1,1775 @@
+FITBOUNTY - PLAN FOR THE OPEN ITEMS
+==============================================================================
+Updated: 31 Dec 2026     Based on: branch DEV, commit 1fec76a5
+This is how things stood on 31 Dec 2026. Some of it has been built since. See
+stillopen.txt and changelog.txt for where things are now.
+
+This is a plan only. No code, database or setting was changed.
+Nothing here gets built until you approve it.
+
+APPROVALS
+  31 Dec 2026: the owner approved this plan as a whole.
+  31 Dec 2026: the owner approved F1 (limit workouts goal to 1 to 7). Not built yet.
+     Planned change: only accept 1 to 7 in Update Plan, and treat any saved
+     number above 7 as 7 in the Planner, so stuck users are freed too.
+  31 Dec 2026: F2 (shared phone) has a full plan. To be built later.
+  31 Dec 2026: F3 (lost weights and week plan) to be looked at again later.
+  31 Dec 2026: the owner approved F6 (missing steps). Not built yet.
+  31 Dec 2026: F5 (XP given twice) left for later.
+  31 Dec 2026: the owner chose an offline approach, XP included (number 27).
+     Planned and APPROVED. Not built yet. Go through its risks with the owner
+     when building starts, before any code.
+  31 Dec 2026: the owner approved F8 (gym weight units, with a kg or lbs choice
+     for each workout). Not built yet.
+  31 Dec 2026: F9 (silent failed saves) will be covered by number 27.
+  31 Dec 2026: the owner approved F10 (setup not really saving). Not built yet.
+  31 Dec 2026: the owner approved F11 (login message). Not built yet.
+  31 Dec 2026: the owner approved F12 (Weight Tracker unit). Not built yet.
+  31 Dec 2026: the owner approved F13 (keep and show half pounds). Not built.
+  31 Dec 2026: the owner APPROVED number 16, with the suggested answers for
+     D1 to D8. Not built yet. This also lifts the hold on 9 and 18 to 21.
+  Still not approved: numbers 22, 23 and 24.
+
+It covers 21 of the 25 items in stillopen.txt, with the same numbers. Delete
+account (22) and Privacy policy (23) are new. Number 24, safety, is my
+suggestion. Numbers 25 (subscription plan) and 26 (water intake) are on the
+list but not planned yet.
+"File names (line 12)" are there for whoever builds it. You can skip them.
+
+
+==============================================================================
+SUMMARY (ONE PAGE)
+==============================================================================
+
+THE BIG ONE: NUMBER 16, CHECK-IN DAY
+  - One question per screen: name, weight, goal, workout days, cardio, steps,
+    check-in day. Then the Planner and Macros, as today.
+  - The user picks one day, such as Wednesday. Their week is then Wednesday to
+    Tuesday, everywhere in the app. The next Wednesday is the check-in and the
+    first day of the new week.
+  - They can change the day later in Settings. The week they are in simply
+    runs on until the new day. It never gets shorter, nothing is lost, and
+    the XP can't be earned twice.
+  - People already using the app stay on Monday until they choose a day.
+
+GOOD NEWS
+  - The app adds up the week in one place, and saves activity day by day. So
+    the week can start on any day without losing old activity.
+  - 18 of the 21 plans should only need "eas update". 7 and 13 need a new
+    Android build, and 8 needs one to test on.
+
+THE THREE THINGS THAT WORRY ME MOST
+  These are not on your list. I found them while reading. Details at the end.
+  1. A user can lock themselves out of Home. If they set a workouts goal over
+     7 in Update Plan, the Planner can never be completed. (F1)
+  2. If two people use the same phone, the second can see the first one's
+     food for today, their week plan and their workout notes. (F2)
+  3. Weights are only saved on the phone. A new phone, or deleting the app,
+     loses them all. (F3)
+  I suggest fixing 1 and 2 before anything else. Both are small.
+
+WHAT I COULD NOT CHECK
+  - The live Supabase database. I only read the code. I can't see whether each
+    table is protected so users only see their own rows, what type each column
+    is, or how sign-up emails are set up.
+  - Anything on a real phone. Nothing in this plan was run or tested.
+  - Which version is on your testers' phones.
+  - Outside services (MyFitnessPal, Supabase email, Apple and Google rules):
+    from a quick web search, not tried. Check them again before building.
+
+
+==============================================================================
+DECISIONS FOR YOU (MOST IMPORTANT FIRST)
+==============================================================================
+Reply with the number and "yes", or the letter you want instead.
+ANSWERED 31 Dec: D1 to D8 approved as suggested.
+
+ D1. Should the weekly goals follow the check-in day?
+     A) Yes, one week for everything   B) No, goals stay Monday to Sunday
+     Suggestion: A. Two different weeks would confuse people.
+
+ D2. What happens when someone changes their check-in day?
+     A) The current week runs on until the new day (8 to 13 days, once)
+     B) The current week ends as normal, then there are 1 to 6 days in between
+     C) The current week is cut short
+     Suggestion: A. Nothing is lost, it's one sentence to explain, and nobody
+     gets extra XP. C makes goals unfair and could be used to earn XP faster.
+
+ D3. Someone signs up on Monday and picks Wednesday. What are the days before?
+     A) "Warm-up days": daily goals work, the weekly goals start on Wednesday
+     B) The first week starts now and is longer than 7 days
+     Suggestion: A. It matches your rule that the program starts on that day.
+
+ D4. Must existing users pick a day?
+     A) No. They stay on Monday, and Home shows a card asking them once
+     B) Yes. Home is blocked until they pick
+     Suggestion: A.
+
+ D5. What happens on the check-in day itself?
+     A) A friendly card on Home: log your weight, see last week. Can be skipped
+     B) They must complete it before using the app (an idea in your info.txt)
+     Suggestion: A. Being forced to weigh yourself is hard for some people.
+
+ D6. Is the order of the setup questions right?
+     Name, weight, goal, workout days, cardio, steps, check-in day.
+     Suggestion: yes. The reasons are in number 16.
+
+ D7. Can the check-in day be skipped in setup?
+     Suggestion: no, it's one tap. The screen says it can be changed later.
+
+ D8. Should goals reached late still count? Example: a workout done offline on
+     Tuesday uploads on Wednesday, after the week has ended.
+     A) Yes, last week is checked one more time   B) No, as today
+     Suggestion: A, as a small extra. B is fine for a first version.
+
+ D9. Fix the two urgent problems first (F1 locked out of Home, F2 seeing
+     another person's food)?
+     Suggestion: yes, before number 16.
+
+D10. Should weights be saved to the user's account?
+     A) Keep on this phone only   B) Save to the account, protected per user
+     Suggestion: B, but tell users clearly. Weight is health data, so it's
+     your call. It needs a new table. It isn't needed for 16, 19, 20 or 21.
+
+D11. Number 9: should the app suggest a calorie number?
+     A) Words only for now, no number
+     B) A rough number from weight alone
+     C) A proper estimate. Also needs height, age and sex
+     Suggestion: A now. C later, after a dietitian has checked it. B can be
+     wrong enough to harm someone, such as a person already underweight.
+
+D12. Nutrition XP is given for eating UP TO OR OVER the calorie target. Is that
+     right for someone whose goal is Lose Weight?
+     Suggestion: give it for being close to the target (within 10%), for every
+     goal. Never give XP for eating less.
+
+D13. Number 2: how should Forgot Password work?
+     A) Email a code, typed into the app   B) Email a link that opens the app
+     Suggestion: A. B needs a new build. Both need an email service set up.
+
+D14. Number 4: once a day for each activity. Does Workout Mode count too?
+     Suggestion: yes. One lot of 50 XP a day for workouts, however it's logged.
+     Today someone can finish empty workouts again and again for XP.
+
+D15. Number 17: what should each switch do?
+     Suggestion: see the table in number 17. In short: everything is off until
+     the user turns it on, except the rest timer.
+
+D16. Number 19: what does the graph show ON the check-in day?
+     Suggestion: the week that just finished, with both check-in weights.
+     From the next day it shows the new week. Arrows move between weeks.
+
+D17. Should Macros Setup have a "Skip for now"?
+     Suggestion: yes. Today a new user can't reach Home without typing four
+     nutrition numbers they may not know.
+
+D18. ANSWERED 31 Dec: yes, plan "Delete my account" and a privacy policy.
+     They are numbers 22 and 23.
+
+D19. Number 18: which small labels should go?
+     Suggestion: remove labels that only repeat the title. Keep the ones that
+     tell you something, such as the day name and "LEVEL UP". List in 18.
+
+D20. Number 15: which reds look wrong to you?
+     Suggestion: go through the table in number 15 and write yes or no.
+
+D21. Number 12: the round buttons at the top of Home are too small, but three
+     bigger ones don't fit on small iPhones. What gives?
+     Suggestion: move Sync off the top row. Pulling Home down does the same.
+
+D22. Number 3: where is Lock in Mode saved, and what if a day is missed?
+     Suggestion: saved to the account, and a missed day never resets it to 0.
+
+D23. Number 7: Health Connect before or after the first Android release?
+     Suggestion: after. Test the app as it is first (number 8).
+
+D24. Number 6: when does Health debug go?
+     Suggestion: after your Apple Health tests pass, and before anyone outside
+     your test group gets the app.
+
+ Added 31 Dec. The numbers carry on, but D25 to D28 matter as much as D9.
+
+D25. Number 22: delete the account straight away, or wait 30 days?
+     Suggestion: straight away.
+
+D26. Number 23: who checks the privacy policy?
+     Suggestion: a solicitor or privacy adviser, once, before release.
+
+D27. Number 24: add a safety message and terms?
+     Suggestion: yes. It's a suggestion of mine, not on your list yet.
+
+D28. Is there an age limit?
+     Suggestion: 18 and over to begin with.
+
+D29. XP for the check-in, not for the weight?
+     Today, logging a weight gives 100 XP once a day. That can push people to
+     weigh themselves when it isn't good for them.
+     A) 100 XP for finishing the weekly check-in, with or without a weight. No
+        XP for logging a weight   B) Keep it as it is
+     Suggestion: A. Someone who weighs in daily would earn less than today.
+
+
+==============================================================================
+RECOMMENDED BUILD ORDER, AND WHY
+==============================================================================
+
+ First    The Supabase check. Make sure users can only see their own data.
+          No code. It's the list "TO CHECK IN SUPABASE" near the end.
+          Then F1 and F2, if you say yes to D9. Small and urgent.
+
+ Step 1   16   Everything about "the week" depends on it.
+
+ Step 2   22   Delete account. Uses the work from F2.
+          23   Privacy policy.
+          24   Safety message, if you say yes to D27. Same screens as 23.
+          These come before anything new is saved to accounts (3 and D10), and
+          before the food advice in 9. The policy and terms can be written while
+          16 is being built.
+
+ Step 3   (on hold until you confirm 16)
+          21   Tiny fix. Makes the weights right before the graph is changed.
+          20   Same graph as 19, so do them together.
+          19   Needs the check-in day.
+          18   Quick, and new screens should not get labels you'll remove.
+          9    Needs the goal question's final place and wording.
+
+ Step 4    4   Small. Stops people collecting XP that has to be taken back.
+           2   Needed before release. People are locked out without it.
+          17   Reminders use the check-in day from 16.
+           5   One line of text.
+
+ Step 5   14   Mostly done already. Finish it with 15.
+          15   Colours before layout, so screens aren't checked twice.
+          12   Last of the design work, one screen at a time.
+
+ Step 6   13   The icon needs a new Android build, so do it just before 8.
+           8   Test the new build.
+           7   A big job. Only once the app is known to work on Android.
+           3   A new feature. It uses 17, and nothing is waiting for it.
+           6   The last clean-up, before release.
+
+ Each item gets its own branch from DEV, its own test, and your approval.
+
+WHAT NEEDS A NEW BUILD
+  New Android build : 13, and 7. (8 needs a build to test on.)
+  "eas update"      : all the others.
+  This assumes the phones already have app version 1.0.1. An update only
+  reaches builds with the same version (app.json, "runtimeVersion").
+  I can't see which version your testers have.
+
+  IMPORTANT for 16: the database change must be made BEFORE the update is
+  sent. In the other order, setup would fail for every new user.
+
+
+==============================================================================
+STEP 1
+==============================================================================
+
+------------------------------------------------------------------------------
+16. ONBOARDING: START DAY AND CHECK-IN DAY            Priority 1   Size: large
+------------------------------------------------------------------------------
+
+1. WHAT HAPPENS TODAY
+
+ Setup
+  - 7 questions: name, goal, unit, weight, workout days, steps, cardio.
+    (screens/CreateUserPlan.js, lines 23-31)
+  - Name, goal and unit are required. The rest can be skipped.
+  - Everything is saved in one go at the end (lines 130-145). If the app is
+    closed halfway, the answers are lost.
+  - After setup come the Planner (up to 3 screens) and Macros (5 screens).
+    Home sends the user to each (utils/useHomeData.js, lines 34-39).
+    That's about 15 screens before Home, with three different designs.
+
+ The week
+  - No check-in day is saved anywhere.
+  - "The week" is Monday to Sunday, set in one place
+    (utils/activityHistory.js, lines 19-23).
+  - Activity is saved one row per day. The weekly totals come from a database
+    view called weekly_activity, which adds up Monday weeks (lines 110-123).
+
+ What uses the week
+  - Weekly Plan card on Home, and its totals     utils/useHomeData.js 105-132
+  - "Done this week" on Today's Plan        components/home/todayGoals.js 23-24
+  - Weekly XP: 150 for each goal, 200 for all    utils/ringRewards.js 75-131
+  - Weekly goal pop-ups, once a week             utils/targetHits.js 11-31
+  - Edit Week                         components/EditWeeklyStatsModal.js 22-57
+  - Planner: the list of days, Monday first
+                                      screens/PlanYourWeekScreen.js 20-28
+  What does NOT use it
+  - Weight graph: the last 7 entries    screens/WeightTrackerScreen.js line 100
+  - The saved plan: it's by day name, so it works with any start day.
+  - screens/CreateMyPlan.js has its own Monday list, but nothing in the app
+    opens that screen. Leave it alone.
+
+2. PROPOSED CHANGE
+
+ THE RULES, IN PLAIN WORDS
+  Rule 1. A week starts on the check-in day and lasts 7 days.
+          Example: Wed 6 Jan to Tue 12 Jan. Check-in: Wed 13 Jan.
+  Rule 2. The check-in day is day 1 of the NEW week. What you do that day
+          counts for the new week. Your weight that day is used twice: as the
+          end of the old week and the start of the new one.
+  Rule 3. If you change your day, the week you're in gets longer. It never
+          gets shorter.
+  Rule 4. A week always starts at midnight, on the phone's own clock.
+
+ PART A. The week itself (no change on screen yet)
+  A1. Add the database columns (see "Database changes" below).
+  A2. Make one new helper that answers: when did this week start, when does it
+      end, is this a warm-up day?        New file: utils/checkInWeek.js
+  A3. Weekly totals: add up the daily rows between those two dates, instead of
+      using the Monday view.             utils/activityHistory.js
+  A4. Home, XP and Edit Week use the new helper.
+                                         utils/useHomeData.js
+                                         utils/ringRewards.js
+                                         components/EditWeeklyStatsModal.js
+  A5. No check-in day saved = Monday, exactly as today. So part A can be sent
+      out safely before the rest.
+  Builder's note: Home loads the profile and the totals at the same moment
+  (useHomeData.js 199-200). The totals will now need the profile first, or
+  the wrong week could flash up. Use the copy saved on the phone.
+
+ PART B. The new setup                   screens/CreateUserPlan.js
+  B1. New order, new wording, and the check-in day screen.
+  B2. Kg, stone and pounds move onto the weight screen.
+  B3. The Planner lists the days starting from the check-in day.
+                                         screens/PlanYourWeekScreen.js
+
+ PART C. Changing the day later
+  C1. New row in Settings, and one new screen.
+                                         screens/SettingsScreen.js, App.js
+                                         New file: screens/CheckInDayScreen.js
+  C2. The card on Home for existing users.
+                                     New file: components/home/CheckInCard.js
+
+ PART D. The check-in on Home
+  D1. The same card on the check-in day: log weight, see last week.
+  D2. The Weekly Plan card shows its dates, such as "Wed 6 - Tue 12 Jan".
+                                         components/home/WeekCard.js
+  Also update DBInformation.txt and testcases.txt.
+
+ Suggestion: build and test A, B, C and D one at a time.
+
+ SETUP: THE ORDER AND THE WORDS
+  Same design as now: logo, progress bar, one question, Next.
+
+  1 of 7   What's your name?
+           Box: "Your first name"
+           Required.
+           If empty: "Please enter your name."
+
+  2 of 7   What do you weigh today?
+           Buttons: kg | st | lbs      then one box (two for stone)
+           Small text: "This is your starting point. You can add it later."
+           Can be skipped. The unit still gets saved.
+
+  3 of 7   What's your main goal?
+           Lose weight / Stay the same / Build muscle / Just keep fit
+           Required.
+           If empty: "Please pick one."
+
+  4 of 7   How many days a week do you want to work out?
+           Buttons 1 to 7
+           Small text: "Start small. You can change this any time."
+           Can be skipped.
+
+  5 of 7   How many minutes of cardio a week?
+           Box: "Minutes"
+           Small text: "Walking fast, running and cycling all count."
+           Can be skipped.
+
+  6 of 7   How many steps a day?
+           Box: "Steps"
+           Can be skipped.
+
+  7 of 7   Pick your check-in day
+           Small text: "Your week starts on this day. It's also when you check
+           in and see how your week went."
+           Seven rows, Monday to Sunday. Today's row says "Today".
+           Once a day is tapped, this shows below the list:
+             "Your weeks run Wednesday to Tuesday.
+              Your first week starts Wed 6 Jan.
+              Your first check-in is Wed 13 Jan."
+           Required. Small text at the bottom: "You can change this later in
+           Settings."
+           Button: FINISH
+
+  Why this order
+   - Name first: easy and friendly. Weight second, as in your example.
+   - The unit is on the weight screen, so nobody sees "Please go back and
+     select a unit first" (shown today, lines 225-230).
+   - Workout days, cardio and steps are together. They're all goals.
+   - Check-in day last, because it makes sense once you know what the week is
+     for. The Planner comes straight after and starts on that day.
+
+  Back and skip
+   - Back arrow from screen 2 onwards. Answers are kept, as now.
+   - Android's own back button should do the same. Today it isn't handled in
+     setup, so it may close the app. (Not tested.)
+   - "Skip this step" shows only on screens that can be skipped. Skipping
+     clears what was typed there, so a half-typed number isn't saved.
+   - If saving fails, the user stays on the last screen with their answers:
+     "Couldn't save. Check your internet and try again."
+   - Later, once number 17 is done: a last screen, "Want a reminder on your
+     check-in day?" with "Yes, remind me" and "Not now".
+
+  Suggested extras (not included unless you say yes)
+   - Titles for the three parts: "1 About you, 2 Your week, 3 Your food". It
+     would make the 15 screens feel like one journey.
+   - Keep half-finished answers on the phone, and delete them after setup.
+     They include weight, so I'd rather ask first.
+
+ CHANGING THE DAY AFTER SETUP
+  Where:   Settings > "Check-in day", showing the day now, such as "Wednesday".
+  Screen:  the same seven rows, with the current day ticked.
+  After tapping a new day, before anything is saved:
+             "Change to Friday?
+              This week will run until Thu 21 Jan, so it's 9 days this time.
+              Your goals and progress stay the same.
+              Your new week and check-in start Fri 22 Jan."
+              [Change my day]   [Keep Wednesday]
+  Needs internet. Offline, the button is off and the usual message shows.
+
+  What happens to the week in progress
+   - Length:   it runs on until the first new day AFTER its normal end. That
+               makes it 8 to 13 days, one time only.
+               Example: the week began on Wed 13 Jan and would end on Tue 19.
+               Change to Thursday: 8 days. Friday: 9. Tuesday: 13.
+   - Goals:    same numbers. The extra days make them easier, never harder.
+   - XP:       each weekly reward is still given once for that week.
+   - Progress: all kept. Nothing is moved or deleted.
+   - Graph:    shows the whole longer week, up to 14 weights.
+   - Planner:  same days. The extra days repeat the plan. If the weekly goal
+               is already met, they say "Done this week", as now.
+  When it takes effect: the change is saved at once. The new week begins on
+  the new day.
+
+  Changing your mind, and abuse
+   - They can pick again, or go back, during the normal 7 days. The end date is
+     always worked out from the same normal end, so it can't be pushed out
+     further and further.
+   - Once the extra days have begun, it's locked until the new week starts:
+     "You can change this again from Fri 22 Jan."
+   - Why there's no double XP: rewards are remembered by the date the week
+     STARTED (ringRewards.js 78-86). Changing the day doesn't move that date.
+   - Why there's nothing to gain: longer weeks mean fewer rewards, not more.
+     So no "once a month" limit is needed.
+
+ DIFFERENT SITUATIONS
+  - Signs up on another day (Monday, picks Wednesday): Monday and Tuesday are
+    warm-up days. Today's Plan and daily XP work. The Weekly Plan card says
+    "Warm-up days. Your first week starts Wed 6 Jan." No weekly XP yet, and no
+    0 out of 3 on day one.
+  - Picks today: week 1 starts right away.
+  - Finishes setup just after midnight: use the start date that was shown.
+  - Existing users: nothing changes until they pick. Home shows a card:
+      "New: choose your check-in day
+       Your week starts on Monday now. You can pick any day."
+       [Choose a day]   [Keep Monday]
+    Either button removes the card for good. Picking a day follows the same
+    "week runs on" rule. Use a card, not a pop-up, because Today's Plan
+    already pops up when the app opens (Home.js 65-69).
+  - Missed check-in: the new week starts anyway. The card stays until it's done
+    or skipped, or the next check-in day comes. Nothing is lost and there's no
+    telling off: "Ready to check in? It takes a minute."
+  - Away for weeks: only the latest check-in is asked for, not all of them.
+  - Time zones: the phone's own date is used, as today. Flying somewhere can
+    make one day longer or shorter, but the same date can't pay XP twice.
+  - Clocks going forward or back: count calendar days, not hours.
+  - Midnight: Home already refreshes at midnight (useHomeData.js 189-197). The
+    new week will show then.
+  - Offline: the profile is already kept on the phone (lib/GetProfile.js 19-25),
+    so the app still knows the check-in day. Weekly totals still need internet,
+    as today.
+  - Two phones: the day is saved to the account, so both agree. But the record
+    of XP already given is kept on each phone (ringRewards.js line 25), so a
+    second phone can pay the weekly XP again. That happens today too. (F5)
+
+ THE CHECK-IN CARD (part D)
+     "It's your check-in day"
+      Last week: 3 of 3 workouts. 90 of 120 cardio minutes. 52,000 steps.
+      [Log my weight]   [Check in without it]
+   After logging: "Thanks! Your new week has started."
+   - Both buttons finish the check-in and give the same 100 XP, once a week.
+     Nobody is paid for weighing themselves. (D29)
+   - A small "Not this week" link closes the card, with no XP.
+   - Last week's result is compared with the goals saved NOW. Old goals aren't
+     kept, so if the goals were changed, last week could look different.
+
+ DATABASE CHANGES (described only, nothing was run)
+  Two new optional columns on userProfiles, both plain dates with no time:
+   - checkInFrom          the first day of the current pattern. The check-in
+                          day is worked out from it, so the two can't disagree.
+   - previousCheckInFrom  the pattern before the last change. Empty if the day
+                          was never changed.
+  Both empty = Monday weeks. No existing row needs changing.
+  Not needed: changes to daily_activity or the weekly_activity view. Leave the
+  view in place, because older versions of the app still use it.
+  Before running it: make a backup, and check that a user can only read and
+  change their own userProfiles row. I couldn't confirm that.
+
+3. HOW THE USER WILL USE IT
+   Sign up, answer 7 short questions, plan the week, reach Home. Once a week a
+   card says it's check-in day. If the day doesn't suit them, they change it in
+   Settings.
+
+4. CONFLICTS AND POSSIBLE CONFUSION
+   - Number 19 (graph) must use the same week. Number 17 (reminders) must move
+     when the day changes.
+   - "Check-in day" and "start of the week" are the same day. Always say
+     "check-in day", so there's one name to learn.
+   - The unit is also used for gym weights. Someone who picks stone sees gym
+     weights marked "Stone" today. (F8)
+   - Setup asks how many workout days, and the Planner then asks which days.
+     That's two questions about one thing. Keep both for now.
+   - Edit Week on the first day of a new week can only change that one day.
+     Last week can't be edited any more. That's the same as Mondays today.
+
+5. RISKS
+   - Highest: a mistake in the date sums would show wrong totals or pay XP
+     twice. That's why part A is tested alone, with many dates.
+   - Sending the update before the database change breaks setup.
+   - Someone on an old version of the app still sees Monday weeks.
+   - Steps are only read from Apple Health for TODAY. If the app isn't opened,
+     and Apple doesn't wake it, that day's steps are missing from the week.
+     Already true, but a check-in summary would make it easier to notice. (F6)
+
+6. OPEN QUESTIONS
+   See D1 to D8 and D17. One more, small:
+   - The goal names today are Lose Weight, Maintenance, Gain Muscle and Just
+     keep Fit. Are the simpler names above OK?
+     Suggestion: change only the words on screen and keep the saved names, so
+     old accounts still match.
+
+7. HOW TO TEST IT
+   - Dates, checked on a computer first: all 7 days, year end, 29 February,
+     clock changes, and every possible change of day.
+   - New account: pick today, then another account: pick another day.
+   - Change the day, change it back, then change it again in the extra days.
+   - Existing account: totals and XP are the same before and after the update.
+   - Reach a weekly goal, change the day, and check the XP isn't given again.
+   - Move the phone's date to the day before, the day, and after check-in.
+     Use a test account, because this can give XP.
+   - Airplane mode, a second phone, and skipped answers.
+   - Update tests 14-19 and 61 in testcases.txt.
+
+8. BUILD OR UPDATE
+   "eas update" is enough. Database change first.
+
+
+==============================================================================
+STEP 2 - PRIVACY AND SAFETY (ADDED 31 DEC 2026)
+==============================================================================
+
+------------------------------------------------------------------------------
+22. DELETE MY ACCOUNT        Needed for release   Size: medium
+------------------------------------------------------------------------------
+
+1. TODAY
+   There's no way to delete an account. Log out is the last row in Settings
+   (screens/SettingsScreen.js, lines 157-173), and it only logs out.
+2. CHANGE
+   Deleting erases everything saved about THAT user, for good. Nobody else's data
+   is touched.
+
+   What gets erased
+    In the database
+      userProfiles              name, goal, weight, goals, macros, XP, level
+      daily_activity            steps, cardio and workouts for each day
+      exercise_logs             every set they did
+      personal_records          their PRs
+      rewards                   their own rewards
+      user_workouts             their custom workouts, and the exercises in them
+      Login                     email and password
+      Later: any table added by 3 (Lock in Mode) or D10 (weights)
+    Not erased, because it isn't personal
+      tempWorkouts              the workouts every user sees
+      weekly_activity           only a sum of daily_activity, so it empties itself
+    On this phone
+      Weights, plan, food, tasks, notes, workout in progress, workouts waiting
+      to upload, rewards given, saved copies and reminders.
+    What we can't erase
+      Data in Apple Health or MyFitnessPal. It belongs to those apps.
+      Supabase backups. On the paid Pro plan, daily backups are kept for 7 days.
+      On the free plan there are none. I don't know which plan you have. The
+      privacy policy must say how long backups last.
+
+   Steps to build
+    a. In Supabase: check that every table above is linked to the user's login,
+       so deleting the login deletes the rows too. Only the custom workouts
+       tables show this in the project. The others need checking first.
+    b. Add one small server function (a Supabase "Edge Function"). It checks who
+       is logged in and deletes that person only. It must never accept a user id
+       sent by the app, or someone could delete another person's account.
+       The app can't do this itself. It needs a secret key that must never be
+       put inside the app.
+    c. Add the row and the screen. Clear the phone only after the server says
+       the account is gone.
+   Files: SettingsScreen.js, App.js, new files: screens/DeleteAccountScreen.js,
+   utils/clearUserData.js and supabase/functions/delete-account
+3. USER
+   Settings > "Delete my account", under Log out. Then three short steps:
+     Step 1   "Delete your account?
+               This erases your profile, workouts, PRs, weights, food, rewards
+               and XP. It can't be undone."
+               [Continue]   [Keep my account]
+     Step 2   "Enter your password to confirm."
+               [Delete for good]   [Cancel]
+     Step 3   "Your account is deleted. Thanks for training with us."   [OK]
+   Then the Login screen shows. No begging to stay, and no guilt.
+   If it fails: "We couldn't delete your account. Nothing was lost. Please try
+   again." Needs internet.
+4. CONFLICTS AND CONFUSION
+   - F2: the phone must know whose data is whose first. Do F2 before this.
+   - 2: someone who forgot their password can't confirm. They reset it first.
+   - 17: cancel their reminders too.
+   - Log out and Delete are both red and close together. Leave a gap.
+   - Any new table added later must be added here too. Make it a rule.
+5. RISKS
+   - High: it can't be undone. Try it on a test project or test accounts first.
+   - Half deleted is the worst result. Linking the tables to the login means it
+     all goes together, or nothing goes.
+   - A second phone may show old saved data until it's online again. When the
+     app sees the account is gone, it should clear that phone too.
+6. QUESTIONS
+   - D25: straight away, or after 30 days to change their mind?
+     Suggestion: straight away. It's simple, and it's what they asked for.
+   - Offer "Download my data" first? Suggestion: not at first. Users have the
+     right to ask for their data, so for now they can email you.
+   - Google also mentions a web link where people can ask for deletion without
+     having the app. Suggestion: make one simple web page, next to the policy.
+7. TEST
+   Use two test accounts, both with data in everything. Delete one.
+   - Check every table: nothing left for the first, all still there for the
+     second.
+   - Log in with the deleted account: refused. Register again with the same
+     email: starts empty.
+   - Wrong password, no internet, app closed halfway, a second phone, and an
+     offline workout still waiting.
+8. "eas update" is enough for the app. The server function and any database
+   links go in first.
+
+------------------------------------------------------------------------------
+23. PRIVACY POLICY        Needed for release   Size: medium
+------------------------------------------------------------------------------
+I'm not a lawyer. This is a plan, and a draft to have checked, not legal advice.
+
+1. TODAY
+   There's no privacy policy or link in the app. Apple asks for one from any app
+   that reads Apple Health. Google asks for one in the store and in the app.
+2. CHANGE
+   a. Write the policy in plain words. These are the parts, with what I know from
+      the code. Anything in [ ] is for you to fill in.
+       Who we are          [your name or company, and a contact email]
+       What we save        Email. First name. Goal, weight at setup, workout,
+                           cardio and step goals. Macros targets. Daily steps,
+                           cardio and workouts. Sets, reps, weights and PRs.
+                           Custom workouts and rewards. XP and level.
+       Stays on the phone  Weights you log, food totals, week plan, Mind Dump
+                           tasks and exercise notes.
+       Apple Health        Read only, and only if you say yes. Steps are saved to
+                           your account. Food, sleep, heart rate variability and
+                           resting heart rate are not.
+       Why                 To run the app and show your progress. Nothing else.
+       Who else sees it    Supabase stores it. Expo sends app updates. Later, the
+                           email service from number 2. I found no adverts and no
+                           tracking in the code. We never sell your data.
+       Where it's kept     [the Supabase region. Look in the dashboard]
+       How long            Until you delete your account, plus backups.
+                           [how many days]
+       Your rights         See it, correct it, delete it, change your mind, and
+                           complain to the ICO (the UK privacy regulator).
+       Age                 See D28.
+       Changes             We'll tell you in the app.
+   b. Put it on a web page. The stores need a link.
+   c. Show the link in Settings, and on Register above the button.
+   d. Ask clearly about health data. In the UK, health data needs extra care, and
+      a clear yes is the usual way. On Register, one box, not ticked for them:
+        "I agree to FitBounty saving my health and fitness data, such as my
+         weight and activity, to run the app."
+      Save the date they agreed. Existing users see it once.
+   e. Fill in the privacy questions in both stores, so they match the policy.
+   Files: RegisterScreen.js, SettingsScreen.js, Home.js, and a new column on
+   userProfiles for the date
+3. USER
+   Reads one short sentence and ticks one box. The full policy is one tap away.
+4. CONFLICTS AND CONFUSION
+   - It must always match the app. Update it when 2, 3, 7 or D10 is built.
+   - 6: Health debug can share raw health data. Remove it before release.
+   - 24 adds to Register too. Build them together, so it stays short.
+5. RISKS
+   - A policy that says something untrue is worse than a short one.
+   - The Supabase check in "First" matters most. A policy can't promise privacy
+     if one user can read another's data. I couldn't confirm that they can't.
+   - If someone says no, the app can't save their data. Say so kindly.
+6. QUESTIONS
+   - D26: who checks it? Suggestion: a solicitor or a privacy adviser, once,
+     before release.
+   - Where does the page live? Suggestion: on the web domain you need for
+     number 2 anyway.
+   - Do you need to register with the ICO and pay a small yearly fee? Probably,
+     but I couldn't confirm it. The ICO website has a short self-check.
+   - You may also need a short written risk check, called a DPIA. The ICO says
+     it's more likely with health data. Ask the adviser.
+7. TEST
+   Links open on iPhone and Android. Register is off until the box is ticked.
+   The date is saved. Existing users are asked once. Then read the policy next
+   to the app, line by line.
+8. "eas update" is enough. The new database column goes in first.
+
+------------------------------------------------------------------------------
+24. SAFETY MESSAGE AND TERMS                          Suggested      Size: small
+------------------------------------------------------------------------------
+From your question: "If a user gets injured, it's not our fault, is it?"
+This one is my suggestion. It's not in stillopen.txt until you say yes.
+I'm not a lawyer. Please ask one, because this matters.
+
+THE HONEST ANSWER
+   Not automatically your fault, but not automatically safe either.
+   - If someone hurts themselves by choosing a weight that's too heavy, that
+     alone doesn't make it your fault.
+   - If the app was careless, for example with unsafe advice, you could be
+     responsible.
+   - A line saying "we're not responsible for injuries" doesn't fix that. In the
+     UK, a business can't use its terms to escape responsibility for injury or
+     death caused by its own carelessness (Consumer Rights Act 2015, section 65).
+     It also says that agreeing to the terms doesn't mean the user accepted the
+     risk. Other countries have other rules.
+   What really protects you, and your users: safe content, clear warnings,
+   insurance and legal advice.
+
+1. TODAY
+   The only warning is about macros (UpdateMacrosPlan.js 199). There's nothing
+   before a workout, and no terms.
+2. CHANGE
+   a. One screen before the first workout:
+        "Before you start
+         Check with your doctor first if you have a health condition, an injury,
+         or you're pregnant.
+         Start light. Stop if you feel pain, dizzy or short of breath.
+         FitBounty isn't medical advice."
+         [I understand]
+      Save the date. Keep the text in Settings > Safety.
+   b. Ask people to confirm their age on Register. (D28)
+   c. Have a qualified trainer check the built-in workouts and rest times.
+   d. Write short terms. Have a solicitor check them with the policy.
+   e. Ask an insurer about cover for a fitness app.
+   Files: RegisterScreen.js, SettingsScreen.js, WorkoutModeScreen.js, one new
+   screen, and a new column on userProfiles
+3. USER
+   Sees it once, reads four short lines, taps one button.
+4. CONFLICTS
+   9 (food advice) and 3 (100 days in a row) carry the same kind of risk. Check
+   their words at the same time.
+5. RISKS
+   - People tap past warnings. Keep it short, so it gets read.
+   - The warning is there to keep people safe, not to shift blame to them.
+6. QUESTIONS
+   - D27: build this? Suggestion: yes, with 23.
+   - D28: age limit? Suggestion: 18 and over to begin with. Younger people need
+     extra protection, and the calorie advice isn't right for them.
+   - Are you trading as yourself or as a company? It changes what you risk
+     personally. Ask an accountant or solicitor.
+7. TEST
+   Shows once for each account, before the first workout, also offline. Saved to
+   the account, so a new phone doesn't ask again.
+8. "eas update" is enough. The new database column goes in first.
+
+
+==============================================================================
+STEP 3 - ON HOLD UNTIL YOU CONFIRM NUMBER 16
+==============================================================================
+
+------------------------------------------------------------------------------
+21. STONE CAN SHOW "14LBS"                                         Size: tiny
+------------------------------------------------------------------------------
+On hold. Doesn't really need 16. It's the safest one to do early.
+
+1. TODAY
+   The pounds are rounded after the stones are taken out, so 13.6 becomes 14.
+   76 kg shows "11st 14lbs". (screens/WeightTrackerScreen.js, lines 77-82)
+   The trend already does it the right way (lines 91-97).
+2. CHANGE
+   a. Turn the weight into pounds and round to the nearest HALF pound first.
+      Then split into stones. 76 kg is 167.5 lbs, so it shows "11st 13.5lbs".
+      DECIDED 31 Dec 2026 by the owner: show half pounds.
+      Whole numbers show without ".0", such as "11st 6lbs". The kg down / up
+      text in stone uses the same rule.
+   b. Put this in one shared place, used by the graph too.
+   File: screens/WeightTrackerScreen.js. New small file: utils/weightUnits.js
+3. USER
+   Just sees the right weight. Saved weights don't change.
+4. CONFLICTS
+   20 needs the same helper for the graph. Do this one first.
+5. RISKS
+   Very low.
+6. QUESTIONS
+   None. Half pounds: yes.
+7. TEST
+   76 kg = 11st 13.5lbs. 72.6 kg = 11st 6lbs. Enter 11st 6.5 and see it shown
+   the same. Also try weights just under and just
+   over a full stone. Check Today's Weight, Lowest and Recent Entries.
+8. "eas update" is enough.
+
+------------------------------------------------------------------------------
+20. WEIGHT GRAPH: POUNDS TEXT OVERLAPS THE BORDER                  Size: tiny
+------------------------------------------------------------------------------
+On hold. Doesn't really need 16, but it's the same graph as 19.
+
+1. TODAY
+   The graph leaves a fixed space for the numbers. "165.3 lbs" is too long.
+   (WeightTrackerScreen.js, line 242)
+2. CHANGE
+   a. Show only the number beside the graph, as you suggested.
+   b. Put a small title above it: "Weight (lbs)", so the unit isn't lost.
+   c. In stone, the graph shows 11.5, which looks like 11st 5 but means 11st 7.
+      Show "11st 7" there. Check that it fits.
+   File: screens/WeightTrackerScreen.js
+3. USER
+   Reads the graph without cut-off text.
+4. CONFLICTS
+   19 changes the same lines. Build together, test apart.
+5. RISKS
+   Low. "11st 13" is the longest text and may still be tight.
+6. QUESTIONS
+   Stone on the graph: A) "11st 7"  B) 11.5  Suggestion: A.
+7. TEST
+   kg, lbs and st, on the smallest phone you have, with a weight over 200 lbs.
+8. "eas update" is enough.
+
+------------------------------------------------------------------------------
+19. WEIGHT GRAPH: SHOW THE USER'S OWN WEEK                       Size: medium
+------------------------------------------------------------------------------
+On hold. NEEDS 16.
+
+1. TODAY
+   Shows the last 7 entries, whatever their dates. Two weights on one day are
+   two points. (WeightTrackerScreen.js, lines 100-110)
+2. CHANGE
+   a. Ask the helper from 16 for the start and end of the week.
+   b. Show the weights from check-in day to check-in day, both included.
+   c. If there are two weights on one day, use the last one.
+   d. Title: "This week, Wed 6 - Wed 13 Jan". Small arrows go back and forward.
+   e. Under the graph, once both check-in weights exist:
+      "Start 80.5 kg. End 79.9 kg."
+   f. On the check-in day, show the week that just finished. (D16)
+   g. Recent Entries stays as the newest 7, so nothing seems to vanish.
+   File: screens/WeightTrackerScreen.js
+3. USER
+   Opens Weight Tracker and sees just their week. Arrows show older ones.
+4. CONFLICTS AND CONFUSION
+   - The check-in day belongs to two weeks on the graph. That's on purpose.
+   - A longer week (after a change of day) can have 14 points. Show every other
+     day name so they don't touch.
+   - Warm-up days: show the weights since sign-up.
+   - Someone still on Monday: Monday to Monday.
+   - The setup weight has the date the account was made (weightLog.js line 35).
+5. RISKS
+   - Days with no weight: the graph spaces points evenly, so a 3-day gap looks
+     like 1 day. The day names help. A graph with real gaps is more work.
+   - Weights are only on this phone. (F3)
+6. QUESTIONS
+   - Show both check-in days? Suggestion: yes. That's the point of it.
+   - Nothing logged this week? Suggestion: "No weight logged this week yet" and
+     a Log weight button, not an empty graph.
+   - Colour a gain or loss? Suggestion: no. For Gain Muscle, up is good.
+7. TEST
+   0, 1, 2 and 7 weights. Two in one day. The day before, on and after the
+   check-in. A longer week. Update test 74.
+8. "eas update" is enough.
+
+------------------------------------------------------------------------------
+18. REMOVE THE RED LABELS AT THE TOP OF SCREENS                   Size: small
+------------------------------------------------------------------------------
+On hold. Doesn't need 16. The new screens in 16 simply won't have labels.
+
+1. TODAY
+   Weight Tracker and Login are done. No red ones are left, apart from "TEMP"
+   on Health debug (number 6). These similar white or navy labels remain:
+     Label              Where                               Suggestion
+     NEW ACCOUNT        RegisterScreen.js 182-184           remove
+     MACROS PLAN        UpdateMacrosPlan.js 163             remove
+     LOG WEIGHT         WeightTrackerScreen.js 299-301      remove
+     YOUR PLAN          UpdatePlanIndividual...js 220-222   remove
+     ACTIVITY           AddTodayPlanModal.js 212-214        remove
+     NUTRITION          AddMacrosModal.js 170-172           remove
+     LOCK IN            LockInModeModal.js 21-23            remove
+     Rewards pop-ups    RewardSystemScreen.js 437-439       remove
+     WORKOUT COMPLETE   WorkoutModeScreen.js 648            keep
+     Day name           home/TodayPlanPopup.js 15-17        keep, it's useful
+     COMING SOON        AddComingSoonModal.js 19-21         keep
+     LEVEL UP / GOAL    XPRewardSuccessModal.js 132-134     keep
+2. CHANGE
+   Remove the ones you choose, close the gap they leave, and delete styles that
+   nothing uses. Files: the ones in the list.
+3. USER
+   Cleaner screens with one clear title.
+4. CONFLICTS
+   12 changes the same titles. Doing 18 first means less work there.
+5. RISKS
+   Low. Spacing may need a small adjustment.
+6. QUESTIONS
+   Agree with the list? (D19)
+7. TEST
+   Open each one, on a small and a large phone.
+8. "eas update" is enough.
+
+------------------------------------------------------------------------------
+9. USE THE GOAL IN THE APP                                       Size: medium
+------------------------------------------------------------------------------
+On hold. PARTLY NEEDS 16 (goal question, check-in card).
+
+1. TODAY
+   - The goal is saved (CreateUserPlan.js line 134) and never read again.
+   - It can't be changed after setup.
+   - Macros Setup asks for four numbers with only this hint: "Research Calorie
+     Deficit or Surplus" (UpdateMacrosPlan.js line 46).
+   - Reaching or passing the calorie target gives 100 XP, for every goal
+     (ringRewards.js lines 113-116).
+2. CHANGE (option A: words, no number)
+   a. Settings gets "My goal", with the same four choices.
+   b. Macros Setup, calories screen, shows one line based on the goal. Nobody is
+      told to eat less, because the app can't know if that's safe for them:
+        Lose weight    "There's no rush. Your doctor or a dietitian can help you
+                        find a number that's safe for you."
+        Stay the same  "Aim to eat about what you burn."
+        Build muscle   "Regular meals with protein help your muscles recover."
+        Just keep fit  "Aim for a balance that gives you energy."
+      Below it, the doctor message the app already has.
+      Remove the old hint about a calorie deficit.
+   c. Change the nutrition XP rule, if you agree. (D12)
+   Files: UpdateMacrosPlan.js, SettingsScreen.js, a small new goal screen, and
+   ringRewards.js for c.
+3. USER
+   Sees advice that fits what they picked, and still chooses their own number.
+4. CONFLICTS AND CONFUSION
+   - A typed goal on an older account won't match a choice. Show no advice, and
+     in Settings show their own words with "Pick a goal".
+   - Changing the goal must not silently change saved macros. Ask first.
+   - The reward pop-up says "You completed your Nutrition goal". With a "close
+     to target" rule, going over later keeps the XP. That's fine.
+5. RISKS
+   - This is health advice. A wrong number can hurt someone who is underweight,
+     pregnant, under 18, ill, or has had an eating disorder.
+   - A number from weight alone can't tell if losing weight is safe.
+   - I'm not a dietitian. Please have a professional read any wording.
+6. QUESTIONS
+   - D11: a number or words? Suggestion: words now.
+   - If you later choose C: ask height, age and sex only inside Macros Setup,
+     say why, let people skip, and show nothing for under 18s.
+   - D17: "Skip for now" in Macros Setup? Suggestion: yes. Home would then show
+     "Set up your nutrition" in place of the targets.
+7. TEST
+   Each of the 4 goals, an old typed goal and an empty goal. Change the goal and
+   check the macros stay. Nutrition XP below, at and above the target.
+8. "eas update" is enough. No database change for option A.
+
+
+==============================================================================
+STEP 4
+==============================================================================
+
+------------------------------------------------------------------------------
+4. RECORD ACTIVITY XP                                             Size: small
+------------------------------------------------------------------------------
+
+1. TODAY
+   - Every save gives 50 XP for cardio, 50 for a workout, 20 for steps.
+     (components/AddTodayPlanModal.js, lines 88-101)
+   - Setting a total back to 0 takes the XP away once, even if it was given
+     five times (lines 136-152).
+   - Workout Mode gives 50 for every finished workout, even an empty one
+     (utils/offlineWorkouts.js, lines 84-91).
+   - Tapping Save twice quickly can give the XP twice. There's no guard.
+2. CHANGE
+   a. Give XP only when that activity goes from 0 to more than 0 today. Edit
+      and Apple Health steps already work this way, so all would match.
+   b. Same rule for Workout Mode, if you agree. (D14)
+   c. Block a second tap while saving.
+   d. Don't allow saving until today's numbers have loaded. (F7)
+   e. Show it before they save: "+50 XP" on each row, or "XP earned today".
+   Files: AddTodayPlanModal.js, offlineWorkouts.js
+3. USER
+   The first cardio of the day gives 50 XP. Adding more still counts towards
+   the goal, but the row says "XP earned today".
+4. CONFLICTS AND CONFUSION
+   - Without (e), people may think XP is broken.
+   - If a total was first added with Edit Week, there was no XP, so the next
+     save gives none either. Small gap. Suggest accepting it.
+   - Daily and weekly goal XP doesn't change.
+   - An offline workout must be judged on the day it was done.
+5. RISKS
+   Low to medium. Offline uploads can be retried, so test that XP comes once.
+6. QUESTIONS
+   Take away XP people already collected? Suggestion: no. That would feel
+   unfair.
+7. TEST
+   Add cardio twice: 50 XP once. Set to 0, add again: still 50 in total. Double
+   tap. Two workouts in a day. An offline workout. Next day it works again.
+   Update tests 40-44, 112 and 113.
+8. "eas update" is enough.
+
+------------------------------------------------------------------------------
+2. FORGOT PASSWORD                                               Size: medium
+------------------------------------------------------------------------------
+
+1. TODAY
+   The words are there but do nothing when tapped, and are size 1, so nobody can
+   read them. (screens/LoginScreen.js, lines 205-207 and 381)
+2. CHANGE (option A: a code by email)
+   Before any code, in Supabase (you or with help):
+    a. Set up an email service, such as Resend (your idea in info.txt). From
+       what I read, Supabase's built-in email only sends to your own team, and
+       about 2 an hour. So real users would get nothing.
+    b. Change the reset email so it shows a code, not only a link.
+   In the app, three short screens:
+    c. "Forgot your password?" Enter your email.     [Send code]
+       Then always: "If there's an account for this email, we've sent a code."
+    d. "Enter the code" we emailed you.              [Next]
+       "Send again" is off for 60 seconds.
+    e. "Choose a new password", twice. Same rules as Register.   [Save]
+       Then they are logged in and see Home.
+    f. Make the link on Login readable (size 14).
+   Files: LoginScreen.js, App.js, one new file: screens/ForgotPasswordScreen.js
+   Builder's note: once the code is accepted, Supabase logs the user in, and
+   App.js (lines 200-207) would jump to Home before the new password is set.
+   App.js must wait for the last screen.
+3. USER
+   Tap, type email, type code, choose a password, done.
+4. CONFLICTS AND CONFUSION
+   - Same style as 16: one question per screen.
+   - The email may land in spam. Say so on the code screen.
+   - The new email service will also send any sign-up emails.
+5. RISKS
+   - Don't reveal whether an email has an account. That's private.
+   - The email service will see your users' email addresses. Add it to the
+     privacy policy.
+   - If the app is closed after the code, they're logged in with the old
+     password still set. They can start again.
+   - The keys for the email service go in Supabase only, never in the app.
+6. QUESTIONS
+   - D13: code or link? Suggestion: code.
+   - Log out other phones after a reset? Suggestion: yes.
+   - Which address should it come from? You need a web domain you own.
+7. TEST
+   A real address that isn't on your Supabase team. Wrong code, old code, no
+   internet, unknown email, weak password. Then log in with the new password,
+   and check the old one fails. Update test 13.
+8. "eas update" is enough for A. B needs a new build, because the app has no
+   link name of its own in app.json.
+   NOT CONFIRMED: your live email settings, and whether new users must confirm
+   their email.
+
+------------------------------------------------------------------------------
+17. MAKE THE NOTIFICATIONS SWITCHES WORK                         Size: medium
+------------------------------------------------------------------------------
+"Check-in day" reminder NEEDS 16. The rest doesn't.
+
+1. TODAY
+   - 6 switches that move but save nothing.
+     (screens/NotificationsScreen.js, lines 14-28)
+   - "Rest over" is always sent (utils/restNotifications.js, lines 30-49).
+   - The phone asks for permission during the first rest.
+2. CHANGE
+   Suggested meaning of each switch:
+     Switch                  What it does                          Starts
+     All notifications       Turns everything below on or off      on
+     Rest timer              "Rest over. Time for your next set."  on
+     Today's Plan reminder   Every day at 9 am                     off
+     Log your food           Every day at 7 pm                     off
+     Check-in day            On that day, at 8 am                  off
+   "Plan your week" and "Weigh-in reminder" both belong on the check-in day.
+   Suggestion: join them into one, so two messages don't arrive together.
+   Steps:
+    a. Save the switches on the phone, for each account.
+    b. Rest timer: check the switch before sending.
+    c. Ask for permission when a switch is first turned on, not before.
+    d. If the phone says no: "Notifications are off for FitBounty in your
+       phone's settings." [Open settings]
+    e. Cancel this user's reminders when they log out.
+    f. When the check-in day changes (16), set the reminders again.
+    g. Then add the reminder question at the end of setup.
+   Files: NotificationsScreen.js, restNotifications.js, SettingsScreen.js,
+   CheckInDayScreen.js, new file: utils/reminders.js
+3. USER
+   Turns on what they want. Everything else stays quiet.
+4. CONFLICTS AND CONFUSION
+   - 3 (Lock in Mode) also wants a daily reminder. Use the same system, and
+     avoid two in one morning.
+   - The app can't know in advance whether today's plan is done, so the words
+     must be general: "Take a look at today's plan."
+   - A repeating weekly reminder would be wrong during a longer week. Set the
+     next few dates one by one instead, and top them up when the app opens.
+5. RISKS
+   - Never put weight, calories or health details in a notification. Others can
+     see the lock screen.
+   - Too many reminders make people turn everything off.
+   - Android may deliver "Rest over" late, because exact timing needs an extra
+     permission. Check it in number 8.
+6. QUESTIONS
+   - D15: agree with the table?
+   - Can users pick the time? Suggestion: fixed times first. Later, "Morning,
+     Midday, Evening". A full clock picker may need a new build.
+7. TEST
+   Each switch on and off, app closed and phone locked. Permission refused, then
+   allowed in phone settings. Log out: nothing arrives. Change the check-in day
+   and the time zone. Update tests 103 and 141.
+8. "eas update" is enough. The notification part is already in the app. Exact
+   timing on Android would need a new build.
+
+------------------------------------------------------------------------------
+5. ADD FOOD TEXT                                                   Size: tiny
+------------------------------------------------------------------------------
+
+1. TODAY
+   Says "Nutrition tracker integrations coming soon"
+   (components/AddMacrosModal.js, line 201). iPhones can already do this.
+   Two more with the same problem:
+   - Record Activity: "Smart watch integration coming soon"
+     (AddTodayPlanModal.js, line 225). Watch steps already work on iPhone.
+   - Set Totals mentions Apple Health on Android too (AddMacrosModal.js 200).
+2. CHANGE
+   Add Food:
+     iPhone, connected       "Added on top of today's totals. Food from Apple
+                              Health is added for you."
+     iPhone, not connected   "Added on top of today's totals. Use MyFitnessPal?
+                              Connect Apple Health in Settings."
+     Android                 "Added on top of today's totals."
+   Record Activity: remove the "coming soon" part.
+   Set Totals: mention Apple Health only on iPhone.
+   Files: AddMacrosModal.js, AddTodayPlanModal.js
+3. USER
+   Reads something true for their phone.
+4. CONFLICTS
+   7 will change the Android line later.
+5. RISKS
+   Very low. The app can't tell whether MyFitnessPal is really sharing, so
+   don't promise it.
+6. QUESTIONS
+   Keep "coming soon" on Android? Suggestion: no. Don't promise until it works.
+7. TEST
+   iPhone connected and not connected, and Android. Both Add and Set.
+8. "eas update" is enough.
+
+
+==============================================================================
+STEP 5
+==============================================================================
+
+------------------------------------------------------------------------------
+14. REDS THAT COULD BE MISTAKEN FOR ERRORS                         Size: tiny
+------------------------------------------------------------------------------
+
+1. TODAY
+   Mostly done on 30 Dec 2026 (changelog.txt). stillopen.txt still shows it as
+   open.
+   - Login and Register: the box you type in now has a white border. Done.
+   - Weight Tracker: "down" and "up" are now white. Done. The old suggestion
+     was green, but you chose white.
+   Left over:
+   - Login: the icon in the box still turns red (LoginScreen.js 148 and 177).
+   - Register: the same (RegisterScreen.js 204, 233 and 276).
+   - iPhone: the Done button above the keyboard is red
+     (components/NumpadDone.js 40 and 46).
+2. CHANGE
+   Make all three white. Then tick 14 in stillopen.txt.
+   Files: the three above.
+3. USER
+   Red only appears when something is wrong.
+4. CONFLICTS
+   The Done button is on every screen with a box, so it changes everywhere.
+5. RISKS
+   Very low.
+6. QUESTIONS
+   Done button: A) white  B) keep red   Suggestion: A.
+7. TEST
+   Tap each box on Login and Register. Then enter a wrong password and check the
+   error is still red.
+8. "eas update" is enough.
+
+------------------------------------------------------------------------------
+15. UPDATE THE REDS ACROSS THE WHOLE APP                         Size: medium
+------------------------------------------------------------------------------
+
+1. TODAY
+   There are 6 different reds:
+     #F0323C   the FitBounty red: tabs, ticks, switches
+     #FF3B30   cardio and Today's Plan
+     #F87171   errors, delete, log out
+     #EF4444   delete, inside white pop-ups
+     #FF4D6D   the error icon on Login only (LoginScreen.js 212)
+     #FF2D55   the Apple Health heart in Settings
+   The first two look almost the same, so cardio looks like the brand colour.
+2. CHANGE
+   A simple rule: brand red means "chosen" or "FitBounty". Soft red means
+   "wrong" or "delete". Everything else is white, or its own colour.
+     Where                                            Suggestion     Agree?
+     Weight Tracker: weights in the list (441)        white          ____
+     Weight Tracker: graph line                       keep           ____
+     Weight Tracker: chosen unit button (428)         white          ____
+     Weight Tracker: XP message (412)                 keep           ____
+     Planner: ticks on chosen days (427)              keep           ____
+     Setup: icons in the boxes                        white          ____
+     Setup: chosen option (403)                       keep           ____
+     Workouts: arrows and numbers (299, 346)          white          ____
+     Create Workout: box being typed in (342)         white          ____
+     Workout Mode: box being typed in (828)           white          ____
+     Workout Mode: "Reps / Weight" headings (818)     white          ____
+     Workout Mode: current set border (821)           keep           ____
+     My Health: Recovery ring (97-102)                another colour ____
+     "Device requires Internet" (OfflineMessage.js)   soft red       ____
+     Login: error icon (212)                          soft red       ____
+     Bottom tabs, switches, level ring                keep           ____
+   Start in components/homeDesign.js, then the screens in the table. A few
+   screens have the red typed in directly: App.js 67 and 124, Timer.js 62 and
+   TopActionBar.js 115.
+3. USER
+   Can trust that soft red means something needs attention.
+4. CONFLICTS
+   Do it with 14, before 12. Cardio's colour is a question in 12.
+5. RISKS
+   Low, but it touches many screens. Colours look different on a real phone.
+6. QUESTIONS
+   D20: fill in the table. Screenshots with a circle around the wrong reds would
+   help the most.
+7. TEST
+   Open every screen on the list, before and after. Try real errors too.
+8. "eas update" is enough.
+
+------------------------------------------------------------------------------
+12. FRONTEND DESIGN: TEXT AND OTHER UX TIPS                       Size: large
+------------------------------------------------------------------------------
+
+1. TODAY
+   - 22 different text sizes. 16 places are smaller than 11, including the label
+     style shared by all pop-ups (components/modalTheme.js 71 and 106).
+   - A good set of sizes and colours exists (components/homeDesign.js), but many
+     screens don't use it.
+   - The purple tints are 5 colours in that file (lines 19-23), plus 2 in
+     TopActionBar.js (112 and 207).
+   - The page background is midnight blue, not purple (ScreenBackground.js).
+   - Round buttons on top of Home are 34. The ones on cards are 38. Small
+     buttons are 32 tall, with a slightly bigger touch area.
+   - The words under the top buttons ignore the phone's large text setting.
+2. CHANGE, in small steps, each approved on its own
+   a. Text: title 22, normal 15, small 13. Two exceptions: big numbers, and tiny
+      labels at 11. Nothing smaller than 11.
+   b. Colour: change the 5 purple tints to dark grey in the one file. Most
+      screens follow by themselves.
+   c. Pop-ups: change the shared style once (modalTheme.js). Add Food, Edit Week
+      and the reward pop-up have their own copy and need the same change.
+   d. Buttons: at least 44 to tap.
+   e. Then screen by screen: Home, Setup and Planner, Weight Tracker, Workouts,
+      Rewards, My Health, Settings.
+   f. Closed cards show a short summary, such as "2 of 3 goals on track".
+   g. Empty screens say what to do next. Saving, saved and failed are clear.
+      Start with the ones that fail silently: Save Plan and Edit Week. (F9)
+3. USER
+   Every screen looks and works the same way, so there's less to learn.
+4. CONFLICTS
+   After 14, 15 and 18. The new screens in 16 should use these sizes from the
+   start, so they aren't done twice.
+5. RISKS
+   - Many small changes can break a layout. One screen per branch.
+   - Three 44-size buttons need about 142 across, and a small iPhone has about
+     139 on that side. They won't fit beside the logo.
+6. QUESTIONS
+   - D21: move Sync off the top row? Suggestion: yes. That leaves Coach and
+     Settings, which fit. My sum is from the code, so check on a phone.
+   - Cardio's colour is nearly the brand red. Change it? Suggestion: decide
+     with 15. Orange is taken by Nutrition, and pink by fat.
+   - Keep the midnight blue background? Suggestion: yes. Grey cards on it need
+     a quick look first.
+7. TEST
+   Each screen on a small and a large phone, with large text turned on, before
+   and after pictures. Tests 145-148.
+8. "eas update" is enough.
+
+
+==============================================================================
+STEP 6
+==============================================================================
+
+------------------------------------------------------------------------------
+13. ANDROID APP ICON                                              Size: small
+------------------------------------------------------------------------------
+
+1. TODAY
+   One square icon for both phones (app.json, line 7). No Android icon is set.
+   I looked at the picture. A circle that touches the edges would NOT trim the
+   arrow. But Android usually shows only the middle part of its own icon type.
+   Used that way as it is, the arrow would be cut.
+2. CHANGE
+   a. Make an Android picture: the white target and arrow, on see-through.
+   b. Shrink it to about two thirds of its size now, so all of it is in the safe
+      middle circle.
+   c. Set the red (#F0323C) as the background.
+   d. Extra: a one-colour version for Android's themed icons.
+   Files: app.json, one or two new pictures in lib/assets
+3. USER
+   Sees the whole target and arrow, in any shape.
+4. CONFLICTS
+   None. iPhone keeps its icon. Do it before 8, so one build covers both.
+5. RISKS
+   Low. The target will look a bit smaller than on iPhone.
+6. QUESTIONS
+   Who makes the picture? Suggestion: it can be made from the one you have. You
+   approve it before it's used.
+7. TEST
+   On a real Android phone: home screen, app list, and settings. If the phone
+   allows it, try circle and square shapes.
+8. NEW ANDROID BUILD needed.
+
+------------------------------------------------------------------------------
+8. ANDROID TESTING                                    Size: medium (your time)
+------------------------------------------------------------------------------
+
+1. TODAY
+   Not tested on Android. Nothing in the code or notes says it has been.
+2. CHANGE
+   No code. The steps:
+   a. Make an Android build (after 13).
+   b. Install it on a real phone. Write down the phone and Android version.
+   c. Do the short list below first. Stop if something big is broken.
+   d. Then go through testcases.txt. Skip tests 81-89 and 142.
+   e. Write down what fails. Each problem becomes its own item.
+   Short list, from what I saw in the code:
+     - Setup, last box: does the keyboard cover it? The fix used there only
+       works on iPhone (CreateUserPlan.js 171).
+     - Add Food: the same (AddMacrosModal.js 158).
+     - Edit Week: it has no keyboard handling at all.
+     - Done: Android has no floating button. The tick on the keyboard should
+       close it instead.
+     - The phone's back button in setup, Planner, Macros and pop-ups.
+     - "Rest over": does it arrive, on time, with the phone locked? Does the
+       permission question appear?
+     - Level Up on top of another pop-up.
+     - Nothing hidden behind the bar at the bottom of the phone.
+3. USER
+   Nothing changes for them yet.
+4. CONFLICTS
+   Test after 16, so setup isn't tested twice. Settings hides Apple Health on
+   Android, but My Health still shows empty cards about it.
+5. RISKS
+   One phone can't show every problem. Samsung and Google phones differ.
+6. QUESTIONS
+   - Which Android phone can you use? Suggestion: a real, ordinary one.
+   - Hide My Health on Android until 7 is done? Suggestion: yes, or say "Coming
+     later on Android". An empty screen looks broken.
+   - Google may ask new developer accounts to run a test with a group of people
+     first. That's from memory. Check it early, as it can take weeks.
+7. TEST
+   This is the test.
+8. NEW ANDROID BUILD needed to test on. Most fixes after it: "eas update".
+
+------------------------------------------------------------------------------
+7. MYFITNESSPAL ON ANDROID                                        Size: large
+------------------------------------------------------------------------------
+
+1. TODAY
+   Food comes from Apple Health, on iPhone only (utils/appleHealth.js 39 and
+   108-118). Android quietly does nothing.
+2. CHANGE
+   First, a check that costs nothing:
+   a. On an Android phone, turn on MyFitnessPal's Health Connect sharing. Log a
+      meal. Open Health Connect and look: are calories, protein, carbs and fat
+      all there, and on the right day?
+      What I found: Google's blog quotes MyFitnessPal saying it reads and writes
+      nutrition. I found nothing that confirms protein, carbs and fat.
+      If they aren't there, STOP. The rest would be wasted.
+   Then:
+   b. Add a Health Connect package to the app.
+   c. Read today's food, the same way as on iPhone.
+   d. The existing "add only what's new" rule in utils/dailyMacros.js (66-89)
+      can be reused, so nothing is counted twice.
+   e. Settings shows "Health Connect" on Android, with Connect and Disconnect.
+   f. Fill in Google's health data form, and add a privacy policy.
+   g. Change the Android text from number 5.
+   Files: dailyMacros.js, SettingsScreen.js, app.json, package.json,
+   new file: utils/healthConnect.js
+3. USER
+   Settings > Health Connect > Connect. Then food shows up by itself.
+4. CONFLICTS AND CONFUSION
+   - Two steps are needed, one in each app. Explain them one at a time.
+   - It may only update when FitBounty is opened, not in the background.
+   - Older phones may need the Health Connect app installed.
+5. RISKS
+   - Health data. Ask only for what's used: food now, steps only if you say so.
+   - Google can refuse the app if the form or privacy policy isn't right.
+   - The package must work with your Expo version. Not checked.
+6. QUESTIONS
+   - Read steps too? Suggestion: yes, in the same build. It's the same work, and
+     Android users have no automatic steps. It's an extra, so your choice.
+   - D23: before or after the first Android release? Suggestion: after.
+7. TEST
+   Connect, log food, sync twice (nothing doubles), delete food, new day,
+   disconnect, permission refused, phone without Health Connect. Then repeat
+   the iPhone tests 85-89, because the food code is shared.
+8. NEW ANDROID BUILD needed. If the iPhone app changes too, it's safest to give
+   both a new version number.
+
+------------------------------------------------------------------------------
+3. LOCK IN MODE                                                   Size: large
+------------------------------------------------------------------------------
+
+1. TODAY
+   - No button on Home. The pop-up and screen are still in the code.
+     (components/LockInModeModal.js, screens/LockInModeScreen.js)
+   - 3 questions: how many days (1 to 100), daily reminders, 3 non-negotiables.
+   - Next is switched off on the last question (lines 173-175), and nothing is
+     saved.
+   - There's nothing to use after setup: no daily list and no end.
+2. CHANGE
+   a. Decide what a day looks like (questions below).
+   b. The last button says "Start". It works once all 3 are filled in.
+   c. Save it: start date, number of days, the 3 things, reminders on or off.
+   d. Home shows a card: "Day 4 of 30", with 3 boxes to tick.
+   e. The end: a well-done pop-up and "Go again".
+   f. "End early", with a kind message.
+   g. Put the button back on Home.
+   Files: LockInModeScreen.js, LockInModeModal.js, Home.js, new file:
+   components/home/LockInCard.js, and utils/reminders.js from 17
+   Database: one table for the challenge and one for each day's ticks. Each user
+   can only see their own.
+3. USER
+   Taps Lock in Mode, answers 3 questions, taps Start. Ticks 3 things a day.
+4. CONFLICTS AND CONFUSION
+   - Mind Dump is also a list to tick. Say it clearly: Mind Dump is for today,
+     Lock in is the same 3 every day.
+   - Lock in days count from the start date, not the check-in week. Don't mix
+     "week" and "day 4 of 30".
+   - Needs 17 for reminders. Without it, leave that question out.
+   - Home gets longer. Show the card only while a lock-in is running.
+5. RISKS
+   - 100 days can become an unhealthy pressure. No red, no "you failed", and
+     easy to stop.
+   - What people write can be private. If it's saved to the account, say so.
+6. QUESTIONS
+   - D22: phone or account? Suggestion: account. Losing day 60 with a new phone
+     would be awful.
+   - A missed day? Suggestion: it stays unticked and the count goes on.
+     "27 of 30 days done" is still a good result.
+   - XP? Suggestion: 30 a day when all 3 are ticked, once a day.
+   - Exactly 3 things? Suggestion: yes. Simple.
+   - Can they change the 3 things later? Suggestion: no. End it and start again.
+7. TEST
+   1 day, 30 and 100. Miss a day. Midnight. End early. A second phone. Offline.
+   Log in as someone else. Tests 77-80.
+8. "eas update" is enough, after the database change.
+
+------------------------------------------------------------------------------
+6. HEALTH DEBUG (TEMP)                                             Size: tiny
+------------------------------------------------------------------------------
+
+1. TODAY
+   A row in Settings on iPhone shows raw health data, with a Copy / Share
+   button. (SettingsScreen.js 139-155, components/HealthDebugModal.js)
+2. CHANGE
+   a. Remove the row and its 2 other lines (21 and 29) in SettingsScreen.js.
+   b. Delete components/HealthDebugModal.js.
+   c. Remove the debug parts in utils/appleHealth.js (18, 101, 116, 175-209).
+   d. Remove test 142 from testcases.txt.
+3. USER
+   A shorter Settings screen.
+4. CONFLICTS
+   You may want it for the Apple Health tests (81-89). Do those first.
+5. RISKS
+   Leaving it in: someone could share private health data by mistake.
+   Taking it out: very low. Check that Apple Health still connects.
+6. QUESTIONS
+   D24: when? Suggestion: after tests 81-89 pass, before release. If it goes
+   to more testers sooner, hide the row right away.
+7. TEST
+   The row is gone. Connect, sync steps and food, disconnect. My Health works.
+8. "eas update" is enough.
+
+
+==============================================================================
+ADDED LATER (not yet placed in the build order. Suggested: after F2 and
+before 4)
+==============================================================================
+
+------------------------------------------------------------------------------
+27. OFFLINE APPROACH (THE PHONE SAVES FIRST)                       Size: large
+------------------------------------------------------------------------------
+Your decision, 31 Dec 2026: the app should work offline. XP is given offline too,
+and added to the database once online.
+APPROVED 31 Dec 2026, to be built later. When building starts, REVIEW THE RISKS
+(section 5) with the owner first.
+
+1. TODAY
+   - Steps, cardio and workout totals: database only
+     (utils/activityHistory.js).
+   - XP: the app reads the total from the database, adds to it and writes it
+     back, so it needs internet (lib/rewards.js).
+   - Already works offline: today's food, weights, Mind Dump, finished workouts
+     (they wait and upload later, utils/offlineWorkouts.js) and the saved
+     profile.
+2. CHANGE
+   The phone keeps its own copy and shows it straight away:
+     what you see = last total from the database + changes still waiting
+   a. Each change is saved on the phone with its own ID, such as
+      "+10 cardio minutes".
+   b. XP is added on the phone at the same moment, and level up shows.
+   c. When online, the waiting changes are sent in order. The database adds each
+      one ONCE, even if it's sent twice.
+   d. The phone then takes a fresh copy from the database.
+   e. XP IDs say what the XP is for, such as "cardio, 31 Dec". Then two phones,
+      or a reinstall, can't pay the same XP twice. This also fixes F5.
+   Build in this order, one approval each:
+     Part A  Activity totals
+     Part B  XP and level
+     Part C  Week plan, macros and goals (including Update Plan)
+   Edit Week is in part A. It's saved as the difference, such as "-5 minutes",
+   so it adds up correctly with other waiting changes.
+   Database: one new table of changes already added, and one function that adds
+   a change and marks it in one go. Each user can only touch their own.
+   Files: new utils/syncQueue.js, utils/activityHistory.js, lib/rewards.js,
+   utils/useHomeData.js, AddTodayPlanModal.js, EditWeeklyStatsModal.js,
+   utils/appleHealth.js, utils/ringRewards.js,
+   UpdatePlanIndividualSelectionModal.js, PlanYourWeekScreen.js, new SQL file
+   Still needs internet: sign up, first log in, forgot password, delete account,
+   and spending XP on rewards (so it can't be spent twice on two phones).
+3. USER
+   Everything updates at once. A small line says "Waiting to upload" until it's
+   sent.
+4. CONFLICTS
+   - F2 first. Waiting changes must belong to one account.
+   - F7 is fixed by part A. The small F7 fix is only needed if 27 is far off.
+   - 4 (XP once a day) uses the XP IDs. Build them together.
+   - 16: weekly totals come from the phone's copy, so it keeps recent weeks.
+   - 22: deleting an account must also clear the changes table and the queue.
+5. RISKS
+   - High: a mistake can lose or double totals and XP. Needs careful testing.
+   - Changes not yet uploaded are lost if the phone is lost or the app deleted.
+   - Edit replaces a total. If two phones edit offline, the last upload wins.
+   - XP offline relies on the phone's clock, so dates can be faked. It only
+     affects your own XP.
+6. QUESTIONS
+   - Log out with changes waiting? Suggestion: warn, and keep them for that
+     account.
+7. TEST
+   Airplane mode: log activity, check XP and level, close the app, reopen, go
+   online. Counts once. Cut the connection during upload. Two phones offline,
+   then both online. Midnight and a new week while offline.
+8. "eas update" should be enough. The database change goes in first.
+
+
+==============================================================================
+FOUND ISSUES (NEW, NOT FIXED)
+==============================================================================
+Found by reading the code. None was tried on a phone. Most serious first.
+
+FOUND ISSUE F1. A user can get stuck in the Planner, locked out of Home
+  Update Plan > Workouts accepts any number, such as 10
+  (UpdatePlanIndividualSelectionModal.js, lines 157-167). The Planner then wants
+  exactly 10 days ticked, but there are only 7 (PlanYourWeekScreen.js, line
+  268). Home keeps sending them back to the Planner.
+  Way out today: Update Plan is on Home, so they can't reach it. The number has
+  to be changed in the database.
+  Suggestion: allow only 1 to 7. Small, "eas update". Do it first.
+  APPROVED 31 Dec 2026 by the owner. Not built yet. The owner is the only user
+  for now, so this can be built and checked directly.
+
+FOUND ISSUE F2. A second person on the same phone sees the first one's data
+  FIX PLANNED 31 Dec 2026. To be built later. Not built, not approved to build.
+
+  1. TODAY
+     These are saved on the phone without saying whose they are, and logging out
+     leaves them there:
+       Today's food (3 saved items)  utils/dailyMacros.js 6-8
+                                     also written in AddMacrosModal.js 118-121
+       Week plan                     PlanYourWeekScreen.js 100 and 220,
+                                     useHomeData.js 113, ringRewards.js 101
+       Exercise notes                WorkoutModeScreen.js 41, 248 and 270
+       Workout in progress           utils/activeWorkout.js 8
+       Half-done re-plan             utils/replanMode.js 7
+       Apple Health "connected"      utils/appleHealth.js 17
+     The first person's food could also earn the second one the nutrition XP.
+     Already safe, because they carry the user's ID: weights, Mind Dump tasks,
+     rewards given, saved offline copies and workouts waiting to upload.
+  2. CHANGE
+     a. One small helper that adds the logged-in user's ID to a saved name, so
+        "weeklyPlan" becomes "weeklyPlan:(user id)". It works offline.
+        New file: utils/userStorage.js
+     b. Use it for everything in the list above, including both places that save
+        food.
+     c. Move what's already saved, once, when the updated app first starts:
+          someone is logged in   move it to their account, delete the old copy
+          nobody is logged in    delete the old copy, as we can't tell whose it
+                                 is
+     d. Don't delete a user's own saved items at log out. They get them back when
+        they log in again. Number 22 deletes them with the account.
+     e. Cancel a waiting "Rest over" reminder at log out.
+     f. Apple Health: each account connects for itself. After logging in, start
+        the background updates again if that account had connected.
+     Files: the ones above, App.js, SettingsScreen.js, HealthDebugModal.js
+  3. USER
+     Nothing looks different. A second person starts with an empty day.
+  4. CONFLICTS
+     - Do this before 22, which needs to know whose data is whose.
+     - F3 is separate. The week plan and weights still stay on this phone only.
+     - 16 changes the same Planner and Home files. Build one, then the other.
+  5. RISKS
+     - A mistake in the one-time move could lose today's food or the week plan.
+       Stay logged in when you update.
+     - Apple Health holds the phone owner's data. A second person who taps
+       Connect on that phone would still read it. The Connect message should say
+       "This reads the health data on this phone."
+  6. QUESTIONS
+     - Keep a user's items after log out, or clear them? Suggestion: keep.
+     - Ask Apple Health users to connect again? Suggestion: no. Move the setting
+       to whoever is logged in, as in 2c.
+  7. TEST
+     Two test accounts on one phone. Add food, a plan, a note, a half-done
+     workout and Apple Health to the first. Log out and into the second: all
+     empty. Back to the first: all there. Also update while logged in, and check
+     nothing is lost. Try it offline. Add a new test to testcases.txt.
+  8. "eas update" is enough. No database change.
+
+FOUND ISSUE F3. Some things are lost with a new phone or a reinstall
+  Weights (weightLog.js 8-19) and the week plan (PlanYourWeekScreen.js 219-223)
+  are only on the phone. After a reinstall, the account says the plan is done,
+  so every day shows as a rest day until the user plans again.
+  Suggestion: see D10 for weights. Ask for a new plan if none is on the phone.
+
+FOUND ISSUE F4. No way to delete an account, and no privacy policy in the app
+  Now on your list, as numbers 22 and 23.
+
+FOUND ISSUE F5. XP can be earned again after a reinstall or on a second phone
+  What was already rewarded is only remembered on the phone
+  (ringRewards.js 25-41, weightLog.js 57).
+  Suggestion: fine for now, because the rewards are personal. Move it to the
+  account before adding friends or leaderboards.
+
+FOUND ISSUE F6. Steps can be missing for days the app wasn't opened
+  APPROVED 31 Dec 2026 by the owner. Not built yet.
+
+  1. TODAY
+     Only today's steps are copied from Apple Health (appleHealth.js 224-234).
+     Background updates help, but Apple decides when they run.
+  2. CHANGE
+     a. When the app opens, also read the steps for each earlier day of this
+        week and last week from Apple Health.
+     b. Save a day only if Apple Health has more steps than the app has.
+     c. Never fill days from before the account was made.
+     d. Use the same "week" as number 16 (Monday until 16 is built).
+     e. No daily XP for a filled-in day. The steps do count for the weekly goal.
+     Files: utils/appleHealth.js, utils/healthSync.js, utils/useHomeData.js
+  3. USER
+     Nothing to do. The weekly total is just right.
+  4. CONFLICTS
+     - Build after 16, or be ready to change the week dates.
+     - F2 first, or a second account on the phone gets the owner's steps for
+       the earlier days too.
+  5. RISKS
+     - If someone lowered a day with Edit Week, Apple Health's higher number
+       comes back. Today's steps already behave like this.
+     - It may make the app slower to open. Run it after Home is showing.
+  6. QUESTIONS
+     None open. Suggested XP rule in 2e is part of the approval.
+  7. TEST
+     On an iPhone: don't open the app for two days, walk, then open it. Both
+     days are filled and the total matches Apple Health. Open it again: nothing
+     doubles. No daily XP for the old days. Android: nothing changes.
+  8. "eas update" is enough. No database change.
+
+FOUND ISSUE F7. Record Activity can overwrite today's totals
+  If today's numbers don't load, or Save is tapped before they do, it thinks
+  they are 0 and saves only the new amount (AddTodayPlanModal.js 46-73).
+  Suggestion: fix it with number 4.
+
+FOUND ISSUE F8. Gym weights are marked with the body weight unit
+  APPROVED 31 Dec 2026 by the owner, to be built later. Not built yet.
+  Today: pick stone in setup, and a 60 kg lift can show as "60Stone"
+  (WorkoutModeScreen.js 608 and 694, PRScreen.js 87). No unit is saved with a
+  lift, so changing units later would relabel old lifts wrongly.
+  Change:
+   a. Gym weights are kg or lbs only.
+   b. After picking a workout, the user can choose kg or lbs, for when they
+      travel. (Owner's idea.) DECIDED: show the last one used, already picked,
+      with a kg | lbs switch at the top of Workout Mode, so there's no extra
+      step each time.
+   c. Save each lift and PR exactly as typed, with its unit.
+   d. To compare or show a PR, convert it to the chosen unit. The saved number
+      never changes, so switching back and forth can't wear it down.
+      1 kg = 2.20462 lbs. Show one decimal place.
+   e. Existing lifts have no unit. Ask the owner which they used.
+  Needs a small database change (a unit column), then "eas update".
+
+FOUND ISSUE F9. Some saves fail without telling the user
+  DECIDED 31 Dec 2026: no separate fix. Number 27 (offline first) covers it.
+  Save Plan (PlanYourWeekScreen.js 259-264) and Edit Week
+  (EditWeeklyStatsModal.js 50-53) just do nothing if the internet drops.
+  Suggestion: "Couldn't save. Please try again." Part of number 12.
+
+FOUND ISSUE F10. Setup might say it saved when it didn't
+  APPROVED 31 Dec 2026 by the owner, to be built later (with 16, part B).
+  Register makes the profile row. If that fails, the user isn't told
+  (RegisterScreen.js 138-140). Setup then updates a row that isn't there, which
+  gives no error, and Home may send them back to setup again. Your info.txt
+  mentions something like this. I can't confirm it's the cause.
+  Suggestion: check that a row was really saved. Do it with 16, part B.
+
+FOUND ISSUE F11. Login blames the password when the internet is down
+  APPROVED 31 Dec 2026 by the owner, to be built later (with number 2).
+  Every problem shows "Invalid email or password" (LoginScreen.js 94-95).
+  Suggestion: a separate message for no internet. Do it with number 2.
+
+FOUND ISSUE F12. Weight Tracker always opens in kg
+  APPROVED 31 Dec 2026 by the owner, to be built later. Not built yet.
+  It ignores the unit picked in setup (WeightTrackerScreen.js 39 and 43).
+  Change:
+   a. Open in the body weight unit the user chose. The box for logging a weight
+      starts in it too.
+   b. Keep the kg / stone / lbs switch. Switching changes the graph and the
+      list straight away.
+   c. Next time, it opens in the chosen unit again.
+  Do it with 20 and 21, which change the same screen.
+  Changing the chosen unit after setup is number 28 on stillopen.txt.
+
+FOUND ISSUE F13. Half pounds are dropped in setup
+  APPROVED 31 Dec 2026 by the owner, to be built later. Save and SHOW halves
+  (see number 21).
+  In stone, "11st 6.5" is saved as 11st 6 (CreateUserPlan.js 123-125).
+  Suggestion: fix it with 16, part B.
+
+FOUND ISSUE F14. currentWeight in the database is never updated
+  It's saved in setup and stays the same for ever. Nothing reads it today.
+  Suggestion: don't use it for anything until it's fixed. See D10.
+
+TO CHECK IN SUPABASE (not a bug I can confirm)
+  Some reads don't say whose data they want (activityHistory.js 86-89 and
+  99-103). They rely on the database only giving each user their own rows.
+  Please check that Row Level Security is on for userProfiles, daily_activity,
+  weekly_activity, exercise_logs, personal_records and rewards. Views such as
+  weekly_activity can skip that protection unless they're set up for it.
+  Only the custom workouts tables have their rules in this project.
+
+
+==============================================================================
+WHERE THE OUTSIDE FACTS CAME FROM
+==============================================================================
+  Supabase email limits
+    supabase.com/docs/guides/auth/auth-smtp
+    supabase.com/docs/guides/auth/rate-limits
+  MyFitnessPal and Health Connect
+    support.myfitnesspal.com/hc/en-us/articles/10553948248973
+    android-developers.googleblog.com/2022/11/
+      leading-health-and-fitness-apps-roll-out-health-connect-integrations.html
+  Google's health data form
+    support.google.com/googleplay/android-developer/answer/12991134
+  Deleting an account
+    developer.apple.com/support/offering-account-deletion-in-your-app
+    support.google.com/googleplay/android-developer/answer/13327111
+  Supabase: deleting a user, and backups
+    supabase.com/docs/reference/javascript/auth-admin-deleteuser
+    supabase.com/docs/guides/platform/backups
+  Privacy and health data
+    developer.apple.com/documentation/healthkit/protecting-user-privacy
+    ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/
+      special-category-data/what-are-the-rules-on-special-category-data
+  Injury and terms (UK law)
+    legislation.gov.uk/ukpga/2015/15/section/65
+  I read search summaries of these pages, not every page in full.

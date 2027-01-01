@@ -16,14 +16,11 @@ export default function LockInModeModal({ visible, onClose, onBegin }) {
     <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
       <View style={ms.overlay}>
         <View style={ms.card}>
-          <View style={ms.header}>
+          <View style={[ms.header, ms.headerTitleOnly]}>
             <View style={ms.headerLeft}>
-              <View style={ms.badge}>
-                <Text style={ms.badgeText}>LOCK IN</Text>
-              </View>
               <Text style={ms.title}>Lock in Mode</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={ms.closeBtn} hitSlop={10}>
+            <TouchableOpacity onPress={onClose} style={[ms.closeBtn, ms.closeBtnTitleOnly]} hitSlop={10}>
               <Ionicons name="close" size={20} color={M.INK} />
             </TouchableOpacity>
           </View>

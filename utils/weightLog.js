@@ -4,6 +4,8 @@ import { getProfile } from '../lib/GetProfile';
 import { awardXP } from '../lib/rewards';
 import { getActivityDateKey } from './activityHistory';
 import { isOnline } from './connection';
+import { cacheGet } from './offlineCache';
+import { toWeightUnit } from './weightUnits';
 
 // Weight Tracker entries, saved on this phone for each account:
 //   { entries: [{ date, weight (kg) }] oldest first, xpDay: the last day that earned XP }
@@ -24,6 +26,18 @@ const inTurn = (change) => {
   const result = queue.then(change);
   queue = result.catch(() => {});
   return result;
+};
+
+// The body weight unit chosen in setup: 'kg', 'st' or 'lbs' (kg if none was chosen).
+// Null if the profile couldn't be read, so a failed load never counts as choosing kg.
+// The profile copy on the phone is read first, so it's quick and works offline.
+export const loadWeightUnit = async () => {
+  const { data: { session } } = await supabase.auth.getSession();
+  const saved = session?.user ? await cacheGet(`profile:${session.user.id}`) : null;
+  const unit = toWeightUnit(saved?.unitMeasurement);
+  if (unit) return unit;
+  const profile = await getProfile().catch(() => null);
+  return profile ? toWeightUnit(profile.unitMeasurement) ?? 'kg' : null;
 };
 
 // { weights, xpToday } — starts with the weight entered during setup, if there is one

@@ -38,6 +38,27 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+1 Jan 2027 - Number 17 combined with the latest DEV
+  Files and lines : changelog.txt and stillopen.txt: both sides kept. No code
+                    clashed. stillopen.txt: a note added to 38.
+  Why             : To get the notification switches ready to merge.
+  Bugs            : None found.
+  Suggestion      : After merging, test them together: log out during a rest (no
+                    "Rest over" should arrive), then log in again and check the
+                    switches are as you left them.
+  Tested          : The files compile. Reviewed by the code-reviewer agent. Each
+                    side passed your tests, but not yet both together.
+  Commit          : Committed on branch feature/notification-switches.
+
+1 Jan 2027 - Open items 43 and 44 added, and 42 updated
+  Files and lines : stillopen.txt: numbers 17, 42, 43 and 44.
+  Why             : 43 and 44: you asked for them. 42: you decided how the All
+                    notifications switch should work.
+  Bugs            : No app code changed.
+  Suggestion      : None.
+  Tested          : Nothing to run. Reviewed by the code-reviewer agent.
+  Commit          : Committed on branch feature/notification-switches.
+
 1 Jan 2027 - Number 17: "All notifications" and Android fixes
   Files and lines : utils/notificationSettings.js: 1-15, 37-85, 89-95 and 105.
                     utils/reminders.js: 1-13, 41, 52-67 and 79-91.
@@ -82,6 +103,415 @@ CHANGES
                     anything on Android.
   Commit          : Committed on branch feature/notification-switches.
 
+1 Jan 2027 - Open items list brought up to date with DEV
+  Files and lines : stillopen.txt: 5, 14 to 18, 20, 21 and 30.
+                    openitemsplan.txt (new in DEV): the plan for the open items,
+                    written 31 Dec 2026.
+                    changelog.txt: "Not pushed" removed where it's now pushed.
+  Why             : Several items are now merged into DEV.
+  Bugs            : No app code changed.
+  Suggestion      : Move finished items to FIXED OR CLOSED.
+  Tested          : Nothing to run. Reviewed by the code-reviewer agent.
+  Commit          : Committed and pushed on branch docs/open-items-plan.
+
+1 Jan 2027 - Open items 40, 41 and 42 added
+  Files and lines : stillopen.txt: numbers 40, 41 and 42. 16 now points to 41.
+  Why             : 41: you asked for it. 42: a bug you found while testing. 40:
+                    found in the code review of the Weight Tracker.
+  Bugs            : No app code changed.
+  Suggestion      : None.
+  Tested          : Nothing to run. Reviewed by the code-reviewer agent.
+  Commit          : Committed and pushed on branch docs/open-items-plan.
+
+1 Jan 2027 - Open items 35 to 39 added
+  Files and lines : stillopen.txt: numbers 35, 36, 37, 38 and 39.
+  Why             : You asked for them. Nothing is being built yet.
+  Bugs            : No app code changed. 37, 38 and 39 are older problems found
+                    in code review. They were found by reading the code, and
+                    haven't been seen happening.
+  Suggestion      : Fix 37 before release.
+  Tested          : Nothing to run. Reviewed by the code-reviewer agent.
+  Commit          : Committed and pushed on branch docs/open-items-plan.
+
+1 Jan 2027 - Open items 32, 33 and 34 added
+  Files and lines : stillopen.txt: numbers 32, 33 and 34.
+  Why             : You asked for them. Nothing is being built.
+  Bugs            : No app code changed.
+  Suggestion      : None.
+  Tested          : Nothing to run.
+  Commit          : Committed and pushed on branch docs/open-items-plan.
+
+1 Jan 2027 - Open items updated
+  Files and lines : stillopen.txt: numbers 7 and 8 updated, 30 and 31 added.
+  Why             : You asked for it.
+  Bugs            : No app code changed.
+  Suggestion      : None.
+  Tested          : Nothing to run.
+  Commit          : Committed and pushed on branch docs/open-items-plan.
+
+1 Jan 2027 - Weight Tracker: exact stone, and a safer log box
+  Files and lines : utils/weightUnits.js: 9-25, stone to one decimal place.
+                    utils/weightLog.js: 32 and 40, a failed load isn't "kg".
+                    screens/WeightTrackerScreen.js:
+                      exact stone: 27, 92, 100, 113-114 and 450
+                      failed load: 56-58
+                      log box: 46, 126-142, 163, 329 and 364
+                      faded button: 298 and 467
+                    changelog.txt: the 31 Dec entry below corrected.
+  Why             : You typed 9 st 6.7, it showed 9st 6.5, and you asked for the
+                    exact weight. It now shows "9st 6.7lbs", and 76 kg shows
+                    "11st 13.6lbs". It still never shows "14lbs".
+                    If your unit couldn't be loaded, the app acted as if you
+                    chose kg. It now keeps the unit it had. If it had none, it
+                    shows kg until you save a weight, or leave and come back.
+                    LOG WEIGHT looks faded until it can be tapped.
+                    The log box opens in the unit the screen is showing.
+                    Changing the unit in the log box clears the typed number, so
+                    it's never saved in the wrong unit. A number left in a
+                    closed box is kept only if the unit is still the same.
+  Bugs            : None found in this change. To be aware of:
+                    - A change of only 0.1 lbs says "Stable" in the trend, but
+                      the two weights look different. Changes under 0.05 kg
+                      already counted as no change.
+                    - If a weight is shown in a different unit from the one it
+                      was typed in, the trend can differ from the list by 0.1,
+                      because each is rounded.
+                    - With no copy of your profile on the phone and very slow
+                      internet, LOG WEIGHT stays faded until the load ends.
+                    Already there: on slow internet, a weight you just saved can
+                    be missing from the list for a moment. It is still saved.
+                    Half pounds in setup moved lines down by one in
+                    screens/CreateUserPlan.js. In the entries below, 376, 378,
+                    417 and 418 are now 377, 379, 418 and 419.
+  Suggestion      : Decide if a change of 0.1 lbs should show in the trend.
+  Tested          : With scripts: 11,480 stone weights (0 to 40 st, every 0.1
+                    lbs), from the log box and from setup, all show the same
+                    number back. 2,801 kg weights (20 to 300) never show
+                    "14lbs". The log box, failed load and faded button passed
+                    with stand-ins for the phone and database. The changed files
+                    compile. Graph labels were measured and fit, on a Mac.
+                    Reviewed by the code-reviewer agent. You tested exact
+                    weights, the trend, the log box, the graph, and half pounds
+                    in setup on the simulator: QA pass (1 Jan 2027).
+                    Not tried: your smallest iPhone, and a failed load.
+  Commit          : Committed on branch feature/weight-tracker-units and merged
+                    into DEV.
+
+1 Jan 2027 - Warning after logging in fixed (log out too)
+  Files and lines : screens/LoginScreen.js: 82 and 87. Removed: the profile
+                    import (was line 20), the login check when the screen opens
+                    (were 70-85) and the jump to Home (were 104-108).
+                    Tidy-up in the same file: 32, 33 and 40. Removed a check for
+                    the profile not loading, which Login no longer does, and
+                    corrected two comments. The messages are the same.
+                    screens/SettingsScreen.js: removed the jump to Login after
+                    logging out (were lines 71-75).
+  Why             : Logging in showed "The action 'RESET'... was not handled by
+                    any navigator". App.js already opens Home after a login and
+                    Login after a log out. These screens then tried to do it
+                    again, to a screen they can't reach. Home still sends anyone
+                    who hasn't finished setup to the right step.
+  Bugs            : If a run-out login can't be renewed when the app opens,
+                    Login may show for up to about 30 seconds longer than
+                    before.
+                    Already there:
+                    - If the profile can't load after logging in, Home shows "No
+                      profile found" with Retry, not a message on Login. This
+                      answers the "Not confirmed" point in the F11 entry below.
+                    - Home, Rewards and Workout Mode have the same kind of jump
+                      to Login, so the warning could still show if the login is
+                      lost while the app is open. Home could stay on its loading
+                      screen.
+                    This moved lines up in LoginScreen.js. In the entries below:
+                    - Validation text: 400 is now 394.
+                    - Number 14, last part: 148 and 177 are now 142 and 171.
+                    - F11: 31-43 is now 30-42, and 110 is now 89.
+                    - "BETA" label: 112 is now 106.
+                    - Number 14, 30 Dec: 372 is now 346, 153 and 182 are now 142
+                      and 171, and 401 is now 375.
+  Suggestion      : Fix the jumps in Home, Rewards and Workout Mode as their own
+                    task.
+  Tested          : Reviewed by the code-reviewer agent. You tested logging in
+                    with setup finished and not finished, logging out in
+                    Settings, and reloading while logged in: QA pass
+                    (1 Jan 2027).
+                    The tidy-up was made after those tests. It was reviewed, but
+                    not tested on a screen.
+  Commit          : Committed on branch feature/register-back-button and merged
+                    into DEV.
+
+1 Jan 2027 - Back button added to the first Setup question
+  Files and lines : screens/CreateUserPlan.js: 45, 94-111, 114-121, 204, 376 and
+                    378.
+                    testcases.txt: 99-104 (test 18). stillopen.txt: 152-153.
+  Why             : After registering, "What's your name?" had no way out except
+                    reloading the app. The back button there now asks "Leave
+                    setup?", with Stay or Log out. Log out goes to Login. On
+                    later questions it goes back one question, as before.
+  Bugs            : - Logging out loses all the answers so far, because they are
+                      only saved at the end. The pop-up now says setup starts
+                      again.
+                    - With no internet you can't log out, and a message says so.
+                      If the login has also run out (after about an hour), that
+                      message can take about 25 to 50 seconds, because Supabase
+                      keeps trying first. The buttons are faded until then.
+                    - Rare: if the login was already ended, such as by logging
+                      out on another phone, the message may wrongly blame the
+                      internet. Trying again can keep failing for up to about an
+                      hour. If Supabase ends the login itself, the message can
+                      show over Login, though the user is logged out.
+                    - Log out also logs the user out on their other devices, the
+                      same as in Settings.
+                    This moved lines down. In the entries below, 392 is now 417
+                    and 393 is now 418.
+  Suggestion      : Save each answer as it is given, as its own task.
+  Tested          : Supabase's log out code was run with a pretend connection:
+                    online, offline and login run out. Reviewed by the
+                    code-reviewer agent. You tested the pop-up, Log out, logging
+                    in again, and the message when you log out with no internet:
+                    QA pass (1 Jan 2027).
+  Commit          : Committed on branch feature/register-back-button and merged
+                    into DEV.
+
+1 Jan 2027 - Back button added to Register
+  Files and lines : screens/RegisterScreen.js: 17, 22, 24, 30, 335-345 and
+                    369-377.
+  Why             : You asked for a way out of Register. The round button at the
+                    top left goes back to Login. It is turned off while an
+                    account is being created.
+  Bugs            : Anything typed on Register is cleared when you go back,
+                    because the screen closes.
+                    The button stays still and is see-through, so the title or
+                    form may show behind it when you scroll.
+                    This moved lines down. In the entries below, 458 is now 481,
+                    204, 233 and 276 are now 207, 236 and 279, and 437 is now
+                    460.
+  Suggestion      : If the form shows through, give the button a solid fill.
+  Tested          : Reviewed by the code-reviewer agent. You tested it: QA pass
+                    (1 Jan 2027).
+  Commit          : Committed on branch feature/register-back-button and merged
+                    into DEV.
+
+1 Jan 2027 - Red background added to the Setup message boxes
+  Files and lines : screens/CreateUserPlan.js: 392.
+                    screens/UpdateMacrosPlan.js: 499.
+  Why             : Your test failed: they had no red background, unlike Login.
+  Bugs            : None expected. Macros Setup lines below 498 moved down by
+                    one, so its line in the entry below is now 506.
+  Suggestion      : None.
+  Tested          : Reviewed by the code-reviewer agent. You tested it: QA pass
+                    (1 Jan 2027).
+  Commit          : Committed on branch fix/leftover-reds and merged into DEV.
+
+1 Jan 2027 - Validation text changed from red to white
+  Files and lines : screens/CreateUserPlan.js: 393.
+                    screens/LoginScreen.js: 400.
+                    screens/RegisterScreen.js: 458.
+                    screens/UpdateMacrosPlan.js: 505.
+  Why             : You asked for it, so the messages stand out.
+  Bugs            : None expected, as only the text colour changed. The red
+                    border, bar and icon stay, so it still looks like an error.
+  Suggestion      : Pop-up messages are drawn by the phone and are unchanged.
+  Tested          : Reviewed by the code-reviewer agent. You tested it: QA pass
+                    (1 Jan 2027).
+  Commit          : Committed on branch fix/leftover-reds and merged into DEV.
+
+31 Dec 2026 - Number 14, last part: leftover reds changed to white
+  Files and lines : screens/LoginScreen.js: 148 and 177, the box icons.
+                    screens/RegisterScreen.js: 204, 233 and 276, the same. These
+                    already looked white, so nothing changes on screen there.
+                    components/NumpadDone.js: 40 and 46, the iPhone Done button.
+  Why             : Red should only appear when something is wrong.
+  Bugs            : None found.
+  Suggestion      : The "Register here!" and "Sign In" links are still red.
+                    Decide on them with number 15.
+  Tested          : The files compile and the iPhone app bundles. Reviewed by the
+                    code-reviewer agent. Not seen on a phone or simulator.
+                    To test: tap each box on Login and check the Done button.
+                    Then try a wrong password: the error should still be red.
+  Commit          : Committed on branch fix/leftover-reds and merged into DEV.
+
+1 Jan 2027 - Number 5: Set Totals only mentions Apple Health if connected
+  Files and lines : components/AddMacrosModal.js: line 215.
+  Why             : You asked for it. iPhone users who hadn't connected Apple
+                    Health were still told about it. Replaces the Set Totals
+                    line in the entry below.
+  Bugs            : None found. If the connection check fails, the short wording
+                    shows.
+  Suggestion      : None.
+  Tested          : You tested it: QA pass (1 Jan 2027).
+  Commit          : Committed on branch fix/add-food-text and merged into DEV.
+
+31 Dec 2026 - Number 5: Add Food text corrected
+  Files and lines : components/AddMacrosModal.js: 7, 73-86 and 215-216.
+                    components/AddTodayPlanModal.js: 225.
+  Why             : It said tracker and watch links were "coming soon", but
+                    iPhones already have them. Add Food now says:
+                    - iPhone, Apple Health connected: "Added on top of today's
+                      totals. Food from Apple Health is added for you."
+                    - iPhone, not connected: "Added on top of today's totals.
+                      Use MyFitnessPal? Connect Apple Health in Settings."
+                    - Android: "Added on top of today's totals."
+                    Set Totals mentions Apple Health only on iPhone. Record
+                    Activity no longer says "coming soon".
+  Bugs            : None found in this change. The app can't see whether
+                    MyFitnessPal is really sharing, so the text may promise
+                    more than happens if sharing is turned off.
+                    Already there: typing food in, then connecting Apple Health
+                    the same day, can count that food twice.
+  Suggestion      : Look at the double counting as its own task. Until then, Set
+                    Totals corrects it.
+  Tested          : The iPhone and Android apps bundle. Reviewed by the
+                    code-reviewer agent. A small fix after that (no flicker when
+                    the pop-up opens) was only checked to compile. Not seen on a
+                    phone or simulator.
+                    To test: open Add Food connected, then not connected.
+  Commit          : Committed on branch fix/add-food-text and merged into
+                    DEV on 1 Jan 2027.
+
+31 Dec 2026 - F11: Login no longer blames the password when offline
+  Files and lines : screens/LoginScreen.js: 18, 31-43 and 110.
+  Why             : With no internet, Login said "Invalid email or password".
+                    Now:
+                    - No internet: "We couldn't log you in. Please check your
+                      internet connection and try again."
+                    - Supabase down, or too many attempts: "Sorry, we couldn't
+                      log you in just now. Please wait a moment and try again."
+                      This one goes slightly past what was approved.
+                    - Wrong email or password: same message as before.
+  Bugs            : None found in this change. If Supabase can't be reached at
+                    all, the user is told to check their internet, because the
+                    app can't tell the difference.
+                    Already there:
+                    - The two boxes turn red for every error, even no internet.
+                    - An unconfirmed email still gets the password message.
+                    - Register shows Supabase's own technical error text.
+                    - A brand-new user, or one whose connection drops right
+                      after logging in, may go straight to Home. Not confirmed.
+  Suggestion      : Approve or reword the two new messages.
+  Tested          : 19 cases in a script passed, and the iPhone app bundles.
+                    Reviewed by the code-reviewer agent. Not tried on a phone or
+                    simulator.
+                    To test: log in with Airplane Mode on, then with a wrong
+                    password, then correctly.
+  Your test       : All three passed (wrong password, offline, back online),
+                    1 Jan 2027.
+  Commit          : Committed on branch fix/login-offline-message and merged
+                    into DEV on 1 Jan 2027.
+
+1 Jan 2027 - F1: simpler message for the workouts goal
+  Files and lines : components/UpdatePlanIndividualSelectionModal.js: line 162.
+                    The message now says "Please enter a number from 1 to 7."
+  Why             : You asked for it. The iPhone number pad has no decimal
+                    point, so "whole number" was confusing.
+  Bugs            : None expected, as only the words changed. A decimal such as
+                    1.5 is still refused, but the message doesn't say why. That
+                    only matters if a keypad has a decimal point, which some
+                    Android ones may.
+  Suggestion      : Check the keypad during Android testing (number 8).
+  Tested          : The iPhone app bundles with the new words. You checked the
+                    validation and said it's fine (1 Jan 2027). Finishing the
+                    Planner after saving a goal hasn't been confirmed.
+  Commit          : Committed on branch feature/workout-goal-limit and merged
+                    into DEV.
+
+31 Dec 2026 - F1: workouts goal can only be 1 to 7
+  Files and lines : components/UpdatePlanIndividualSelectionModal.js: line 4 and
+                    lines 159-163. Only a whole number from 1 to 7 is saved.
+                    Anything else shows a message.
+                    screens/PlanYourWeekScreen.js: lines 116-117. A saved number
+                    above 7 counts as 7.
+  Why             : A goal such as 10 made the Planner ask for 10 days, but a
+                    week has 7, so the user could never get back to Home.
+  Bugs            : None found in this change. Someone already stuck must tick
+                    all 7 days, or untick Weightlifting, to get out. Saving then
+                    changes their stored goal to 7.
+                    Already there: changing one goal in Update Plan makes the
+                    user redo the whole plan (nothing sets utils/replanMode.js),
+                    and a failed plan save shows no message.
+                    A negative number already saved could still block the
+                    Planner, but it's very unlikely.
+  Suggestion      : Decide if redoing the whole plan is what you want.
+  Tested          : 19 cases in a small script passed, and the iPhone app
+                    bundles. Reviewed by the code-reviewer agent. Not tried on a
+                    phone or simulator.
+                    To test: Update Plan > Workouts, try 10, 0 and empty (all
+                    refused), then 4. Finish the Planner. Home should open.
+  Commit          : Committed on branch feature/workout-goal-limit and merged
+                    into DEV.
+
+31 Dec 2026 - Number 18, last part: labels that repeated the title removed
+  Files and lines : Labels removed (lines are from before the change):
+                    screens/RegisterScreen.js 182-184: NEW ACCOUNT
+                    screens/UpdateMacrosPlan.js 163: MACROS PLAN
+                    screens/WeightTrackerScreen.js 299-301: LOG WEIGHT, in the
+                    pop-up only. The button stays.
+                    components/UpdatePlanIndividualSelectionModal.js 220-222:
+                    YOUR PLAN
+                    components/AddTodayPlanModal.js 212-214: ACTIVITY
+                    components/AddMacrosModal.js 170-172: NUTRITION
+                    components/LockInModeModal.js 21-23: LOCK IN
+                    screens/RewardSystemScreen.js 356, 369, 436-440: NEW REWARD
+                    and EDIT REWARD
+                    Pop-up titles lined up with the close button: the pop-ups
+                    above, and a new shared style in components/modalTheme.js.
+  Why             : You agreed to remove labels that only repeat the title.
+  Bugs            : None found.
+                    This moved lines up in the files above, so line numbers for
+                    them in other entries may now be a few out, including the 1
+                    Jan 2027 entries above.
+  Suggestion      : Two titles don't say quite the same as their label did:
+                    Register ("Start your fitness journey today") and Macros
+                    Setup ("Fuel your goals"). Tell Claude if you want either
+                    label back.
+                    screens/CreateMyPlan.js has a similar label, NEW TASK, but
+                    nothing in the app opens that screen.
+  Tested          : Reviewed by the code-reviewer agent, with the alignment.
+                    You tested Register, Macros Setup and every pop-up above
+                    except Lock in Mode on the simulator: QA pass (1 Jan 2027).
+                    Lock in Mode was not seen, because nothing in the app opens
+                    it yet. Check it when number 3 is built.
+  Commit          : Committed on branch feature/remove-repeated-labels and
+                    merged into DEV.
+
+31 Dec 2026 - Numbers 20 and 21, F12 and F13: Weight Tracker units
+  Files and lines : Line numbers are from this entry's commit. Some have moved
+                    since (see 1 Jan 2027 above).
+                    utils/weightUnits.js (new): the kg, stone and pounds sums
+                    for the Weight Tracker. Setup still does its own.
+                    utils/weightLog.js: 7-8 and 31-41, finds the chosen unit.
+                    screens/WeightTrackerScreen.js: 21 at 27, 81-93, 112-113.
+                    20 at 99, 242-251 and the two graph styles. F12 at 40-47,
+                    57, 75-78, 124-129, 230, 286-287 and 356.
+                    screens/CreateUserPlan.js: F13 at 124, 266 and 269.
+  Why             : 21: stone could show "14lbs". It now rounds before splitting
+                    into stone and pounds. This first rounded to half pounds.
+                    Since 1 Jan 2027 it's exact: 76 kg shows "11st 13.6lbs".
+                    20: the text beside the graph was too long. Only the number
+                    shows now, with a title such as "Weight (lbs)".
+                    F12: it always opened in kg, not the user's own unit.
+                    F13: setup dropped half pounds.
+  Bugs            : None found in this change. To be aware of:
+                    - When weights are very close together, the same label can
+                      show twice beside the graph.
+                    - The change can differ from the list by 0.1 lbs (half a
+                      pound before 1 Jan 2027).
+                    - Half pounds lost in setup before now can't come back.
+                    Fixed 1 Jan 2027: switching kg / lbs inside the log box kept
+                    the typed number without converting it.
+  Suggestion      : Check in Supabase that startingWeight and currentWeight in
+                    userProfiles allow decimals.
+                    Decided 1 Jan 2027: the log box opens in the unit the screen
+                    is showing.
+  Tested          : 266,003 conversions checked with a script, no failures. The
+                    iPhone app bundles. Reviewed by the code-reviewer agent. The
+                    last small fix (line 287, wait for the unit) was only
+                    checked to compile.
+                    Reviewed again and tested by you on 1 Jan 2027, with the
+                    changes above: QA pass.
+  Commit          : Committed on branch feature/weight-tracker-units and merged
+                    into DEV.
+
 31 Dec 2026 - Number 17: the Notifications switches work
   Files and lines : utils/notificationSettings.js (new): saves the switches for
                     each account, and checks the phone's permission.
@@ -120,8 +550,7 @@ CHANGES
                     has been sent yet.
                     To test: turn a reminder on, allow it, and wait for 9 am or
                     7 pm with the phone locked. Then log out: nothing arrives.
-  Commit          : Committed on branch feature/notification-switches. Not
-                    pushed.
+  Commit          : Committed on branch feature/notification-switches.
 
 30 Dec 2026 - Number 18, second part: "BETA" label removed from Login
   Files and lines : screens/LoginScreen.js: removed the label (was lines

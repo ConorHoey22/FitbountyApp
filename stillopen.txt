@@ -9,23 +9,20 @@ PRIORITY 1
 ------------------------------------------------------------------------------
 
 [ ] 16. Onboarding: start day and check-in day
+       Plan approved 31 Dec 2026 (openitemsplan.txt). Built on branch
+       feature/check-in-day. Not tested by you or merged yet.
        - Add a step where the user picks the day their 7-day program starts,
          such as Wednesday. That is also their check-in day.
        - A week is 7 days: Wednesday to Tuesday. The next Wednesday is the
          check-in, and the new week starts.
-       - Save the check-in day. The app doesn't save one yet.
-       To decide:
-       - Do the weekly goals follow the check-in day too? They run Monday to
-         Sunday today, so they wouldn't match.
-         Suggestion: yes, so the user has just one week to think about. It's a
-         bigger change: the goals, the graph and the saved weekly progress
-         would all need to match.
-       - Can the user change their check-in day later?
-       - Do existing users need to pick one?
-       Later: a step to set up notifications. Needs number 17 done first.
+       - Save the check-in day. DEV doesn't save one yet.
+       Decided 31 Dec 2026: the weekly goals follow the check-in day. It can be
+       changed later in Settings. Existing users stay on Monday until they pick
+       one.
+       Later: a step to set up notifications (number 41).
 
 
-ON HOLD UNTIL NUMBER 16 IS CONFIRMED (goals and weight tracking)
+GOALS AND WEIGHT TRACKING (linked to number 16)
 ------------------------------------------------------------------------------
 
 [ ] 9. Use the goal in the app
@@ -35,10 +32,12 @@ ON HOLD UNTIL NUMBER 16 IS CONFIRMED (goals and weight tracking)
        Older accounts may have their own typed goal instead of an option.
 
 [ ] 18. Remove the red labels at the top of screens
+       Last part built 31 Dec 2026 on branch feature/remove-repeated-labels. You
+       tested it: QA pass (1 Jan 2027), except Lock in Mode's pop-up, which
+       can't be opened yet. Merged into DEV.
        - Weight Tracker: done 30 Dec 2026.
        - Login ("BETA"): done 30 Dec 2026.
-       To decide: whether to remove the similar labels too, such as
-       "NEW ACCOUNT" on Register and the ones at the top of pop-ups.
+       - Register, Macros Setup and the pop-ups: done 31 Dec 2026.
 
 [ ] 19. Weight graph: show the user's own week
        Show only the current week, from check-in day to check-in day, not the
@@ -46,12 +45,15 @@ ON HOLD UNTIL NUMBER 16 IS CONFIRMED (goals and weight tracking)
        weights can be compared.
 
 [ ] 20. Weight graph: pounds text overlaps the border
-       "165.3 lbs" is too long for the space beside the graph.
-       Suggestion: show only the number.
+       Built 31 Dec 2026 on branch feature/weight-tracker-units. You tested it:
+       QA pass (1 Jan 2027). Merged into DEV.
+       "165.3 lbs" was too long for the space beside the graph. Only the number
+       shows now, with the unit in a title above.
 
 [ ] 21. Stone can show "14lbs"
-       76 kg shows "11st 14lbs", not "12st 0lbs". The pounds are rounded after
-       the stones are taken out.
+       Built 31 Dec 2026 on branch feature/weight-tracker-units. You tested it:
+       QA pass (1 Jan 2027). Merged into DEV.
+       76 kg showed "11st 14lbs". It now shows the exact weight, "11st 13.6lbs".
 
 
 STILL OPEN
@@ -70,22 +72,28 @@ STILL OPEN
        Suggestion: once a day for each activity.
 
 [ ] 5. Add Food text
-       Still says "Nutrition tracker integrations coming soon".
-       Out of date on iPhone. Still true on Android until number 7 is done.
+       Built 31 Dec 2026. You tested it: QA pass (1 Jan 2027). Merged into DEV.
+       The old "coming soon" text is gone. Android still can't read food from
+       other apps until number 7 is done.
 
 [ ] 6. Health debug (temp)
        Remove from Settings before release.
 
-[ ] 7. MyFitnessPal on Android
-       Use its food data in FitBounty. Works on iPhone only today.
-       Needs Android's Health Connect and a new Android build.
-       To check first: what MyFitnessPal shares with Health Connect.
+[ ] 7. Android Health Connect (MyFitnessPal, Garmin and others)
+       Use Health Connect, Android's version of Apple Health, to read food,
+       steps and other health data. Works on iPhone only today.
+       - Free to use. Needs new code and a new Android build.
+       - Google Play needs a declaration form and a privacy policy (number 23)
+         before publishing.
+       To check first: what MyFitnessPal (including protein) and Garmin share
+       with Health Connect.
 
 [ ] 8. Android testing
        Test the whole app on an Android phone, using testcases.txt.
        Skip the Apple Health and Apple Watch tests (iPhone only).
        Check first: Done button, keyboard in Add Food and Workout Mode,
        Level Up pop-up, "Rest over" notification.
+       - Add Food (both tabs): nothing mentions Apple Health.
 
 [ ] 12. Frontend design: how text is displayed, and other UX tips
        Text
@@ -114,23 +122,208 @@ STILL OPEN
        Android testing (number 8). Doesn't affect iPhone.
 
 [ ] 14. Reds that could be mistaken for errors
-       - Login and Register: the box you're typing in has a red border.
-         Suggestion: make it white.
-       - Weight Tracker: the "kg down" text is red.
-         Suggestion: make it green.
+       Finished 31 Dec 2026. You tested it: QA pass (1 Jan 2027). Merged into
+       DEV.
 
 [ ] 15. Update the reds across the whole app
        The red doesn't look right on some screens. Go through every screen
        and fix it where needed.
        To decide: which screens look wrong.
-       Do number 14 at the same time.
 
 [ ] 17. Make the Notifications switches work
-       Built 31 Dec 2026 on branch feature/notification-switches, except the
-       Check-in day switch, which needs 16. Not merged or tried on a phone yet.
-       The switches now work and are saved for each account on the phone.
-       "All notifications" turns every other switch on or off (1 Jan 2027).
-       Still to do: test on an iPhone and an Android phone.
+       Built on branch feature/notification-switches, except the Check-in day
+       switch, which needs 16. You tested it on the simulator: QA pass
+       (1 Jan 2027). Done once that branch is in DEV.
+       The switches are saved for each account on the phone. All notifications
+       turns every other one on or off.
+       Still to test: the daily reminders (number 44) and Android (number 8).
+
+[ ] 22. Delete my account
+       Settings > Delete my account. Erases all of that user's data from the
+       database, their login, and what's saved on the phone. Can't be undone.
+       Needed before release: Apple and Google ask for it.
+       Full plan in openitemsplan.txt.
+
+[ ] 23. Privacy policy
+       A plain-words policy on a web page, linked from Settings and Register,
+       and a clear yes before health data is saved.
+       Needed before release. Have it checked by a professional.
+       Full plan in openitemsplan.txt.
+
+[ ] 25. Subscription plan
+       Idea: a paid plan, for example saving data to the database so it works
+       on more than one device.
+       To decide: what is paid and what stays free, the price, and whether it
+       covers weights and the week plan (see F3 in openitemsplan.txt).
+       Workout history is already saved to the database for everyone.
+       Not planned yet.
+
+[ ] 26. Record water intake
+       Let users log how much water they drink.
+       To decide: units (ml, litres or cups), whether there's a daily goal and
+       XP, and whether it's read from Apple Health too.
+       Not planned yet.
+
+[ ] 27. Offline approach
+       The app saves on the phone first and shows that straight away. It
+       uploads to the database once online.
+       XP is given offline too, and added to the database later.
+       Full plan in openitemsplan.txt.
+
+[ ] 28. Body weight unit in Settings
+       Let users change kg / stone / lbs after setup. Today it can only be
+       picked in setup. The Weight Tracker opens in this unit (F12 in
+       openitemsplan.txt). Saved weights don't change, only how they're shown.
+       Gym weights have their own kg / lbs switch (F8).
+
+[ ] 29. REMINDER: a skill for reviewing code changes before main
+       Set up a skill that reviews code changes, so you can check them yourself
+       before anything goes into main.
+       Do this before the first build goes into main.
+
+[ ] 30. Update Plan: clearer button and pop-up
+       - Button on Home: it only shows an icon that looks like a filter, so
+         it's not clear what it does. Show the words "Update Plan" instead.
+       - Pop-up: remove the "YOUR PLAN" label above the title. Done, and merged
+         into DEV (number 18).
+       - Pop-up: change the colour scheme.
+       To decide: words only or icon and words, and which colours.
+
+[ ] 31. Workouts goal: days or sessions?
+       The goal counts sessions, but the Planner allows only one a day, so the
+       most is 7. Some people train twice a day.
+       To decide later (advanced feature): keep it as days, or allow two
+       sessions in one day.
+
+[ ] 32. Protein colour: replace the purple
+       Protein is bright purple in Macros Setup, Home's Nutrition Plan and Add
+       Food. Change all three so they match.
+       To decide: the new colour.
+
+[ ] 33. Smarter reminders
+       - Protein: not hit the target by a set time.
+       - Workout: one is planned today and not done.
+       - Cardio: planned today and not done.
+       - Steps: under today's target.
+       Each has its own switch, and none is sent once the goal is met.
+       To decide: the time for each, and whether to combine them into one
+       message so people aren't nagged.
+       To work out first: the phone can't easily check progress while the app
+       is closed, especially steps.
+
+[ ] 34. Limited edition T-shirt reward
+       Can only be got or bought after reaching a target of X steps or a
+       streak.
+       To decide: the target, free or paid, how many are made, and who handles
+       payment, sizes and delivery.
+       Think about: typed-in steps (cheating), rest days in a streak, and
+       privacy for names and addresses (number 23).
+
+[ ] 35. Account Confirmation
+       Anyone can register with an email address that isn't theirs, because
+       it looks like "Confirm email" is off in Supabase (to check).
+       To decide: switch it on or leave it off. If on:
+       - Show a "Check your email" message after signing up.
+       - Let them send the email again if it doesn't arrive.
+       - If they log in before confirming, tell them to confirm first.
+       Think about: the link in the email must open the app properly (number 2
+       needs one too), and the profile may not save until the email is
+       confirmed (number 37).
+
+[ ] 36. Create the account last
+       Do after number 16 (check-in day), which rewrites the same screen.
+       Ask the setup questions first, then email and password as the last
+       step. Nothing is sent to the database until the user finishes.
+       - Back on "What's your name?" goes to Login, with no pop-up.
+       - Save the answers before Home opens, with a safe retry if the
+         connection drops.
+       - Half-finished accounts can still log in and finish setup.
+       Decide number 35 first: if emails must be confirmed, the answers have
+       to be kept until then.
+
+[ ] 37. Setup could loop forever (rare but serious)
+       If saving the profile fails during Register, finishing setup saves
+       nothing and sends the user back to question 1 every time.
+       The number 16 work (not merged yet) already checks that the save worked
+       (F10 in openitemsplan.txt), but the user would still be stuck on
+       "Couldn't save".
+       Fix: if there is no profile, create it with the user's answers. If that
+       fails too, show a clear message and let them try again.
+       Do straight after number 16 (check-in day) and before release.
+
+[ ] 38. Login can show by mistake
+       On a poor connection, opening the app can show Login even though the
+       user is still logged in.
+       While Login shows, their reminders are stopped too. They come back once
+       the app sees they're logged in.
+       Fix: if the first check fails because of the connection and a login is
+       still saved on the phone, treat the user as logged in. A late "not
+       logged in" answer must not replace a newer "logged in" one. An error
+       there must not leave the app stuck on the logo screen.
+       Do after number 16 (check-in day), which also changes App.js.
+
+[ ] 39. Home, Rewards and Workout Mode can't open Login
+       If the login is lost while the app is open, these screens try to open
+       Login themselves but can't reach it. Home can stay on its loading
+       screen.
+       Fix: remove those three jumps (the screens still stop there) and let
+       App.js show Login. Home also stops loading and shows its Retry message.
+       Do together with number 38.
+
+[ ] 40. Weight Tracker: edit or delete a weight
+       A weight logged by mistake can't be changed or removed, and nothing
+       questions an unlikely one, such as 165 kg instead of 165 lbs.
+       - Let users edit or delete an entry.
+       - Ask "Is this right?" if a weight is very different from the last one.
+       - On slow internet, a weight just saved can be missing from the list for
+         a moment. It is still saved, but someone might log it twice.
+
+[ ] 41. Notification setup in onboarding
+       Ask about notifications while a new user is setting up, instead of
+       leaving them to find Settings > Notifications.
+       - Show the switches from number 17, with a "Not now" choice.
+       - The phone only asks for permission after they turn one on.
+       - Say they can change it later in Settings.
+       Do after numbers 16 (check-in day) and 17 (Notifications switches).
+       To decide: which switches to show, and where in setup. Today the app
+       asks at the first rest in a workout. That question would then only be
+       needed if the phone was never asked.
+       Fits with number 33 (reminders). With number 36 (create the account
+       last), this step has to come after the account is made, because the
+       switches are saved for each account.
+
+[ ] 42. BUG: "All notifications" doesn't turn everything on
+       Found by you on 1 Jan 2027, testing number 17 on branch
+       feature/notification-switches.
+       Turning it off turned the others off. Turning it on only brought back the
+       ones that were on before, so the rest stayed off.
+       It now turns every other reminder and notification on or off.
+       Decided by you on 1 Jan 2027: it only shows as on when every other one is
+       on. Each one can still be changed on its own.
+       Fixed, and your retest passed. Done once that branch is in DEV.
+
+[ ] 43. Choose the time of each reminder
+       Let users set what time each reminder is sent. In number 17 they are
+       fixed: Today's Plan at 9 am and Log your food at 7 pm.
+       - Pick a time for each one in Settings > Notifications.
+       - Start with 9 am and 7 pm, so nothing changes until they pick.
+       - Save it for each account, like the switches.
+       - Changing a time doesn't turn that reminder on.
+       To decide: can they pick any time? Just after midnight, "today's food"
+       would mean the new day.
+       Do after number 17 (Notifications switches).
+       Links with number 33 (smarter reminders), which needs a time for each,
+       and 41 (notification setup in onboarding).
+
+[ ] 44. Test the daily reminders on iPhone and Android
+       You decided on 1 Jan 2027 to test these later. The switches passed your
+       tests, but no daily reminder has been seen arriving yet.
+       On both phones, with the phone locked:
+       - Today's Plan arrives at 9 am.
+       - Log your food arrives at 7 pm.
+       - Nothing arrives with the switch off, or after logging out.
+       Also on Android: "Rest over", and being asked again after a reinstall.
+       Do before release, with number 8 (Android testing).
 
 
 FIXED OR CLOSED
@@ -147,7 +340,8 @@ FIXED OR CLOSED
        (components/AppTabBar.js) isn't used by the app.
 
 [x] No way to go back in setup
-       Fixed 27 Dec 2026. Back arrow at the top left from step 2 onwards.
+       Fixed 27 Dec 2026. Back arrow at the top left. Since 1 Jan 2027 it's on
+       step 1 too, where it asks Stay or Log out.
        Not yet tried on a phone (test 18 in testcases.txt).
 
 [x] No XP for finishing a workout
