@@ -193,6 +193,30 @@ STILL OPEN
        To decide later (advanced feature): keep it as days, or allow two
        sessions in one day.
 
+[ ] 32. Protein colour: replace the purple
+       Protein is bright purple in Macros Setup, Home's Nutrition Plan and Add
+       Food. Change all three so they match.
+       To decide: the new colour.
+
+[ ] 33. Smarter reminders
+       - Protein: not hit the target by a set time.
+       - Workout: one is planned today and not done.
+       - Cardio: planned today and not done.
+       - Steps: under today's target.
+       Each has its own switch, and none is sent once the goal is met.
+       To decide: the time for each, and whether to combine them into one
+       message so people aren't nagged.
+       To work out first: the phone can't easily check progress while the app
+       is closed, especially steps.
+
+[ ] 34. Limited edition T-shirt reward
+       Can only be got or bought after reaching a target of X steps or a
+       streak.
+       To decide: the target, free or paid, how many are made, and who handles
+       payment, sizes and delivery.
+       Think about: typed-in steps (cheating), rest days in a streak, and
+       privacy for names and addresses (number 23).
+
 
 FIXED OR CLOSED
 ------------------------------------------------------------------------------
