@@ -38,6 +38,14 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+1 Jan 2027 - Open items updated
+  Files and lines : stillopen.txt: numbers 7 and 8 updated, 30 and 31 added.
+  Why             : You asked for it.
+  Bugs            : No app code changed.
+  Suggestion      : None.
+  Tested          : Nothing to run.
+  Commit          : Committed and pushed on branch docs/open-items-plan.
+
 30 Dec 2026 - Number 18, second part: "BETA" label removed from Login
   Files and lines : screens/LoginScreen.js: removed the label (was lines
                     113-115) and its two styles. The empty space that keeps
