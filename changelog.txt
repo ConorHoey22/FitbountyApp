@@ -38,6 +38,36 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+31 Dec 2026 - F11: Login no longer blames the password when offline
+  Files and lines : screens/LoginScreen.js: 18, 31-43 and 110.
+  Why             : With no internet, Login said "Invalid email or password".
+                    Now:
+                    - No internet: "We couldn't log you in. Please check your
+                      internet connection and try again."
+                    - Supabase down, or too many attempts: "Sorry, we couldn't
+                      log you in just now. Please wait a moment and try again."
+                      This one goes slightly past what was approved.
+                    - Wrong email or password: same message as before.
+  Bugs            : None found in this change. If Supabase can't be reached at
+                    all, the user is told to check their internet, because the
+                    app can't tell the difference.
+                    Already there:
+                    - The two boxes turn red for every error, even no internet.
+                    - An unconfirmed email still gets the password message.
+                    - Register shows Supabase's own technical error text.
+                    - A brand-new user, or one whose connection drops right
+                      after logging in, may go straight to Home. Not confirmed.
+  Suggestion      : Approve or reword the two new messages.
+  Tested          : 19 cases in a script passed, and the iPhone app bundles.
+                    Reviewed by the code-reviewer agent. Not tried on a phone or
+                    simulator.
+                    To test: log in with Airplane Mode on, then with a wrong
+                    password, then correctly.
+  Your test       : All three passed (wrong password, offline, back online),
+                    1 Jan 2027.
+  Commit          : Committed on branch fix/login-offline-message and merged
+                    into DEV on 1 Jan 2027. Not pushed.
+
 1 Jan 2027 - F1: simpler message for the workouts goal
   Files and lines : components/UpdatePlanIndividualSelectionModal.js: line 162.
                     The message now says "Please enter a number from 1 to 7."

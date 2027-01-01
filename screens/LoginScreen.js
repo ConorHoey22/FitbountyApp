@@ -15,6 +15,7 @@ import {
   Dimensions
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { getProfile } from '../lib/GetProfile';
 import { Ionicons } from '@expo/vector-icons';
@@ -26,6 +27,20 @@ import { font } from '../utils/fonts';
 import { color, border } from '../components/homeDesign';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
+// Only blames the email or password when Supabase turned the login down
+const loginErrorMessage = (err) => {
+  // Nothing came back: status 0 from the login, or an empty code from loading the profile
+  if ((isAuthRetryableFetchError(err) && !err.status) || err?.code === '') {
+    return "We couldn't log you in. Please check your internet connection and try again.";
+  }
+  // Every refusal gets the same words, so they never reveal whether an email has an account
+  if (isAuthError(err) && err.status >= 400 && err.status < 500 && err.status !== 429) {
+    return 'Invalid email or password. Please try again.';
+  }
+  // Supabase is down, too many attempts, or the login worked but the profile didn't load
+  return "Sorry, we couldn't log you in just now. Please wait a moment and try again.";
+};
 
 export default function LoginScreen() {
   const navigation = useNavigation();
@@ -92,7 +107,7 @@ export default function LoginScreen() {
         routes: [{ name: profile ? 'AppTabs' : 'CreateUserPlan' }],
       });
     } catch (err) {
-      setError('Invalid email or password. Please try again.');
+      setError(loginErrorMessage(err));
     } finally {
       setLoading(false);
     }
