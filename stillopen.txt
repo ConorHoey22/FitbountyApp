@@ -23,7 +23,7 @@ PRIORITY 1
          would all need to match.
        - Can the user change their check-in day later?
        - Do existing users need to pick one?
-       Later: a step to set up notifications. Needs number 17 done first.
+       Later: a step to set up notifications (number 41).
 
 
 ON HOLD UNTIL NUMBER 16 IS CONFIRMED (goals and weight tracking)
@@ -265,6 +265,38 @@ STILL OPEN
        Fix: remove those three jumps (the screens still stop there) and let
        App.js show Login. Home also stops loading and shows its Retry message.
        Do together with number 38.
+
+[ ] 40. Weight Tracker: edit or delete a weight
+       A weight logged by mistake can't be changed or removed, and nothing
+       questions an unlikely one, such as 165 kg instead of 165 lbs.
+       - Let users edit or delete an entry.
+       - Ask "Is this right?" if a weight is very different from the last one.
+       - On slow internet, a weight just saved can be missing from the list for
+         a moment. It is still saved, but someone might log it twice.
+
+[ ] 41. Notification setup in onboarding
+       Ask about notifications while a new user is setting up, instead of
+       leaving them to find Settings > Notifications.
+       - Show the switches from number 17, with a "Not now" choice.
+       - The phone only asks for permission after they turn one on.
+       - Say they can change it later in Settings.
+       Do after numbers 16 (check-in day) and 17 (Notifications switches).
+       To decide: which switches to show, and where in setup. Today the app
+       asks at the first rest in a workout. That question would then only be
+       needed if the phone was never asked.
+       Fits with number 33 (reminders). With number 36 (create the account
+       last), this step has to come after the account is made, because the
+       switches are saved for each account.
+
+[ ] 42. BUG: "All notifications" doesn't turn everything on
+       Found by you on 1 Jan 2027, testing number 17 on branch
+       feature/notification-switches. Not merged yet.
+       Turning it off turns the others off. Turning it on only brings back the
+       ones that were on before, so the rest stay off.
+       It should turn every other reminder and notification on or off.
+       Suggestion: show it as on while at least one of the others is on, and
+       let each one still be changed on its own.
+       Fix before number 17 is merged.
 
 
 FIXED OR CLOSED

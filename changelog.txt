@@ -38,6 +38,15 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+1 Jan 2027 - Open items 40, 41 and 42 added
+  Files and lines : stillopen.txt: numbers 40, 41 and 42. 16 now points to 41.
+  Why             : 41: you asked for it. 42: a bug you found while testing. 40:
+                    found in the code review of the Weight Tracker.
+  Bugs            : No app code changed.
+  Suggestion      : None.
+  Tested          : Nothing to run. Reviewed by the code-reviewer agent.
+  Commit          : Committed on branch docs/open-items-plan. Not pushed yet.
+
 1 Jan 2027 - Open items 35 to 39 added
   Files and lines : stillopen.txt: numbers 35, 36, 37, 38 and 39.
   Why             : You asked for them. Nothing is being built yet.
