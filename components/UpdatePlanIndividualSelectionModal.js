@@ -159,7 +159,7 @@ const UpdatePlanIndividualSelectionModal = ({ visible, onClose, onSave }) => {
     // Plan Your Week needs one day ticked per workout, and a week only has 7
     const updatedWorkoutsValue = Number(workoutsInputValue);
     if (!Number.isInteger(updatedWorkoutsValue) || updatedWorkoutsValue < 1 || updatedWorkoutsValue > 7) {
-      return Alert.alert('Workouts', 'Please enter a whole number from 1 to 7, as there are 7 days in a week.');
+      return Alert.alert('Workouts', 'Please enter a number from 1 to 7.');
     }
 
     try {

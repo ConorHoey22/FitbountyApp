@@ -38,6 +38,22 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+1 Jan 2027 - F1: simpler message for the workouts goal
+  Files and lines : components/UpdatePlanIndividualSelectionModal.js: line 162.
+                    The message now says "Please enter a number from 1 to 7."
+  Why             : You asked for it. The iPhone number pad has no decimal
+                    point, so "whole number" was confusing.
+  Bugs            : None expected, as only the words changed. A decimal such as
+                    1.5 is still refused, but the message doesn't say why. That
+                    only matters if a keypad has a decimal point, which some
+                    Android ones may.
+  Suggestion      : Check the keypad during Android testing (number 8).
+  Tested          : The iPhone app bundles with the new words. You checked the
+                    validation and said it's fine (1 Jan 2027). Finishing the
+                    Planner after saving a goal hasn't been confirmed.
+  Commit          : Committed on branch feature/workout-goal-limit and merged
+                    into DEV. Not pushed.
+
 31 Dec 2026 - F1: workouts goal can only be 1 to 7
   Files and lines : components/UpdatePlanIndividualSelectionModal.js: line 4 and
                     lines 159-163. Only a whole number from 1 to 7 is saved.
