@@ -29,6 +29,7 @@ const inTurn = (change) => {
 };
 
 // The body weight unit chosen in setup: 'kg', 'st' or 'lbs' (kg if none was chosen).
+// Null if the profile couldn't be read, so a failed load never counts as choosing kg.
 // The profile copy on the phone is read first, so it's quick and works offline.
 export const loadWeightUnit = async () => {
   const { data: { session } } = await supabase.auth.getSession();
@@ -36,7 +37,7 @@ export const loadWeightUnit = async () => {
   const unit = toWeightUnit(saved?.unitMeasurement);
   if (unit) return unit;
   const profile = await getProfile().catch(() => null);
-  return toWeightUnit(profile?.unitMeasurement) ?? 'kg';
+  return profile ? toWeightUnit(profile.unitMeasurement) ?? 'kg' : null;
 };
 
 // { weights, xpToday } — starts with the weight entered during setup, if there is one

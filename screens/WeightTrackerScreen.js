@@ -24,7 +24,7 @@ import { color as ui, border as uiBorder } from '../components/homeDesign';
 import ScreenLogo from '../components/ScreenLogo';
 import { REWARD_TYPES } from '../lib/xpRewardConfig';
 import { addWeight, claimWeightXP, loadWeights, loadWeightUnit } from '../utils/weightLog';
-import { kgToHalfLbs, kgToLbs, kgToStone, lbsToKg, lbsToStoneLabel, stToKg } from '../utils/weightUnits';
+import { kgToExactLbs, kgToLbs, kgToStone, lbsToKg, lbsToStoneLabel, stToKg } from '../utils/weightUnits';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -43,8 +43,7 @@ export default function WeightTrackerScreen() {
   const [weights, setWeights] = useState([]);
   const [modalVisible, setModalVisible] = useState(false);
   const [inputWeight, setInputWeight] = useState('');
-  const [pickedInputUnit, setInputUnit] = useState(null);
-  const inputUnit = pickedInputUnit ?? chosenUnit;
+  const [inputUnit, setInputUnit] = useState('kg'); // the log box's own unit, set each time it opens
   const [stoneInput, setStoneInput] = useState('');
   const [lbsInput, setLbsInput] = useState('');
   const [XPEarned, setXPEarned] = useState(null);
@@ -54,7 +53,9 @@ export default function WeightTrackerScreen() {
 
   const refresh = useCallback(async () => {
     try {
-      setChosenUnit(await loadWeightUnit()); // before the weights, so they never show in the wrong unit
+      // Before the weights, so they don't show in the wrong unit. Couldn't load → keeps the one it had
+      const loaded = await loadWeightUnit().catch(() => null);
+      setChosenUnit((prev) => loaded ?? prev ?? 'kg');
       const xp = await claimWeightXP();
       const saved = await loadWeights();
       setWeights(saved.weights);
@@ -88,7 +89,7 @@ export default function WeightTrackerScreen() {
   // Size of a weight change: in st mode, changes under a stone show as pounds
   const convertDiff = (kg) => {
     if (unit !== 'st') return convertWeight(kg);
-    const lbs = kgToHalfLbs(kg);
+    const lbs = kgToExactLbs(kg);
     return lbs < 14 ? `${lbs} lbs` : kgToStone(kg);
   };
 
@@ -96,7 +97,7 @@ export default function WeightTrackerScreen() {
   const recent = weights.slice(-7);
   const chartData =
     unit === 'st'
-      ? recent.map((w) => kgToHalfLbs(w.weight)) // in pounds; the labels turn them into stone
+      ? recent.map((w) => kgToExactLbs(w.weight)) // in pounds; the labels turn them into stone
       : recent.map((w) =>
           unit === 'kg' ? w.weight : parseFloat(kgToLbs(w.weight).toFixed(1))
         );
@@ -109,8 +110,8 @@ export default function WeightTrackerScreen() {
   const getTrend = () => {
     if (weights.length < 2) return null;
     const diff = weights[weights.length - 1].weight - weights[weights.length - 2].weight;
-    const tooSmall = Math.abs(diff) < 0.05 || (unit === 'st' && kgToHalfLbs(Math.abs(diff)) === 0); // never "0 lbs down"
-    if (tooSmall) return { icon: 'remove-outline', color: '#FFFFFF', label: 'Stable' };
+    // From 0.05 kg up, every unit shows at least 0.1, so never "0 lbs down"
+    if (Math.abs(diff) < 0.05) return { icon: 'remove-outline', color: '#FFFFFF', label: 'Stable' };
     if (diff < 0) return { icon: 'trending-down-outline', color: '#FFFFFF', label: `${convertDiff(Math.abs(diff))} down` };
     return { icon: 'trending-up-outline', color: '#FFFFFF', label: `${convertDiff(diff)} up` };
   };
@@ -122,9 +123,21 @@ export default function WeightTrackerScreen() {
     && new Date(latestWeight.date).toDateString() === new Date().toDateString();
 
   // ── Open the log box ────────────────────────────────────────────────────
+  const clearInputs = () => {
+    setInputWeight('');
+    setStoneInput('');
+    setLbsInput('');
+  };
+
+  // A new unit clears the typed number, so it's never read in a unit it wasn't typed in
+  const changeInputUnit = (value) => {
+    if (value === inputUnit) return;
+    setInputUnit(value);
+    clearInputs();
+  };
+
   const openLog = () => {
-    // Starts in the chosen unit, unless a number is still there from before
-    if (!inputWeight && !stoneInput && !lbsInput) setInputUnit(chosenUnit);
+    changeInputUnit(unit); // opens in the unit the screen is showing
     setModalVisible(true);
   };
 
@@ -147,9 +160,7 @@ export default function WeightTrackerScreen() {
       } finally {
         saving.current = false;
       }
-      setInputWeight('');
-      setStoneInput('');
-      setLbsInput('');
+      clearInputs();
       setModalVisible(false);
       refresh();
     }
@@ -284,7 +295,7 @@ export default function WeightTrackerScreen() {
       {/* ── FAB ── */}
       <View style={styles.fabWrapper}>
         {/* Waits for the unit, so a typed number can't end up in another one */}
-        <TouchableOpacity style={styles.fab} onPress={openLog} disabled={!chosenUnit} activeOpacity={0.85}>
+        <TouchableOpacity style={[styles.fab, !chosenUnit && styles.fabDisabled]} onPress={openLog} disabled={!chosenUnit} activeOpacity={0.85}>
           <Ionicons name="add-outline" size={20} color="#11142D" />
           <Text style={styles.fabText}>LOG WEIGHT</Text>
         </TouchableOpacity>
@@ -318,7 +329,7 @@ export default function WeightTrackerScreen() {
                 <TouchableOpacity
                   key={value}
                   style={[modal.toggleButton, inputUnit === value && modal.activeToggle]}
-                  onPress={() => setInputUnit(value)}
+                  onPress={() => changeInputUnit(value)}
                 >
                   <Text style={[modal.toggleText, inputUnit === value && modal.activeToggleText]}>
                     {value}
@@ -353,7 +364,7 @@ export default function WeightTrackerScreen() {
                   />
                 </View>
               </View>
-            ) : inputUnit && (
+            ) : (
               <View style={styles.fieldWrapper}>
                 <Text style={ms.fieldLabel}>{inputUnit.toUpperCase()}</Text>
                 <DoneInput
@@ -439,7 +450,7 @@ const styles = StyleSheet.create({
   chartWrapper: { backgroundColor: CARD, borderRadius: 16, borderWidth: 1.5, borderColor: ui.cardBorder, marginBottom: 24, overflow: 'hidden' },
   chartTitle:   { color: '#FFFFFF', fontSize: 12, fontWeight: '700', paddingTop: 14, paddingHorizontal: 14 },
   chart:        { borderRadius: 16 },
-  chartStone:   { borderRadius: 16, paddingRight: 72 }, // the chart's space for the labels (64 if not set): fits "11st 13.5"
+  chartStone:   { borderRadius: 16, paddingRight: 72 }, // the chart's space for the labels (64 if not set): fits "20st 13.6"
 
   // Entries
   sectionTitle: { fontSize: 18, fontWeight: '800', color: '#FFFFFF', marginBottom: 12, letterSpacing: -0.3 },
@@ -456,6 +467,7 @@ const styles = StyleSheet.create({
   // FAB
   fabWrapper: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 18, backgroundColor: BG, borderTopWidth: 1, borderTopColor: BORDER },
   fab:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: ui.button, paddingVertical: 16, borderRadius: 999, gap: 8 },
+  fabDisabled: { opacity: 0.4 },
   fabText:    { color: ui.onButton, fontSize: 13, fontWeight: '800', letterSpacing: 1.5 },
 
   // Modal

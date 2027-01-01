@@ -38,15 +38,64 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+1 Jan 2027 - Weight Tracker: exact stone, and a safer log box
+  Files and lines : utils/weightUnits.js: 9-25, stone to one decimal place.
+                    utils/weightLog.js: 32 and 40, a failed load isn't "kg".
+                    screens/WeightTrackerScreen.js:
+                      exact stone: 27, 92, 100, 113-114 and 453
+                      failed load: 56-58
+                      log box: 46, 126-142, 163, 332 and 367
+                      faded button: 298 and 470
+                    changelog.txt: the 31 Dec entry below corrected.
+  Why             : You typed 9 st 6.7, it showed 9st 6.5, and you asked for the
+                    exact weight. It now shows "9st 6.7lbs", and 76 kg shows
+                    "11st 13.6lbs". It still never shows "14lbs".
+                    If your unit couldn't be loaded, the app acted as if you
+                    chose kg. It now keeps the unit it had. If it had none, it
+                    shows kg until you save a weight, or leave and come back.
+                    LOG WEIGHT looks faded until it can be tapped.
+                    The log box opens in the unit the screen is showing.
+                    Changing the unit in the log box clears the typed number, so
+                    it's never saved in the wrong unit. A number left in a
+                    closed box is kept only if the unit is still the same.
+  Bugs            : None found in this change. To be aware of:
+                    - A change of only 0.1 lbs says "Stable" in the trend, but
+                      the two weights look different. Changes under 0.05 kg
+                      already counted as no change.
+                    - If a weight is shown in a different unit from the one it
+                      was typed in, the trend can differ from the list by 0.1,
+                      because each is rounded.
+                    - With no copy of your profile on the phone and very slow
+                      internet, LOG WEIGHT stays faded until the load ends.
+                    Already there: on slow internet, a weight you just saved can
+                    be missing from the list for a moment. It is still saved.
+  Suggestion      : Decide if a change of 0.1 lbs should show in the trend.
+  Tested          : With scripts: 11,480 stone weights (0 to 40 st, every 0.1
+                    lbs), from the log box and from setup, all show the same
+                    number back. 2,801 kg weights (20 to 300) never show
+                    "14lbs". The log box, failed load and faded button passed
+                    with stand-ins for the phone and database. The changed files
+                    compile. Graph labels were measured and fit, on a Mac.
+                    Reviewed by the code-reviewer agent. You tested exact
+                    weights, the trend, the log box, the graph, and half pounds
+                    in setup on the simulator: QA pass (1 Jan 2027).
+                    Not tried: your smallest iPhone, and a failed load.
+  Commit          : Committed on branch feature/weight-tracker-units. Not
+                    pushed.
+
 31 Dec 2026 - Numbers 20 and 21, F12 and F13: Weight Tracker units
-  Files and lines : utils/weightUnits.js (new): all kg, stone and pounds sums.
+  Files and lines : Line numbers are from this entry's commit. Some have moved
+                    since (see 1 Jan 2027 above).
+                    utils/weightUnits.js (new): the kg, stone and pounds sums
+                    for the Weight Tracker. Setup still does its own.
                     utils/weightLog.js: 7-8 and 31-41, finds the chosen unit.
                     screens/WeightTrackerScreen.js: 21 at 27, 81-93, 112-113.
                     20 at 99, 242-251 and the two graph styles. F12 at 40-47,
                     57, 75-78, 124-129, 230, 286-287 and 356.
                     screens/CreateUserPlan.js: F13 at 124, 266 and 269.
-  Why             : 21: stone could show "14lbs". It now rounds to half pounds
-                    first, so 76 kg shows "11st 13.5lbs".
+  Why             : 21: stone could show "14lbs". It now rounds before splitting
+                    into stone and pounds. This first rounded to half pounds.
+                    Since 1 Jan 2027 it's exact: 76 kg shows "11st 13.6lbs".
                     20: the text beside the graph was too long. Only the number
                     shows now, with a title such as "Weight (lbs)".
                     F12: it always opened in kg, not the user's own unit.
@@ -54,21 +103,21 @@ CHANGES
   Bugs            : None found in this change. To be aware of:
                     - When weights are very close together, the same label can
                       show twice beside the graph.
-                    - The change can differ from the list by half a pound.
+                    - The change can differ from the list by 0.1 lbs (half a
+                      pound before 1 Jan 2027).
                     - Half pounds lost in setup before now can't come back.
-                    Already there: switching kg / lbs inside the log box keeps
+                    Fixed 1 Jan 2027: switching kg / lbs inside the log box kept
                     the typed number without converting it.
   Suggestion      : Check in Supabase that startingWeight and currentWeight in
                     userProfiles allow decimals.
-                    To decide: the log box opens in the unit from setup, even if
-                    the screen was switched to another. Should it follow the
-                    screen instead?
+                    Decided 1 Jan 2027: the log box opens in the unit the screen
+                    is showing.
   Tested          : 266,003 conversions checked with a script, no failures. The
                     iPhone app bundles. Reviewed by the code-reviewer agent. The
                     last small fix (line 287, wait for the unit) was only
-                    checked to compile. Not tried on a phone or simulator.
-                    To test: log 11st 6.5 and see it shown the same. Try kg, st
-                    and lbs, on your smallest iPhone.
+                    checked to compile.
+                    Reviewed again and tested by you on 1 Jan 2027, with the
+                    changes above: QA pass.
   Commit          : Committed on branch feature/weight-tracker-units. Not
                     pushed.
 
