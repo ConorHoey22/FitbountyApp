@@ -38,6 +38,249 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+1 Jan 2027 - Warning after logging in fixed (log out too)
+  Files and lines : screens/LoginScreen.js: 82 and 87. Removed: the profile
+                    import (was line 20), the login check when the screen opens
+                    (were 70-85) and the jump to Home (were 104-108).
+                    Tidy-up in the same file: 32, 33 and 40. Removed a check for
+                    the profile not loading, which Login no longer does, and
+                    corrected two comments. The messages are the same.
+                    screens/SettingsScreen.js: removed the jump to Login after
+                    logging out (were lines 71-75).
+  Why             : Logging in showed "The action 'RESET'... was not handled by
+                    any navigator". App.js already opens Home after a login and
+                    Login after a log out. These screens then tried to do it
+                    again, to a screen they can't reach. Home still sends anyone
+                    who hasn't finished setup to the right step.
+  Bugs            : If a run-out login can't be renewed when the app opens,
+                    Login may show for up to about 30 seconds longer than
+                    before.
+                    Already there:
+                    - If the profile can't load after logging in, Home shows "No
+                      profile found" with Retry, not a message on Login. This
+                      answers the "Not confirmed" point in the F11 entry below.
+                    - Home, Rewards and Workout Mode have the same kind of jump
+                      to Login, so the warning could still show if the login is
+                      lost while the app is open. Home could stay on its loading
+                      screen.
+                    This moved lines up in LoginScreen.js. In the entries below:
+                    - Validation text: 400 is now 394.
+                    - Number 14, last part: 148 and 177 are now 142 and 171.
+                    - F11: 31-43 is now 30-42, and 110 is now 89.
+                    - "BETA" label: 112 is now 106.
+                    - Number 14, 30 Dec: 372 is now 346, 153 and 182 are now 142
+                      and 171, and 401 is now 375.
+  Suggestion      : Fix the jumps in Home, Rewards and Workout Mode as their own
+                    task.
+  Tested          : Reviewed by the code-reviewer agent. You tested logging in
+                    with setup finished and not finished, logging out in
+                    Settings, and reloading while logged in: QA pass
+                    (1 Jan 2027).
+                    The tidy-up was made after those tests. It was reviewed, but
+                    not tested on a screen.
+  Commit          : Committed on branch feature/register-back-button and merged
+                    into DEV.
+
+1 Jan 2027 - Back button added to the first Setup question
+  Files and lines : screens/CreateUserPlan.js: 45, 94-111, 114-121, 204, 376 and
+                    378.
+                    testcases.txt: 99-104 (test 18). stillopen.txt: 152-153.
+  Why             : After registering, "What's your name?" had no way out except
+                    reloading the app. The back button there now asks "Leave
+                    setup?", with Stay or Log out. Log out goes to Login. On
+                    later questions it goes back one question, as before.
+  Bugs            : - Logging out loses all the answers so far, because they are
+                      only saved at the end. The pop-up now says setup starts
+                      again.
+                    - With no internet you can't log out, and a message says so.
+                      If the login has also run out (after about an hour), that
+                      message can take about 25 to 50 seconds, because Supabase
+                      keeps trying first. The buttons are faded until then.
+                    - Rare: if the login was already ended, such as by logging
+                      out on another phone, the message may wrongly blame the
+                      internet. Trying again can keep failing for up to about an
+                      hour. If Supabase ends the login itself, the message can
+                      show over Login, though the user is logged out.
+                    - Log out also logs the user out on their other devices, the
+                      same as in Settings.
+                    This moved lines down. In the entries below, 392 is now 417
+                    and 393 is now 418.
+  Suggestion      : Save each answer as it is given, as its own task.
+  Tested          : Supabase's log out code was run with a pretend connection:
+                    online, offline and login run out. Reviewed by the
+                    code-reviewer agent. You tested the pop-up, Log out, logging
+                    in again, and the message when you log out with no internet:
+                    QA pass (1 Jan 2027).
+  Commit          : Committed on branch feature/register-back-button and merged
+                    into DEV.
+
+1 Jan 2027 - Back button added to Register
+  Files and lines : screens/RegisterScreen.js: 17, 22, 24, 30, 335-345 and
+                    369-377.
+  Why             : You asked for a way out of Register. The round button at the
+                    top left goes back to Login. It is turned off while an
+                    account is being created.
+  Bugs            : Anything typed on Register is cleared when you go back,
+                    because the screen closes.
+                    The button stays still and is see-through, so the title or
+                    form may show behind it when you scroll.
+                    This moved lines down. In the entries below, 458 is now 481,
+                    204, 233 and 276 are now 207, 236 and 279, and 437 is now
+                    460.
+  Suggestion      : If the form shows through, give the button a solid fill.
+  Tested          : Reviewed by the code-reviewer agent. You tested it: QA pass
+                    (1 Jan 2027).
+  Commit          : Committed on branch feature/register-back-button and merged
+                    into DEV.
+
+1 Jan 2027 - Red background added to the Setup message boxes
+  Files and lines : screens/CreateUserPlan.js: 392.
+                    screens/UpdateMacrosPlan.js: 499.
+  Why             : Your test failed: they had no red background, unlike Login.
+  Bugs            : None expected. Macros Setup lines below 498 moved down by
+                    one, so its line in the entry below is now 506.
+  Suggestion      : None.
+  Tested          : Reviewed by the code-reviewer agent. You tested it: QA pass
+                    (1 Jan 2027).
+  Commit          : Committed on branch fix/leftover-reds and merged into DEV.
+
+1 Jan 2027 - Validation text changed from red to white
+  Files and lines : screens/CreateUserPlan.js: 393.
+                    screens/LoginScreen.js: 400.
+                    screens/RegisterScreen.js: 458.
+                    screens/UpdateMacrosPlan.js: 505.
+  Why             : You asked for it, so the messages stand out.
+  Bugs            : None expected, as only the text colour changed. The red
+                    border, bar and icon stay, so it still looks like an error.
+  Suggestion      : Pop-up messages are drawn by the phone and are unchanged.
+  Tested          : Reviewed by the code-reviewer agent. You tested it: QA pass
+                    (1 Jan 2027).
+  Commit          : Committed on branch fix/leftover-reds and merged into DEV.
+
+31 Dec 2026 - Number 14, last part: leftover reds changed to white
+  Files and lines : screens/LoginScreen.js: 148 and 177, the box icons.
+                    screens/RegisterScreen.js: 204, 233 and 276, the same. These
+                    already looked white, so nothing changes on screen there.
+                    components/NumpadDone.js: 40 and 46, the iPhone Done button.
+  Why             : Red should only appear when something is wrong.
+  Bugs            : None found.
+  Suggestion      : The "Register here!" and "Sign In" links are still red.
+                    Decide on them with number 15.
+  Tested          : The files compile and the iPhone app bundles. Reviewed by the
+                    code-reviewer agent. Not seen on a phone or simulator.
+                    To test: tap each box on Login and check the Done button.
+                    Then try a wrong password: the error should still be red.
+  Commit          : Committed on branch fix/leftover-reds. Not pushed.
+
+1 Jan 2027 - Number 5: Set Totals only mentions Apple Health if connected
+  Files and lines : components/AddMacrosModal.js: line 215.
+  Why             : You asked for it. iPhone users who hadn't connected Apple
+                    Health were still told about it. Replaces the Set Totals
+                    line in the entry below.
+  Bugs            : None found. If the connection check fails, the short wording
+                    shows.
+  Suggestion      : None.
+  Tested          : You tested it: QA pass (1 Jan 2027).
+  Commit          : Committed on branch fix/add-food-text and merged into DEV.
+                    Not pushed.
+
+31 Dec 2026 - Number 5: Add Food text corrected
+  Files and lines : components/AddMacrosModal.js: 7, 73-86 and 215-216.
+                    components/AddTodayPlanModal.js: 225.
+  Why             : It said tracker and watch links were "coming soon", but
+                    iPhones already have them. Add Food now says:
+                    - iPhone, Apple Health connected: "Added on top of today's
+                      totals. Food from Apple Health is added for you."
+                    - iPhone, not connected: "Added on top of today's totals.
+                      Use MyFitnessPal? Connect Apple Health in Settings."
+                    - Android: "Added on top of today's totals."
+                    Set Totals mentions Apple Health only on iPhone. Record
+                    Activity no longer says "coming soon".
+  Bugs            : None found in this change. The app can't see whether
+                    MyFitnessPal is really sharing, so the text may promise
+                    more than happens if sharing is turned off.
+                    Already there: typing food in, then connecting Apple Health
+                    the same day, can count that food twice.
+  Suggestion      : Look at the double counting as its own task. Until then, Set
+                    Totals corrects it.
+  Tested          : The iPhone and Android apps bundle. Reviewed by the
+                    code-reviewer agent. A small fix after that (no flicker when
+                    the pop-up opens) was only checked to compile. Not seen on a
+                    phone or simulator.
+                    To test: open Add Food connected, then not connected.
+  Commit          : Committed on branch fix/add-food-text and merged into
+                    DEV on 1 Jan 2027. Not pushed.
+
+31 Dec 2026 - F11: Login no longer blames the password when offline
+  Files and lines : screens/LoginScreen.js: 18, 31-43 and 110.
+  Why             : With no internet, Login said "Invalid email or password".
+                    Now:
+                    - No internet: "We couldn't log you in. Please check your
+                      internet connection and try again."
+                    - Supabase down, or too many attempts: "Sorry, we couldn't
+                      log you in just now. Please wait a moment and try again."
+                      This one goes slightly past what was approved.
+                    - Wrong email or password: same message as before.
+  Bugs            : None found in this change. If Supabase can't be reached at
+                    all, the user is told to check their internet, because the
+                    app can't tell the difference.
+                    Already there:
+                    - The two boxes turn red for every error, even no internet.
+                    - An unconfirmed email still gets the password message.
+                    - Register shows Supabase's own technical error text.
+                    - A brand-new user, or one whose connection drops right
+                      after logging in, may go straight to Home. Not confirmed.
+  Suggestion      : Approve or reword the two new messages.
+  Tested          : 19 cases in a script passed, and the iPhone app bundles.
+                    Reviewed by the code-reviewer agent. Not tried on a phone or
+                    simulator.
+                    To test: log in with Airplane Mode on, then with a wrong
+                    password, then correctly.
+  Your test       : All three passed (wrong password, offline, back online),
+                    1 Jan 2027.
+  Commit          : Committed on branch fix/login-offline-message and merged
+                    into DEV on 1 Jan 2027. Not pushed.
+
+1 Jan 2027 - F1: simpler message for the workouts goal
+  Files and lines : components/UpdatePlanIndividualSelectionModal.js: line 162.
+                    The message now says "Please enter a number from 1 to 7."
+  Why             : You asked for it. The iPhone number pad has no decimal
+                    point, so "whole number" was confusing.
+  Bugs            : None expected, as only the words changed. A decimal such as
+                    1.5 is still refused, but the message doesn't say why. That
+                    only matters if a keypad has a decimal point, which some
+                    Android ones may.
+  Suggestion      : Check the keypad during Android testing (number 8).
+  Tested          : The iPhone app bundles with the new words. You checked the
+                    validation and said it's fine (1 Jan 2027). Finishing the
+                    Planner after saving a goal hasn't been confirmed.
+  Commit          : Committed on branch feature/workout-goal-limit and merged
+                    into DEV. Not pushed.
+
+31 Dec 2026 - F1: workouts goal can only be 1 to 7
+  Files and lines : components/UpdatePlanIndividualSelectionModal.js: line 4 and
+                    lines 159-163. Only a whole number from 1 to 7 is saved.
+                    Anything else shows a message.
+                    screens/PlanYourWeekScreen.js: lines 116-117. A saved number
+                    above 7 counts as 7.
+  Why             : A goal such as 10 made the Planner ask for 10 days, but a
+                    week has 7, so the user could never get back to Home.
+  Bugs            : None found in this change. Someone already stuck must tick
+                    all 7 days, or untick Weightlifting, to get out. Saving then
+                    changes their stored goal to 7.
+                    Already there: changing one goal in Update Plan makes the
+                    user redo the whole plan (nothing sets utils/replanMode.js),
+                    and a failed plan save shows no message.
+                    A negative number already saved could still block the
+                    Planner, but it's very unlikely.
+  Suggestion      : Decide if redoing the whole plan is what you want.
+  Tested          : 19 cases in a small script passed, and the iPhone app
+                    bundles. Reviewed by the code-reviewer agent. Not tried on a
+                    phone or simulator.
+                    To test: Update Plan > Workouts, try 10, 0 and empty (all
+                    refused), then 4. Finish the Planner. Home should open.
+  Commit          : Committed on branch feature/workout-goal-limit. Not pushed.
+
 31 Dec 2026 - Number 18, last part: labels that repeated the title removed
   Files and lines : Labels removed (lines are from before the change):
                     screens/RegisterScreen.js 182-184: NEW ACCOUNT
@@ -55,6 +298,9 @@ CHANGES
                     above, and a new shared style in components/modalTheme.js.
   Why             : You agreed to remove labels that only repeat the title.
   Bugs            : None found.
+                    This moved lines up in the files above, so line numbers for
+                    them in other entries may now be a few out, including the 1
+                    Jan 2027 entries above.
   Suggestion      : Two titles don't say quite the same as their label did:
                     Register ("Start your fitness journey today") and Macros
                     Setup ("Fuel your goals"). Tell Claude if you want either
@@ -66,8 +312,8 @@ CHANGES
                     except Lock in Mode on the simulator: QA pass (1 Jan 2027).
                     Lock in Mode was not seen, because nothing in the app opens
                     it yet. Check it when number 3 is built.
-  Commit          : Committed on branch feature/remove-repeated-labels. Not
-                    pushed.
+  Commit          : Committed and pushed on branch
+                    feature/remove-repeated-labels.
 
 30 Dec 2026 - Number 18, second part: "BETA" label removed from Login
   Files and lines : screens/LoginScreen.js: removed the label (was lines

@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocalDateKey, setTodayMacrosTotals } from '../utils/dailyMacros';
 import { oneDecimal } from '../utils/oneDecimal';
+import { isAppleHealthConnected, isAppleHealthSupported } from '../utils/appleHealth';
 import DoneInput from './NumpadDone';
 
 
@@ -68,6 +69,20 @@ const AddMacrosModal = ({
   useEffect(() => {
     if (visible) switchMode('add');
   }, [visible]);
+
+  // Checked on every open. null = not known yet, or the check failed: no Apple Health text is shown
+  const [healthConnected, setHealthConnected] = useState(null);
+  useEffect(() => {
+    if (!visible || !isAppleHealthSupported()) return undefined;
+    let current = true;
+    isAppleHealthConnected()
+      .then((connected) => { if (current) setHealthConnected(connected); })
+      .catch(() => { if (current) setHealthConnected(null); });
+    return () => { current = false; };
+  }, [visible]);
+  let addText = "Added on top of today's totals.";
+  if (healthConnected === true) addText += ' Food from Apple Health is added for you.';
+  if (healthConnected === false) addText += ' Use MyFitnessPal? Connect Apple Health in Settings.';
 
 
   // Keyboard open: slide up so all four boxes and Save stay in view above it, then back when it closes
@@ -194,8 +209,8 @@ const AddMacrosModal = ({
 
                     <Text style={styles.subtitle}>
                       {mode === 'set'
-                        ? "Replaces today's totals with these numbers · Food already in Apple Health counts as included"
-                        : "Added on top of today's totals · Nutrition tracker integrations coming soon"}
+                        ? `Replaces today's totals with these numbers${healthConnected === true ? ' · Food already in Apple Health counts as included' : ''}`
+                        : addText}
                     </Text>
 
                     {/* Today so far */}

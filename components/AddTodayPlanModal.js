@@ -219,7 +219,7 @@ const AddTodayPlanModal = ({ visible, program, onClose, onSave }) => {
             <Text style={ms.subtitle}>
               {isEditMode
                 ? 'Correct today\'s totals below — this replaces the value, it doesn\'t add to it.'
-                : 'Log your activity throughout the day · Smart watch integration coming soon'}
+                : 'Log your activity throughout the day'}
             </Text>
 
             {/* Today so far */}

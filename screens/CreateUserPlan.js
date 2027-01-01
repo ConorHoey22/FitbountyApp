@@ -42,6 +42,7 @@ export default function CreateUserPlan() {
   // so it can't be accidentally reset by a state update mid-flight
   const submittingRef = useRef(false);
   const [submitting, setSubmitting] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false); // separate, so the button doesn't say "SAVING…"
 
   const [answers, setAnswers] = useState({
     name: '',
@@ -90,8 +91,34 @@ export default function CreateUserPlan() {
     }
   };
 
+  // Shares the submitting guard, so nothing else can run while logging out
+  const handleLogOut = async () => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setLoggingOut(true);
+
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      // App.js sees the log out and shows Login — no navigation needed
+    } catch (err) {
+      console.error('Log out error:', err.message);
+      Alert.alert("Couldn't log out", 'Please check your internet and try again.');
+      submittingRef.current = false;
+      setLoggingOut(false);
+    }
+  };
+
   const handleBack = () => {
     if (submittingRef.current) return;
+    // Nothing before step 1, so offer to log out instead
+    if (step === 0) {
+      Alert.alert('Leave setup?', "Your account is saved. You'll start setup again when you log in.", [
+        { text: 'Stay', style: 'cancel' },
+        { text: 'Log out', onPress: handleLogOut },
+      ]);
+      return;
+    }
     setValidationError('');
     setStep((s) => Math.max(s - 1, 0));
   };
@@ -174,9 +201,7 @@ export default function CreateUserPlan() {
       >
         <View>
           <ScreenLogo style={styles.logo} />
-          {step > 0 && (
-            <HomeButton iconOnly icon="chevron-back" iconSize={22} accessibilityLabel="Back" onPress={handleBack} disabled={submitting} style={styles.back} />
-          )}
+          <HomeButton iconOnly icon="chevron-back" iconSize={22} accessibilityLabel="Back" onPress={handleBack} disabled={submitting || loggingOut} style={styles.back} />
         </View>
         <Text style={styles.title} accessibilityRole="header">Start your Journey</Text>
 
@@ -348,9 +373,9 @@ export default function CreateUserPlan() {
 
         {/* Next / Finish */}
         <TouchableOpacity
-          style={[styles.nextButton, submitting && styles.nextButtonDisabled]}
+          style={[styles.nextButton, (submitting || loggingOut) && styles.nextButtonDisabled]}
           onPress={handleNext}
-          disabled={submitting}
+          disabled={submitting || loggingOut}
           activeOpacity={0.85}
         >
           <Text style={styles.nextButtonText}>
@@ -389,8 +414,8 @@ const styles = StyleSheet.create({
 
   question: { ...type.title, marginBottom: space(4) },
 
-  errorBox:  { flexDirection: 'row', alignItems: 'center', gap: space(2), borderWidth: uiBorder.width, borderColor: ui.danger, borderRadius: radius.md, padding: space(3), marginBottom: space(4) },
-  errorText: { ...type.label, color: ui.danger },
+  errorBox:  { flexDirection: 'row', alignItems: 'center', gap: space(2), borderWidth: uiBorder.width, borderColor: ui.danger, backgroundColor: ui.danger + '18', borderRadius: radius.md, padding: space(3), marginBottom: space(4) },
+  errorText: { ...type.label, color: ui.text },
 
   infoBox:  { ...box, flexDirection: 'row', alignItems: 'center', gap: space(2), padding: space(3), marginBottom: space(5) },
   infoText: type.label,

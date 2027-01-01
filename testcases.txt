@@ -96,9 +96,12 @@ Date: ____________   Phone: ____________   App version: ____________
          Expect: You can't go over 7.
 
 [ ]  18. Back button
-         Do:     Go forward 3 steps, then tap the arrow at the top left.
+         Do:     Go forward 3 steps, then tap the arrow at the top left until
+                 "Leave setup?" opens. Tap Stay. Tap the arrow again, then
+                 Log out.
          Expect: You go back one step each time and your answers are still
-                 there. Step 1 has no arrow.
+                 there. On step 1 the arrow opens "Leave setup?". Stay keeps
+                 you on step 1. Log out opens Login.
 
 [ ]  19. Finish setup
          Do:     Complete the last step.

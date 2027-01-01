@@ -15,8 +15,8 @@ import {
   Dimensions
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
-import { getProfile } from '../lib/GetProfile';
 import { Ionicons } from '@expo/vector-icons';
 import AuthBackground from '../components/AuthBackground';
 import DoneInput from '../components/NumpadDone';
@@ -26,6 +26,20 @@ import { font } from '../utils/fonts';
 import { color, border } from '../components/homeDesign';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
+// Only blames the email or password when Supabase turned the login down
+const loginErrorMessage = (err) => {
+  // Nothing came back: the login has status 0
+  if (isAuthRetryableFetchError(err) && !err.status) {
+    return "We couldn't log you in. Please check your internet connection and try again.";
+  }
+  // Every refusal gets the same words, so they never reveal whether an email has an account
+  if (isAuthError(err) && err.status >= 400 && err.status < 500 && err.status !== 429) {
+    return 'Invalid email or password. Please try again.';
+  }
+  // Supabase is down, too many attempts, or anything else unexpected
+  return "Sorry, we couldn't log you in just now. Please wait a moment and try again.";
+};
 
 export default function LoginScreen() {
   const navigation = useNavigation();
@@ -52,22 +66,6 @@ export default function LoginScreen() {
     ]).start();
   }, []);
 
-  useEffect(() => {
-    let isMounted = true;
-    const bootstrap = async () => {
-      try {
-        const { data } = await supabase.auth.getSession();
-        if (isMounted && data?.session) {
-          navigation.reset({ index: 0, routes: [{ name: 'AppTabs' }] });
-        }
-      } catch (err) {
-        console.error('Session check error:', err);
-      }
-    };
-    bootstrap();
-    return () => { isMounted = false; };
-  }, []);
-
   const handlePressIn = () =>
     Animated.spring(scaleBtn, { toValue: 0.96, useNativeDriver: true, speed: 30 }).start();
   const handlePressOut = () =>
@@ -81,18 +79,14 @@ export default function LoginScreen() {
     setError('');
     setLoading(true);
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
       if (error) throw error;
-      const profile = await getProfile(data.user.id);
-      navigation.reset({
-        index: 0,
-        routes: [{ name: profile ? 'AppTabs' : 'CreateUserPlan' }],
-      });
+      // App.js sees the login and opens Home — no navigation needed
     } catch (err) {
-      setError('Invalid email or password. Please try again.');
+      setError(loginErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -145,7 +139,7 @@ export default function LoginScreen() {
                 <Ionicons
                   name="mail-outline"
                   size={18}
-                  color={emailFocused ? ACCENT : WHITE}
+                  color={WHITE}
                   style={styles.inputIcon}
                 />
                 <DoneInput
@@ -174,7 +168,7 @@ export default function LoginScreen() {
                 <Ionicons
                   name="lock-closed-outline"
                   size={18}
-                  color={passwordFocused ? ACCENT : WHITE}
+                  color={WHITE}
                   style={styles.inputIcon}
                 />
                 <DoneInput
@@ -397,7 +391,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   errorText: {
-    color: BORDER_ERROR,
+    color: WHITE,
     fontSize: 13,
     ...font('500'),
     flex: 1,
