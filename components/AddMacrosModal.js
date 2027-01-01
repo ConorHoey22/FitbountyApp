@@ -182,9 +182,6 @@ const AddMacrosModal = ({
                     {/* Header */}
                     <View style={styles.header}>
                         <View style={styles.headerLeft}>
-                          <View style={styles.badge}>
-                            <Text style={styles.badgeText}>NUTRITION</Text>
-                          </View>
                           <Text style={styles.title}>{mode === 'set' ? 'Set Totals' : 'Add Food'}</Text>
                         </View>
                         <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={10}>
@@ -319,24 +316,12 @@ const styles = StyleSheet.create({
   header: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      alignItems: 'flex-start',
-      marginBottom: 8,
+      alignItems: 'center',
+      gap: 8,
+      marginBottom: 5,
   },
   headerLeft: {
-      gap: 6,
-  },
-  badge: {
-      alignSelf: 'flex-start',
-      backgroundColor: NAVY,
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: 4,
-  },
-  badgeText: {
-      color: WHITE,
-      fontSize: 9,
-      fontWeight: '700',
-      letterSpacing: 1.5,
+      flexShrink: 1,
   },
   title: {
       fontSize: 22,
@@ -351,7 +336,6 @@ const styles = StyleSheet.create({
       backgroundColor: SURFACE,
       justifyContent: 'center',
       alignItems: 'center',
-      marginTop: 4,
   },
   // Add / Set toggle
   modeToggle: {

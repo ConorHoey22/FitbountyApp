@@ -219,16 +219,13 @@ const UpdatePlanIndividualSelectionModal = ({ visible, onClose, onSave }) => {
           <View style={ms.card}>
 
             {/* Header */}
-            <View style={ms.header}>
+            <View style={[ms.header, ms.headerTitleOnly]}>
               <View style={ms.headerLeft}>
-                <View style={ms.badge}>
-                  <Text style={ms.badgeText}>YOUR PLAN</Text>
-                </View>
                 <Text style={ms.title}>
                   {updateActivitySelection === '' ? 'Update your Plan' : `${updateActivitySelection} Goal`}
                 </Text>
               </View>
-              <TouchableOpacity onPress={handleHeaderBack} style={ms.closeBtn} hitSlop={10}>
+              <TouchableOpacity onPress={handleHeaderBack} style={[ms.closeBtn, ms.closeBtnTitleOnly]} hitSlop={10}>
                 <Ionicons
                   name={updateActivitySelection === '' ? 'close' : 'chevron-back'}
                   size={20}

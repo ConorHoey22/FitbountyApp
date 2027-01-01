@@ -160,7 +160,6 @@ export default function UpdateMacrosPlan() {
 
             {/* Header */}
             <View style={styles.header}>
-              <Text style={styles.headerEyebrow}>MACROS PLAN</Text>
               <Text style={styles.headerTitle}>Fuel your goals</Text>
             </View>
 
@@ -330,14 +329,6 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     marginBottom: 20,
-  },
-  headerEyebrow: {
-    color: WHITE,
-    opacity: 0.8,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 2,
-    marginBottom: 4,
   },
   headerTitle: {
     color: WHITE,

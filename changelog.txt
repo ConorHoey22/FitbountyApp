@@ -78,8 +78,8 @@ CHANGES
                     (1 Jan 2027).
                     The tidy-up was made after those tests. It was reviewed, but
                     not tested on a screen.
-  Commit          : Committed on branch feature/register-back-button. Not pushed
-                    yet.
+  Commit          : Committed on branch feature/register-back-button and merged
+                    into DEV.
 
 1 Jan 2027 - Back button added to the first Setup question
   Files and lines : screens/CreateUserPlan.js: 45, 94-111, 114-121, 204, 376 and
@@ -111,8 +111,8 @@ CHANGES
                     code-reviewer agent. You tested the pop-up, Log out, logging
                     in again, and the message when you log out with no internet:
                     QA pass (1 Jan 2027).
-  Commit          : Committed on branch feature/register-back-button. Not pushed
-                    yet.
+  Commit          : Committed on branch feature/register-back-button and merged
+                    into DEV.
 
 1 Jan 2027 - Back button added to Register
   Files and lines : screens/RegisterScreen.js: 17, 22, 24, 30, 335-345 and
@@ -130,8 +130,8 @@ CHANGES
   Suggestion      : If the form shows through, give the button a solid fill.
   Tested          : Reviewed by the code-reviewer agent. You tested it: QA pass
                     (1 Jan 2027).
-  Commit          : Committed on branch feature/register-back-button. Not pushed
-                    yet.
+  Commit          : Committed on branch feature/register-back-button and merged
+                    into DEV.
 
 1 Jan 2027 - Red background added to the Setup message boxes
   Files and lines : screens/CreateUserPlan.js: 392.
@@ -280,6 +280,40 @@ CHANGES
                     To test: Update Plan > Workouts, try 10, 0 and empty (all
                     refused), then 4. Finish the Planner. Home should open.
   Commit          : Committed on branch feature/workout-goal-limit. Not pushed.
+
+31 Dec 2026 - Number 18, last part: labels that repeated the title removed
+  Files and lines : Labels removed (lines are from before the change):
+                    screens/RegisterScreen.js 182-184: NEW ACCOUNT
+                    screens/UpdateMacrosPlan.js 163: MACROS PLAN
+                    screens/WeightTrackerScreen.js 299-301: LOG WEIGHT, in the
+                    pop-up only. The button stays.
+                    components/UpdatePlanIndividualSelectionModal.js 220-222:
+                    YOUR PLAN
+                    components/AddTodayPlanModal.js 212-214: ACTIVITY
+                    components/AddMacrosModal.js 170-172: NUTRITION
+                    components/LockInModeModal.js 21-23: LOCK IN
+                    screens/RewardSystemScreen.js 356, 369, 436-440: NEW REWARD
+                    and EDIT REWARD
+                    Pop-up titles lined up with the close button: the pop-ups
+                    above, and a new shared style in components/modalTheme.js.
+  Why             : You agreed to remove labels that only repeat the title.
+  Bugs            : None found.
+                    This moved lines up in the files above, so line numbers for
+                    them in other entries may now be a few out, including the 1
+                    Jan 2027 entries above.
+  Suggestion      : Two titles don't say quite the same as their label did:
+                    Register ("Start your fitness journey today") and Macros
+                    Setup ("Fuel your goals"). Tell Claude if you want either
+                    label back.
+                    screens/CreateMyPlan.js has a similar label, NEW TASK, but
+                    nothing in the app opens that screen.
+  Tested          : Reviewed by the code-reviewer agent, with the alignment.
+                    You tested Register, Macros Setup and every pop-up above
+                    except Lock in Mode on the simulator: QA pass (1 Jan 2027).
+                    Lock in Mode was not seen, because nothing in the app opens
+                    it yet. Check it when number 3 is built.
+  Commit          : Committed and pushed on branch
+                    feature/remove-repeated-labels.
 
 30 Dec 2026 - Number 18, second part: "BETA" label removed from Login
   Files and lines : screens/LoginScreen.js: removed the label (was lines

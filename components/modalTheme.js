@@ -87,6 +87,16 @@ export const modalStyles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 4,
   },
+  // Header with only a title (no badge): lines the title up with the close button.
+  // The button is about 6 taller than the title, so 5 below keeps the old 8 gap.
+  headerTitleOnly: {
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 5,
+  },
+  closeBtnTitleOnly: {
+    marginTop: 0,
+  },
   subtitle: {
     fontSize: 12,
     ...font('400'),
