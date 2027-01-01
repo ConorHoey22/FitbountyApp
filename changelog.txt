@@ -38,6 +38,45 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+1 Jan 2027 - Number 5: Set Totals only mentions Apple Health if connected
+  Files and lines : components/AddMacrosModal.js: line 215.
+  Why             : You asked for it. iPhone users who hadn't connected Apple
+                    Health were still told about it. Replaces the Set Totals
+                    line in the entry below.
+  Bugs            : None found. If the connection check fails, the short wording
+                    shows.
+  Suggestion      : None.
+  Tested          : You tested it: QA pass (1 Jan 2027).
+  Commit          : Committed on branch fix/add-food-text and merged into DEV.
+                    Not pushed.
+
+31 Dec 2026 - Number 5: Add Food text corrected
+  Files and lines : components/AddMacrosModal.js: 7, 73-86 and 215-216.
+                    components/AddTodayPlanModal.js: 225.
+  Why             : It said tracker and watch links were "coming soon", but
+                    iPhones already have them. Add Food now says:
+                    - iPhone, Apple Health connected: "Added on top of today's
+                      totals. Food from Apple Health is added for you."
+                    - iPhone, not connected: "Added on top of today's totals.
+                      Use MyFitnessPal? Connect Apple Health in Settings."
+                    - Android: "Added on top of today's totals."
+                    Set Totals mentions Apple Health only on iPhone. Record
+                    Activity no longer says "coming soon".
+  Bugs            : None found in this change. The app can't see whether
+                    MyFitnessPal is really sharing, so the text may promise
+                    more than happens if sharing is turned off.
+                    Already there: typing food in, then connecting Apple Health
+                    the same day, can count that food twice.
+  Suggestion      : Look at the double counting as its own task. Until then, Set
+                    Totals corrects it.
+  Tested          : The iPhone and Android apps bundle. Reviewed by the
+                    code-reviewer agent. A small fix after that (no flicker when
+                    the pop-up opens) was only checked to compile. Not seen on a
+                    phone or simulator.
+                    To test: open Add Food connected, then not connected.
+  Commit          : Committed on branch fix/add-food-text and merged into
+                    DEV on 1 Jan 2027. Not pushed.
+
 31 Dec 2026 - F11: Login no longer blames the password when offline
   Files and lines : screens/LoginScreen.js: 18, 31-43 and 110.
   Why             : With no internet, Login said "Invalid email or password".
