@@ -38,6 +38,18 @@ Undo one commit safely (adds a new commit that reverses it):
 CHANGES
 ------------------------------------------------------------------------------
 
+1 Jan 2027 - Number 5: Set Totals only mentions Apple Health if connected
+  Files and lines : components/AddMacrosModal.js: line 215.
+  Why             : You asked for it. iPhone users who hadn't connected Apple
+                    Health were still told about it. Replaces the Set Totals
+                    line in the entry below.
+  Bugs            : None found. If the connection check fails, the short wording
+                    shows.
+  Suggestion      : None.
+  Tested          : You tested it: QA pass (1 Jan 2027).
+  Commit          : Committed on branch fix/add-food-text and merged into DEV.
+                    Not pushed.
+
 31 Dec 2026 - Number 5: Add Food text corrected
   Files and lines : components/AddMacrosModal.js: 7, 73-86 and 215-216.
                     components/AddTodayPlanModal.js: 225.
@@ -62,7 +74,8 @@ CHANGES
                     the pop-up opens) was only checked to compile. Not seen on a
                     phone or simulator.
                     To test: open Add Food connected, then not connected.
-  Commit          : Committed on branch fix/add-food-text. Not pushed.
+  Commit          : Committed on branch fix/add-food-text and merged into
+                    DEV on 1 Jan 2027. Not pushed.
 
 30 Dec 2026 - Number 18, second part: "BETA" label removed from Login
   Files and lines : screens/LoginScreen.js: removed the label (was lines

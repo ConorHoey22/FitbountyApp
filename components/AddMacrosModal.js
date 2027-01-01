@@ -212,7 +212,7 @@ const AddMacrosModal = ({
 
                     <Text style={styles.subtitle}>
                       {mode === 'set'
-                        ? `Replaces today's totals with these numbers${isAppleHealthSupported() ? ' · Food already in Apple Health counts as included' : ''}`
+                        ? `Replaces today's totals with these numbers${healthConnected === true ? ' · Food already in Apple Health counts as included' : ''}`
                         : addText}
                     </Text>
 
